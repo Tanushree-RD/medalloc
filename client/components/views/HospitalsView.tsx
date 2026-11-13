@@ -65,7 +65,7 @@ export function HospitalsView({ initialSelectedHospitalId }: HospitalsViewProps)
             Coordinated Medical Hubs
           </h1>
           <p className="text-xs sm:text-sm text-neutral-500 font-normal mt-1">
-            5 certified emergency care centers and trauma facilities maintaining live capacity telemetry.
+            {hospitals.length} certified emergency care centers and trauma facilities across Karnataka maintaining live capacity telemetry.
           </p>
         </div>
 

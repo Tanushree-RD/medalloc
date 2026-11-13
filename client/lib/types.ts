@@ -41,6 +41,7 @@ export interface EmergencyRequest {
 export interface Hospital {
   id: number;
   name: string;
+  shortName?: string;
   type: string;
   location: string;
   contact: string;

@@ -210,8 +210,8 @@ export function MedAllocProvider({ children }: { children: React.ReactNode }) {
         patientName: input.patientName.trim(),
         patientAge: input.patientAge || 42,
         patientGender: input.patientGender || 'M',
-        patientLocation: input.patientLocation || 'Downtown Sector 1',
-        originHospital: input.originHospital || 'City Hospital',
+        patientLocation: input.patientLocation || 'Majestic, Bengaluru',
+        originHospital: input.originHospital || 'Bangalore Medical College & Victoria Hospital',
         resourceType: input.resourceType,
         resourceDetail,
         resource: resourceSummary,
@@ -306,7 +306,7 @@ export function MedAllocProvider({ children }: { children: React.ReactNode }) {
           distanceKm = matchedHospital.distanceKm;
           availableUnits = matchedInventoryItem.stock;
         } else {
-          // Fallback to origin hospital or City Hospital
+          // Fallback to origin hospital or the Bengaluru dispatch hub
           matchedHospital = currentHospitals.find((h) => h.name === input.originHospital) || currentHospitals[0];
           distanceKm = matchedHospital.distanceKm;
           availableUnits = matchedHospital.bloodAvailability[group] || 10;

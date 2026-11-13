@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 
 const DEFAULT_SAMPLE: AllocationPayload = {
-  patientName: 'John',
+  patientName: 'Ramesh Gowda',
   resource: 'Blood',
   priority: 'Critical',
 };
@@ -128,28 +128,28 @@ export default function TestPage() {
                   <span className="text-zinc-500">Presets:</span>
                   <button
                     type="button"
-                    onClick={() => setInputJson(JSON.stringify({ patientName: "John", resource: "A+", priority: "Critical" }, null, 2))}
+                    onClick={() => setInputJson(JSON.stringify({ patientName: "Ramesh Gowda", resource: "A+", priority: "Critical" }, null, 2))}
                     className="px-2 py-0.5 rounded bg-zinc-900 hover:bg-zinc-800 text-cyan-400 border border-zinc-700/60 transition"
                   >
                     A+
                   </button>
                   <button
                     type="button"
-                    onClick={() => setInputJson(JSON.stringify({ patientName: "Alice", resource: "Paracetamol", priority: "Critical" }, null, 2))}
+                    onClick={() => setInputJson(JSON.stringify({ patientName: "Lakshmi Devi", resource: "Paracetamol", priority: "Critical" }, null, 2))}
                     className="px-2 py-0.5 rounded bg-zinc-900 hover:bg-zinc-800 text-emerald-400 border border-zinc-700/60 transition"
                   >
                     Paracetamol
                   </button>
                   <button
                     type="button"
-                    onClick={() => setInputJson(JSON.stringify({ patientName: "Marcus", resource: "ICU_BEDS", priority: "Critical" }, null, 2))}
+                    onClick={() => setInputJson(JSON.stringify({ patientName: "Arun Kumar", resource: "ICU_BEDS", priority: "Critical" }, null, 2))}
                     className="px-2 py-0.5 rounded bg-zinc-900 hover:bg-zinc-800 text-violet-400 border border-zinc-700/60 transition"
                   >
                     ICU_BEDS
                   </button>
                   <button
                     type="button"
-                    onClick={() => setInputJson(JSON.stringify({ patientName: "Bob", resource: "O-", priority: "Critical" }, null, 2))}
+                    onClick={() => setInputJson(JSON.stringify({ patientName: "Venkatesh Gowda", resource: "O-", priority: "Critical" }, null, 2))}
                     className="px-2 py-0.5 rounded bg-zinc-900 hover:bg-zinc-800 text-amber-400 border border-zinc-700/60 transition"
                   >
                     O-
@@ -162,7 +162,7 @@ export default function TestPage() {
                 value={inputJson}
                 onChange={(e) => setInputJson(e.target.value)}
                 className="w-full font-mono text-xs bg-zinc-900/90 text-cyan-300 p-3.5 rounded-xl border border-zinc-800 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition resize-none leading-relaxed"
-                placeholder='{\n  "patientName": "John",\n  "resource": "Blood",\n  "priority": "Critical"\n}'
+                placeholder='{\n  "patientName": "Ramesh Gowda",\n  "resource": "Blood",\n  "priority": "Critical"\n}'
               />
             </div>
 

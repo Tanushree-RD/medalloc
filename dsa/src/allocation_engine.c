@@ -88,31 +88,49 @@ static const char *resolveHospitalName(int hospitalId) {
     }
 
     switch (hospitalId) {
-        case 1: return "City Hospital";
-        case 2: return "General Hospital";
-        case 3: return "Sunrise Medical Center";
-        case 4: return "Apollo Care";
-        case 5: return "Metro Hospital";
+        case 1: return "Bangalore Medical College & Victoria Hospital";
+        case 2: return "Bowring & Lady Bowring Hospital";
+        case 3: return "St. John's Medical College Hospital";
+        case 4: return "JSS Medical College Hospital";
+        case 5: return "Kasturba Medical College Hospital";
+        case 6: return "Karnataka Institute of Medical Sciences";
+        case 7: return "Belagavi Institute of Medical Sciences";
+        case 8: return "Gulbarga Institute of Medical Sciences";
         default: return "Unknown Facility";
     }
 }
 
 /**
  * Resolves patient origin hospital node ID from request location.
+ * The lookup is data-driven: it matches against the live graph node names so
+ * that renaming a facility in the network graph is enough to keep this in sync.
  */
 static int resolvePatientOrigin(const PatientRequest *req) {
     if (!req) return 1;
 
     // Check if hospital string matches a known facility
     if (strlen(req->hospital) > 0) {
-        if (strcasecmp(req->hospital, "City Hospital") == 0 || strcmp(req->hospital, "1") == 0) return 1;
-        if (strcasecmp(req->hospital, "General Hospital") == 0 || strcmp(req->hospital, "2") == 0) return 2;
-        if (strcasecmp(req->hospital, "Sunrise Medical Center") == 0 || strcmp(req->hospital, "3") == 0) return 3;
-        if (strcasecmp(req->hospital, "Apollo Care") == 0 || strcmp(req->hospital, "4") == 0) return 4;
-        if (strcasecmp(req->hospital, "Metro Hospital") == 0 || strcmp(req->hospital, "5") == 0) return 5;
+        Graph *g = getGraph();
+        if (g) {
+            for (int i = 0; i < g->numNodes; i++) {
+                if (strcasecmp(g->hospitals[i].hospitalName, req->hospital) == 0) {
+                    return g->hospitals[i].hospitalId;
+                }
+            }
+        }
+
+        // Fall back to a raw numeric node identifier
+        if (strcmp(req->hospital, "1") == 0) return 1;
+        if (strcmp(req->hospital, "2") == 0) return 2;
+        if (strcmp(req->hospital, "3") == 0) return 3;
+        if (strcmp(req->hospital, "4") == 0) return 4;
+        if (strcmp(req->hospital, "5") == 0) return 5;
+        if (strcmp(req->hospital, "6") == 0) return 6;
+        if (strcmp(req->hospital, "7") == 0) return 7;
+        if (strcmp(req->hospital, "8") == 0) return 8;
     }
 
-    // Default to node 1 (City Hospital - central urban hub)
+    // Default to node 1 (Bangalore Medical College & Victoria Hospital - dispatch hub)
     return 1;
 }
 

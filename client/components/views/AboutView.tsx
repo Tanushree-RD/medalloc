@@ -18,12 +18,12 @@ export function AboutView() {
     {
       num: '02',
       title: 'Acuity Ranking',
-      desc: 'Min-Heap evaluates patient urgency in O(log N) time, ensuring life-threatening triage cases supersede routine cases.',
+      desc: 'A Max-Heap evaluates patient urgency in O(log N) time, ensuring life-threatening triage cases supersede routine cases.',
     },
     {
       num: '03',
-      title: 'Spatial Grid Verification',
-      desc: 'A spatial hash index queries regional facilities to verify live stock, blood banks, and ICU bed availability.',
+      title: 'Inventory Verification',
+      desc: 'A separate-chaining hash index queries regional facilities to verify live stock, blood banks, and ICU bed availability.',
     },
     {
       num: '04',
@@ -34,15 +34,15 @@ export function AboutView() {
 
   const algorithmicPillars = [
     {
-      title: 'Priority Queue (Min-Heap)',
+      title: 'Priority Queue (Max-Heap)',
       complexity: 'O(log N)',
       desc: 'Enforces strict medical triage ordering where critical emergencies are dispatched before routine replenishment.',
       icon: Activity,
     },
     {
-      title: 'Spatial Hash Index',
+      title: 'Hash Map (Separate Chaining)',
       complexity: 'O(1)',
-      desc: 'Partitions geographical facility coordinates into constant-time spatial buckets for near-instant regional proximity lookups.',
+      desc: 'Provides constant-time lookup of hospital inventory lines — blood groups, critical medicines and ICU bed pools.',
       icon: Network,
     },
     {
@@ -59,26 +59,30 @@ export function AboutView() {
     },
   ];
 
-  const engineeringTeam = [
+  const networkCoverage = [
     {
-      name: 'Dr. Aris Thorne',
-      role: 'Clinical Operations Lead',
-      bio: 'Trauma specialist and emergency medical dispatcher with 14 years of regional triage management experience.',
+      district: 'Bengaluru Urban',
+      facilities: 'Bangalore Medical College & Victoria Hospital, Bowring & Lady Bowring Hospital, St. John\u2019s Medical College Hospital',
     },
     {
-      name: 'Elena Rostova',
-      role: 'Lead Systems Architect',
-      bio: 'Distributed systems engineer focusing on fault-tolerant healthcare communications and real-time state synchronization.',
+      district: 'Mysuru',
+      facilities: 'JSS Medical College Hospital',
     },
     {
-      name: 'Marcus Sterling',
-      role: 'Algorithms & Optimization',
-      bio: 'Specialist in discrete mathematics, Dijkstra graph shortest-path routing, and bipartite matching network flows.',
+      district: 'Dakshina Kannada',
+      facilities: 'Kasturba Medical College Hospital, Mangaluru',
     },
     {
-      name: 'Sophia Lin',
-      role: 'Healthcare UX & Product Designer',
-      bio: 'Human-computer interaction researcher dedicated to calm, stress-resilient interfaces for rapid clinical dispatch.',
+      district: 'Dharwad',
+      facilities: 'Karnataka Institute of Medical Sciences, Hubballi',
+    },
+    {
+      district: 'Belagavi',
+      facilities: 'Belagavi Institute of Medical Sciences',
+    },
+    {
+      district: 'Kalaburagi',
+      facilities: 'Gulbarga Institute of Medical Sciences',
     },
   ];
 
@@ -197,44 +201,45 @@ export function AboutView() {
         </div>
       </section>
 
-      {/* 5. TEAM & LEADERSHIP */}
+      {/* 5. NETWORK COVERAGE & DATA PROVENANCE */}
       <section className="space-y-6">
         <div>
           <h2 className="text-xl font-semibold tracking-tight text-neutral-950">
-            Team & Advisors
+            Karnataka Network Coverage
           </h2>
           <p className="text-xs sm:text-sm text-neutral-500 font-normal mt-1">
-            Engineered by clinical dispatchers and distributed systems researchers.
+            Participating facilities connected across the NH-44, NH-48 and NH-75 corridors.
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          {engineeringTeam.map((member) => (
+          {networkCoverage.map((entry) => (
             <div
-              key={member.name}
-              className="bg-white rounded-3xl p-6 border border-black/[0.04] shadow-editorial space-y-2.5"
+              key={entry.district}
+              className="bg-white rounded-3xl p-6 border border-black/[0.04] shadow-editorial space-y-2"
             >
-              <div className="flex items-center gap-3">
-                <div className="h-9 w-9 rounded-full bg-neutral-900 text-white flex items-center justify-center text-xs font-semibold">
-                  {member.name
-                    .split(' ')
-                    .map((n) => n[0])
-                    .join('')}
-                </div>
-                <div>
-                  <h3 className="text-sm font-semibold tracking-tight text-neutral-950">
-                    {member.name}
-                  </h3>
-                  <span className="text-xs text-neutral-400 font-normal">
-                    {member.role}
-                  </span>
-                </div>
-              </div>
+              <h3 className="text-sm font-semibold tracking-tight text-neutral-950">
+                {entry.district}
+              </h3>
               <p className="text-xs text-neutral-500 leading-relaxed">
-                {member.bio}
+                {entry.facilities}
               </p>
             </div>
           ))}
+        </div>
+
+        <div className="bg-white rounded-3xl p-6 border border-black/[0.04] shadow-editorial space-y-2">
+          <h3 className="text-sm font-semibold tracking-tight text-neutral-950">
+            Data provenance
+          </h3>
+          <p className="text-xs text-neutral-500 leading-relaxed">
+            Facility identities and geographic coordinates reflect real hospitals in
+            Karnataka, India, and road distances follow the state highway network.
+            Bed counts, stock volumes and staffing figures are illustrative
+            baselines used to exercise the allocation engine and threshold
+            alerting — they are not live clinical telemetry. Patient records in
+            this prototype are synthetic samples.
+          </p>
         </div>
       </section>
     </div>

@@ -209,26 +209,42 @@ void freeGraph(void) {
 }
 
 /**
- * Populates the graph with sample regional hospitals and realistic roadway network distances.
- * Creates 5 hospital nodes and 8 connecting road edges.
+ * Populates the graph with the Karnataka hospital network and realistic roadway
+ * distances along the NH-44 / NH-48 / NH-75 corridors.
+ * Creates 8 hospital nodes and 17 connecting road edges.
  */
 void populateSampleHospitalNetwork(void) {
     initGraph();
 
-    // 1. Add 5 Sample Hospitals (Vertices)
-    addHospitalVertex(1, "City Hospital",           40.7128f, -74.0060f); // Central Hub
-    addHospitalVertex(2, "General Hospital",        40.7306f, -73.9352f); // North-East
-    addHospitalVertex(3, "Sunrise Medical Center",  40.7589f, -73.9851f); // Midtown
-    addHospitalVertex(4, "Apollo Care",             40.7829f, -73.9654f); // Uptown
-    addHospitalVertex(5, "Metro Hospital",          40.6782f, -73.9442f); // South / Brooklyn
+    // 1. Add the Karnataka facilities (Vertices)
+    addHospitalVertex(1, "Bangalore Medical College & Victoria Hospital", 12.9580f, 77.5590f); // Bengaluru hub
+    addHospitalVertex(2, "Bowring & Lady Bowring Hospital",            12.9591f, 77.5628f); // Bengaluru
+    addHospitalVertex(3, "St. John's Medical College Hospital",        12.9296f, 77.6207f); // Bengaluru
+    addHospitalVertex(4, "JSS Medical College Hospital",               12.2963f, 76.6543f); // Mysuru
+    addHospitalVertex(5, "Kasturba Medical College Hospital",          12.9140f, 74.8560f); // Mangaluru
+    addHospitalVertex(6, "Karnataka Institute of Medical Sciences",    15.3647f, 75.1240f); // Hubballi
+    addHospitalVertex(7, "Belagavi Institute of Medical Sciences",     15.8497f, 74.4977f); // Belagavi
+    addHospitalVertex(8, "Gulbarga Institute of Medical Sciences",     17.3287f, 76.8346f); // Kalaburagi
 
-    // 2. Add 8 Weighted Roadway Connections (Edges in km)
-    addRoad(1, 2, 5);  // City Hospital <-> General Hospital (5 km)
-    addRoad(1, 3, 8);  // City Hospital <-> Sunrise Medical Center (8 km)
-    addRoad(1, 5, 12); // City Hospital <-> Metro Hospital (12 km)
-    addRoad(2, 3, 6);  // General Hospital <-> Sunrise Medical Center (6 km)
-    addRoad(2, 4, 10); // General Hospital <-> Apollo Care (10 km)
-    addRoad(3, 4, 4);  // Sunrise Medical Center <-> Apollo Care (4 km)
-    addRoad(3, 5, 11); // Sunrise Medical Center <-> Metro Hospital (11 km)
-    addRoad(4, 5, 15); // Apollo Care <-> Metro Hospital (15 km)
+    // 2. Add Weighted Roadway Connections (Edges in km)
+    addRoad(1, 2, 2);   // Bengaluru hub <-> Bowring (2 km)
+    addRoad(1, 3, 6);   // Bengaluru hub <-> St. John's (6 km)
+    addRoad(1, 4, 145); // Bengaluru <-> Mysuru via NH-44 (145 km)
+    addRoad(1, 5, 350); // Bengaluru <-> Mangaluru via NH-75 (350 km)
+    addRoad(1, 6, 495); // Bengaluru <-> Hubballi via NH-48 (495 km)
+    addRoad(1, 7, 505); // Bengaluru <-> Belagavi via NH-48 (505 km)
+    addRoad(1, 8, 270); // Bengaluru <-> Kalaburagi via NH-44 (270 km)
+    addRoad(2, 3, 7);   // Bowring <-> St. John's (7 km)
+
+    addRoad(4, 5, 215); // Mysuru <-> Mangaluru (215 km)
+    addRoad(4, 6, 360); // Mysuru <-> Hubballi (360 km)
+    addRoad(4, 7, 400); // Mysuru <-> Belagavi (400 km)
+    addRoad(4, 8, 300); // Mysuru <-> Kalaburagi (300 km)
+
+    addRoad(5, 6, 230); // Mangaluru <-> Hubballi (230 km)
+    addRoad(5, 7, 300); // Mangaluru <-> Belagavi (300 km)
+
+    addRoad(6, 7, 155); // Hubballi <-> Belagavi (155 km)
+    addRoad(6, 8, 255); // Hubballi <-> Kalaburagi (255 km)
+    addRoad(7, 8, 250); // Belagavi <-> Kalaburagi (250 km)
 }

@@ -1,5 +1,5 @@
 const { runAllocatorEngine } = require('../services/allocatorService');
-const { requests } = require('../utils/dataStore');
+const { requests, DEFAULT_HOSPITAL } = require('../utils/dataStore');
 
 /**
  * Controller handling allocation requests
@@ -27,7 +27,7 @@ async function allocateResource(req, res) {
       const storedReq = {
         id: `REQ-${100 + requests.length + 1}`,
         patientName: payload.patientName,
-        patientLocation: payload.hospital || 'City Hospital',
+        patientLocation: payload.hospital || DEFAULT_HOSPITAL,
         resourceType: payload.resource || payload.resourceType || 'A+ Blood',
         quantity: payload.quantity || 1,
         priority: payload.priority || 'High',

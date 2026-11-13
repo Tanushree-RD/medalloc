@@ -150,7 +150,7 @@ export function DashboardView({
               {getGreeting()}, Dispatch Officer
             </h1>
             <p className="text-sm sm:text-base text-neutral-500 font-normal mt-1 leading-relaxed max-w-xl">
-              Coordinating triage prioritization, shortest-path transit, and real-time hospital stockpiles across 5 hubs.
+              Coordinating triage prioritization, shortest-path transit, and real-time hospital stockpiles across {hospitals.length} hubs.
             </p>
           </div>
         </div>
@@ -490,7 +490,7 @@ export function DashboardView({
             onClick={onNavigateToHospitals}
             className="text-xs font-medium text-neutral-500 hover:text-neutral-950 flex items-center gap-1 transition"
           >
-            <span>View all 5 hubs</span>
+            <span>View all {hospitals.length} hubs</span>
             <ChevronRight className="h-3 w-3" />
           </button>
         </div>

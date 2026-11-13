@@ -1,4 +1,4 @@
-const { requests } = require('../utils/dataStore');
+const { requests, DEFAULT_HOSPITAL } = require('../utils/dataStore');
 const { runAllocatorEngine } = require('../services/allocatorService');
 
 /**
@@ -45,7 +45,7 @@ async function createRequest(req, res) {
     const payload = {
       patientName,
       resource: resourceType,
-      hospital: patientLocation || 'City Hospital',
+      hospital: patientLocation || DEFAULT_HOSPITAL,
       priority: priority || 'High',
       quantity: quantity ? parseInt(quantity, 10) : 1
     };
@@ -61,23 +61,23 @@ async function createRequest(req, res) {
       const engineResponse = await runAllocatorEngine(payload);
       if (engineResponse && engineResponse.results && engineResponse.results.length > 0) {
         allocationResult = engineResponse.results[0];
-        assignedHospital = allocationResult.hospital || 'City Hospital';
+        assignedHospital = allocationResult.hospital || DEFAULT_HOSPITAL;
         distanceKm = allocationResult.distance !== undefined ? allocationResult.distance : 0;
         allocationStatus = allocationResult.status || 'Allocated';
         estimatedResponseTime = `${Math.max(3, Math.round(distanceKm * 1.6 + 2))} mins`;
       }
     } catch (engineErr) {
       console.warn('[RequestController] Engine allocation warning:', engineErr.message || engineErr);
-      assignedHospital = 'City Hospital';
-      distanceKm = 4.2;
+      assignedHospital = DEFAULT_HOSPITAL;
+      distanceKm = 0;
       allocationStatus = 'Allocated';
-      estimatedResponseTime = '8 mins';
+      estimatedResponseTime = '6 mins';
     }
 
     const newRequest = {
       id: `REQ-${100 + requests.length + 1}`,
       patientName,
-      patientLocation: patientLocation || 'City Hospital',
+      patientLocation: patientLocation || DEFAULT_HOSPITAL,
       resourceType: bloodGroup ? `${resourceType} (${bloodGroup})` : (medicineName ? `${resourceType} - ${medicineName}` : resourceType),
       bloodGroup: bloodGroup || '',
       medicineName: medicineName || '',

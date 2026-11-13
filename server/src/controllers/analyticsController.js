@@ -1,7 +1,26 @@
-const { hospitals } = require('../utils/dataStore');
+const { hospitals, requests } = require('../utils/dataStore');
 
 /**
- * Controller providing live Recharts-compatible analytics data
+ * Three-hour dispatch windows used to plot the 24-hour triage trend.
+ */
+const TREND_WINDOWS = ['00:00', '03:00', '06:00', '09:00', '12:00', '15:00', '18:00', '21:00'];
+
+/**
+ * Extracts the numeric minute value out of a formatted response time string.
+ * @param {string} value e.g. "12 mins" / "N/A"
+ * @returns {number|null} Parsed minutes, or null when not measurable
+ */
+function parseMinutes(value) {
+  if (typeof value !== 'string') return null;
+  const match = value.match(/(\d+(?:\.\d+)?)/);
+  if (!match) return null;
+  return parseFloat(match[1]);
+}
+
+/**
+ * Controller providing live Recharts-compatible analytics data.
+ * Every series is derived from the Karnataka facility register and the live
+ * request ledger — no synthetic chart data is used.
  */
 function getAnalytics(req, res) {
   try {
@@ -10,64 +29,108 @@ function getAnalytics(req, res) {
     let totalOxygen = 0;
     let totalVentilators = 0;
     let totalMeds = 0;
+    let totalCapacity = 0;
+    let totalOccupied = 0;
 
-    const hospitalCapacity = hospitals.map(h => {
-      const cap = h.icuBeds.total + 80;
-      const occ = h.icuBeds.occupied + 65;
-      const avail = cap - occ;
-      const icuUtil = Math.round((h.icuBeds.occupied / h.icuBeds.total) * 100);
+    const hospitalCapacity = hospitals.map((h) => {
+      const capacity = h.icuBeds.total;
+      const occupied = h.icuBeds.occupied;
+      const available = h.icuBeds.available;
 
-      totalBeds += h.icuBeds.available;
+      totalCapacity += capacity;
+      totalOccupied += occupied;
+      totalBeds += available;
+
       if (h.bloodAvailability) {
-        Object.values(h.bloodAvailability).forEach(v => { totalBlood += v; });
+        Object.values(h.bloodAvailability).forEach((v) => {
+          totalBlood += v;
+        });
       }
       if (h.equipment) {
-        totalOxygen += (h.equipment.oxygenCylinders || 0);
-        totalVentilators += (h.equipment.ventilators || 0);
+        totalOxygen += h.equipment.oxygenCylinders || 0;
+        totalVentilators += h.equipment.ventilators || 0;
       }
       if (h.medicines) {
-        h.medicines.forEach(m => { totalMeds += m.stock; });
+        h.medicines.forEach((m) => {
+          totalMeds += m.stock;
+        });
       }
 
       return {
-        name: h.name.replace('Medical Center', 'Med.').replace('Hospital', 'Hosp.'),
-        capacity: cap,
-        occupied: occ,
-        available: avail,
-        icuUtilization: icuUtil
+        name: h.shortName || h.name,
+        capacity,
+        occupied,
+        available,
+        icuUtilization: Math.round((occupied / (capacity || 1)) * 100)
       };
     });
 
     const resourceDistribution = [
-      { name: 'Blood Units', value: totalBlood || 142, color: '#2563eb', unit: 'units' },
-      { name: 'ICU Beds', value: totalBeds || 72, color: '#10b981', unit: 'beds' },
-      { name: 'Oxygen 50L', value: totalOxygen || 250, color: '#06b6d4', unit: 'cylinders' },
-      { name: 'Ventilators', value: totalVentilators || 60, color: '#8b5cf6', unit: 'units' },
-      { name: 'Emergency Meds', value: totalMeds || 450, color: '#f59e0b', unit: 'packs' }
+      { name: 'Blood Units', value: totalBlood, color: '#2563eb', unit: 'units' },
+      { name: 'ICU Beds', value: totalBeds, color: '#10b981', unit: 'beds' },
+      { name: 'Oxygen 50L', value: totalOxygen, color: '#06b6d4', unit: 'cylinders' },
+      { name: 'Ventilators', value: totalVentilators, color: '#8b5cf6', unit: 'units' },
+      { name: 'Emergency Meds', value: totalMeds, color: '#f59e0b', unit: 'packs' }
     ];
 
-    const dailyAllocationTrend = [
-      { time: '04:00', requests: 18, allocated: 18, pending: 0 },
-      { time: '07:00', requests: 35, allocated: 33, pending: 2 },
-      { time: '10:00', requests: 72, allocated: 69, pending: 3 },
-      { time: '13:00', requests: 110, allocated: 106, pending: 4 },
-      { time: '16:00', requests: 145, allocated: 141, pending: 4 },
-      { time: '19:00', requests: 172, allocated: 168, pending: 4 },
-      { time: '22:00', requests: 189, allocated: 186, pending: 3 }
-    ];
+    // Build the 24-hour triage trend from the timestamps of live requests
+    const trendBuckets = TREND_WINDOWS.map((time) => ({
+      time,
+      requests: 0,
+      allocated: 0,
+      pending: 0
+    }));
+
+    requests.forEach((r) => {
+      const requestDate = new Date(r.timestamp);
+      if (Number.isNaN(requestDate.getTime())) return;
+
+      const bucketIndex = Math.min(
+        trendBuckets.length - 1,
+        Math.floor(requestDate.getHours() / 3)
+      );
+      const bucket = trendBuckets[bucketIndex];
+
+      bucket.requests += 1;
+      if (r.allocationStatus === 'Allocated' || r.allocationStatus === 'Completed') {
+        bucket.allocated += 1;
+      } else if (r.allocationStatus === 'Pending' || r.allocationStatus === 'Processing') {
+        bucket.pending += 1;
+      }
+    });
+
+    const peakBucket = trendBuckets.reduce(
+      (peak, bucket) => (bucket.requests > peak.requests ? bucket : peak),
+      trendBuckets[0]
+    );
+
+    const successfulAllocations = requests.filter(
+      (r) => r.allocationStatus === 'Allocated' || r.allocationStatus === 'Completed'
+    ).length;
+    const failedAllocations = requests.filter((r) => r.allocationStatus === 'Failed').length;
+    const resolvedAllocations = successfulAllocations + failedAllocations;
+
+    const responseTimes = requests
+      .map((r) => parseMinutes(r.estimatedResponseTime))
+      .filter((m) => typeof m === 'number');
+    const avgResponseMinutes = responseTimes.length
+      ? responseTimes.reduce((a, b) => a + b, 0) / responseTimes.length
+      : 0;
 
     return res.status(200).json({
       success: true,
       data: {
         resourceDistribution,
-        dailyAllocationTrend,
+        dailyAllocationTrend: trendBuckets,
         hospitalCapacity,
         kpis: {
-          peakHour: '22:00 (189)',
-          matchingAccuracy: '98.4%',
-          avgResponseTime: '4.2 mins',
-          totalCapacity: 500,
-          occupancyRate: '82.6%'
+          peakHour: `${peakBucket.time} (${peakBucket.requests})`,
+          matchingAccuracy: resolvedAllocations
+            ? `${((successfulAllocations / resolvedAllocations) * 100).toFixed(1)}%`
+            : '0.0%',
+          avgResponseTime: `${avgResponseMinutes.toFixed(1)} mins`,
+          totalCapacity,
+          occupancyRate: `${totalCapacity ? ((totalOccupied / totalCapacity) * 100).toFixed(1) : '0.0'}%`
         }
       }
     });

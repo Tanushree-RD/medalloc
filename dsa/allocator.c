@@ -177,7 +177,7 @@ int main(void) {
                 cursor = objEnd + 1;
             }
         } else if (trimmed[0] == '{') {
-            // Single request object e.g. {"patientName": "John", "resource": "A+ Blood", ...}
+            // Single request object e.g. {"patientName": "Ramesh", "resource": "A+ Blood", ...}
             PatientRequest req;
             if (parseSingleRequest(trimmed, &req, 101)) {
                 requestBatch[requestCount++] = req;
@@ -200,43 +200,43 @@ int main(void) {
         memset(&r4, 0, sizeof(r4));
         memset(&r5, 0, sizeof(r5));
 
-        // Request 1: John (Critical)
+        // Request 1: Ramesh (Critical)
         r1.requestId = 101;
-        strncpy(r1.patientName, (requestCount == 1) ? requestBatch[0].patientName : "John", sizeof(r1.patientName) - 1);
+        strncpy(r1.patientName, (requestCount == 1) ? requestBatch[0].patientName : "Ramesh Gowda", sizeof(r1.patientName) - 1);
         strncpy(r1.resourceType, (requestCount == 1 && strlen(requestBatch[0].resourceType) > 0) ? requestBatch[0].resourceType : "A+ Blood", sizeof(r1.resourceType) - 1);
-        strncpy(r1.hospital, (requestCount == 1 && strlen(requestBatch[0].hospital) > 0) ? requestBatch[0].hospital : "City Hospital", sizeof(r1.hospital) - 1);
+        strncpy(r1.hospital, (requestCount == 1 && strlen(requestBatch[0].hospital) > 0) ? requestBatch[0].hospital : "Bangalore Medical College & Victoria Hospital", sizeof(r1.hospital) - 1);
         r1.priority = (requestCount == 1) ? requestBatch[0].priority : PRIORITY_CRITICAL;
         r1.quantity = (requestCount == 1) ? requestBatch[0].quantity : 1;
 
-        // Request 2: Sarah Chen (High)
+        // Request 2: Sunitha (High)
         r2.requestId = 102;
-        strncpy(r2.patientName, "Sarah Chen", sizeof(r2.patientName) - 1);
+        strncpy(r2.patientName, "Sunitha Nair", sizeof(r2.patientName) - 1);
         strncpy(r2.resourceType, "Ventilator", sizeof(r2.resourceType) - 1);
-        strncpy(r2.hospital, "Apollo Care", sizeof(r2.hospital) - 1);
+        strncpy(r2.hospital, "St. John's Medical College Hospital", sizeof(r2.hospital) - 1);
         r2.priority = PRIORITY_HIGH;
         r2.quantity = 1;
 
-        // Request 3: Michael Brown (High)
+        // Request 3: Imran (High)
         r3.requestId = 103;
-        strncpy(r3.patientName, "Michael Brown", sizeof(r3.patientName) - 1);
+        strncpy(r3.patientName, "Imran Pasha", sizeof(r3.patientName) - 1);
         strncpy(r3.resourceType, "Oxygen Cylinder", sizeof(r3.resourceType) - 1);
-        strncpy(r3.hospital, "General Hospital", sizeof(r3.hospital) - 1);
+        strncpy(r3.hospital, "JSS Medical College Hospital", sizeof(r3.hospital) - 1);
         r3.priority = PRIORITY_HIGH;
         r3.quantity = 1;
 
-        // Request 4: Alice (Medium)
+        // Request 4: Venkatesh (Medium)
         r4.requestId = 104;
-        strncpy(r4.patientName, "Alice", sizeof(r4.patientName) - 1);
+        strncpy(r4.patientName, "Venkatesh Gowda", sizeof(r4.patientName) - 1);
         strncpy(r4.resourceType, "ICU Bed", sizeof(r4.resourceType) - 1);
-        strncpy(r4.hospital, "Metro Hospital", sizeof(r4.hospital) - 1);
+        strncpy(r4.hospital, "Karnataka Institute of Medical Sciences", sizeof(r4.hospital) - 1);
         r4.priority = PRIORITY_MEDIUM;
         r4.quantity = 1;
 
-        // Request 5: Elena Gomez (Low - unstocked)
+        // Request 5: Fatima (Low - unstocked)
         r5.requestId = 105;
-        strncpy(r5.patientName, "Elena Gomez", sizeof(r5.patientName) - 1);
+        strncpy(r5.patientName, "Fatima Begum", sizeof(r5.patientName) - 1);
         strncpy(r5.resourceType, "Rare Antidote", sizeof(r5.resourceType) - 1);
-        strncpy(r5.hospital, "City Hospital", sizeof(r5.hospital) - 1);
+        strncpy(r5.hospital, "Gulbarga Institute of Medical Sciences", sizeof(r5.hospital) - 1);
         r5.priority = PRIORITY_LOW;
         r5.quantity = 1;
 

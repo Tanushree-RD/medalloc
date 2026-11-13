@@ -30,6 +30,7 @@ export function AppTopBar({ onOpenMobileSidebar }: AppTopBarProps) {
     globalSearchQuery,
     setGlobalSearchQuery,
     setActivePage,
+    hospitals,
   } = useMedAlloc();
 
   const [showNotifications, setShowNotifications] = useState(false);
@@ -136,7 +137,7 @@ export function AppTopBar({ onOpenMobileSidebar }: AppTopBarProps) {
         <div className="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-50 border border-black/[0.04]">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-breathing-dot" />
           <span className="text-xs font-normal text-neutral-500">
-            5 hubs online
+            {hospitals.length} hubs online
           </span>
         </div>
 

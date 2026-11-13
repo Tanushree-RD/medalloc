@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Send,
   AlertTriangle,
@@ -43,8 +43,8 @@ export function EmergencyRequestsView({
   const [patientName, setPatientName] = useState('');
   const [patientAge, setPatientAge] = useState<number>(42);
   const [patientGender, setPatientGender] = useState<'M' | 'F' | 'Other'>('M');
-  const [patientLocation, setPatientLocation] = useState('Sector 4, Westside');
-  const [originHospital, setOriginHospital] = useState('City Hospital');
+  const [patientLocation, setPatientLocation] = useState('NH-44, Hebbal, Bengaluru');
+  const [originHospital, setOriginHospital] = useState('');
   const [resourceType, setResourceType] = useState<
     'Blood Products' | 'ICU Bed' | 'Ventilator' | 'Pharmaceuticals' | 'Medical Oxygen' | 'Ambulance'
   >('Blood Products');
@@ -57,6 +57,13 @@ export function EmergencyRequestsView({
   // Result & Error State
   const [allocationResult, setAllocationResult] = useState<AllocationResultData | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+
+  // Default the requesting facility to the dispatch hub once facilities load
+  useEffect(() => {
+    if (!originHospital && hospitals.length > 0) {
+      setOriginHospital(hospitals[0].name);
+    }
+  }, [hospitals, originHospital]);
 
   // Queue Filters & Search
   const [searchFilter, setSearchFilter] = useState('');
@@ -209,15 +216,15 @@ export function EmergencyRequestsView({
                 type="button"
                 onClick={() =>
                   applyPreset({
-                    name: 'Jonathan Vance',
+                    name: 'Ramesh Gowda',
                     age: 38,
                     gender: 'M',
-                    location: 'Highway 101, Marker 44',
+                    location: 'NH-75, Bommasandra, Bengaluru',
                     resource: 'Blood Products',
                     bloodGroup: 'O-',
                     qty: 3,
                     priority: 'Critical',
-                    notes: 'Major arterial trauma from high-speed motor vehicle collision. Acute hemorrhage protocol.',
+                    notes: 'Major arterial trauma from a high-speed motor vehicle collision. Acute haemorrhage protocol.',
                   })
                 }
                 className="px-3 py-1.5 rounded-full bg-white hover:bg-neutral-100/80 border border-black/[0.06] text-xs font-normal text-neutral-700 transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
@@ -229,14 +236,14 @@ export function EmergencyRequestsView({
                 type="button"
                 onClick={() =>
                   applyPreset({
-                    name: 'Beatrix Morales',
+                    name: 'Sunitha Nair',
                     age: 64,
                     gender: 'F',
-                    location: 'North District Clinic',
+                    location: 'Vidyaroads, Hubballi',
                     resource: 'ICU Bed',
                     qty: 1,
                     priority: 'High',
-                    notes: 'Post-cardiac arrest stabilization requiring continuous telemetry and invasive monitoring.',
+                    notes: 'Post-cardiac arrest stabilisation requiring continuous telemetry and invasive monitoring.',
                   })
                 }
                 className="px-3 py-1.5 rounded-full bg-white hover:bg-neutral-100/80 border border-black/[0.06] text-xs font-normal text-neutral-700 transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
@@ -248,15 +255,15 @@ export function EmergencyRequestsView({
                 type="button"
                 onClick={() =>
                   applyPreset({
-                    name: 'David Thorne',
+                    name: 'Arun Kumar',
                     age: 52,
                     gender: 'M',
-                    location: 'East Industrial Complex',
+                    location: 'Khanpghat, Belagavi',
                     resource: 'Pharmaceuticals',
                     medicine: 'Paracetamol (500mg IV)',
                     qty: 4,
                     priority: 'Medium',
-                    notes: 'Emergency IV replenishment for regional triage unit.',
+                    notes: 'Emergency IV replenishment for the regional triage unit.',
                   })
                 }
                 className="px-3 py-1.5 rounded-full bg-white hover:bg-neutral-100/80 border border-black/[0.06] text-xs font-normal text-neutral-700 transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
@@ -294,7 +301,7 @@ export function EmergencyRequestsView({
                     required
                     value={patientName}
                     onChange={(e) => setPatientName(e.target.value)}
-                    placeholder="e.g. John Doe / Trauma Code-12"
+                    placeholder="e.g. Ramesh G / Trauma Code-12"
                     className="w-full h-10 px-3.5 rounded-xl bg-neutral-50/70 border border-black/[0.06] text-xs text-neutral-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-neutral-950 transition"
                   />
                 </div>
@@ -340,7 +347,7 @@ export function EmergencyRequestsView({
                     type="text"
                     value={patientLocation}
                     onChange={(e) => setPatientLocation(e.target.value)}
-                    placeholder="e.g. Sector 4, Westside"
+                    placeholder="e.g. NH-44, Hebbal, Bengaluru"
                     className="w-full h-10 px-3.5 rounded-xl bg-neutral-50/70 border border-black/[0.06] text-xs text-neutral-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-neutral-950 transition"
                   />
                 </div>

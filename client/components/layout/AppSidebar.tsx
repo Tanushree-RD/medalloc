@@ -50,7 +50,7 @@ export function AppSidebar({
   ];
 
   const handleReset = () => {
-    if (window.confirm('Reset all hospital inventories, requests, and notifications to initial mock seed?')) {
+    if (window.confirm('Reset all hospital inventories, requests, and notifications to the Karnataka seed dataset?')) {
       resetAllData();
     }
   };
@@ -176,7 +176,7 @@ export function AppSidebar({
             className="w-full flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-normal text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100/60 transition cursor-pointer"
           >
             <RotateCcw className="h-3 w-3 stroke-[1.75]" />
-            <span>Reset to mock seed</span>
+            <span>Reset to seed data</span>
           </button>
         </div>
       </aside>
