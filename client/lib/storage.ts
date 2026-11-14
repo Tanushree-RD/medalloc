@@ -1,6 +1,7 @@
 /**
  * Safe LocalStorage Persistence Layer for MedAlloc Prototype
  * Handles browser localStorage hydration, JSON serialization, and fallback initial mock data.
+ * Includes automatic dataset versioning to purge legacy demo datasets and migrate to current Karnataka seed data.
  */
 
 import {
@@ -20,7 +21,14 @@ import {
   INITIAL_SETTINGS,
 } from './initialData';
 
+/**
+ * Increment this whenever the default initial dataset schema or contents change
+ * so that browsers holding older cached data automatically upgrade.
+ */
+export const DATASET_VERSION = '2026.11-karnataka-v1';
+
 export const STORAGE_KEYS = {
+  VERSION: 'medalloc_dataset_version',
   REQUESTS: 'medalloc_requests',
   HOSPITALS: 'medalloc_hospitals',
   INVENTORY: 'medalloc_inventory',
@@ -33,8 +41,34 @@ function isBrowser(): boolean {
   return typeof window !== 'undefined' && typeof window.localStorage !== 'undefined';
 }
 
+let versionChecked = false;
+
+/**
+ * Automatically detects whether the client's localStorage contains an outdated dataset
+ * (or legacy dummy data like "City Hospital" / missing version tag) and resets it.
+ */
+function ensureCurrentDataset(): void {
+  if (!isBrowser() || versionChecked) return;
+  versionChecked = true;
+  try {
+    const storedVersion = window.localStorage.getItem(STORAGE_KEYS.VERSION);
+    const rawHospitals = window.localStorage.getItem(STORAGE_KEYS.HOSPITALS);
+    const hasLegacyDummy =
+      rawHospitals &&
+      (rawHospitals.includes('City Hospital') || rawHospitals.includes('General Hospital'));
+
+    if (storedVersion !== DATASET_VERSION || hasLegacyDummy) {
+      storage.resetAll();
+      window.localStorage.setItem(STORAGE_KEYS.VERSION, DATASET_VERSION);
+    }
+  } catch (err) {
+    console.warn('Error checking localStorage dataset version:', err);
+  }
+}
+
 function getFromStorage<T>(key: string, defaultValue: T): T {
   if (!isBrowser()) return defaultValue;
+  ensureCurrentDataset();
   try {
     const raw = window.localStorage.getItem(key);
     if (!raw) {
@@ -104,6 +138,7 @@ export const storage = {
       window.localStorage.removeItem(STORAGE_KEYS.HISTORY);
       window.localStorage.removeItem(STORAGE_KEYS.NOTIFICATIONS);
       window.localStorage.removeItem(STORAGE_KEYS.SETTINGS);
+      window.localStorage.setItem(STORAGE_KEYS.VERSION, DATASET_VERSION);
     }
     const freshData = {
       requests: INITIAL_REQUESTS,
@@ -122,4 +157,3 @@ export const storage = {
     return freshData;
   },
 };
-
