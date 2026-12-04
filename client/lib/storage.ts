@@ -1,7 +1,8 @@
 /**
- * Safe LocalStorage Persistence Layer for MedAlloc Prototype
- * Handles browser localStorage hydration, JSON serialization, and fallback initial mock data.
- * Includes automatic dataset versioning to purge legacy demo datasets and migrate to current Karnataka seed data.
+ * Local persistence layer for MedAlloc.
+ * Handles browser storage hydration, JSON serialization, and fallback to the
+ * default Mangaluru network dataset. Dataset versioning keeps cached
+ * workspaces aligned with the current hospital and specialist roster.
  */
 
 import {
@@ -25,7 +26,7 @@ import {
  * Increment this whenever the default initial dataset schema or contents change
  * so that browsers holding older cached data automatically upgrade.
  */
-export const DATASET_VERSION = '2026.11-karnataka-v1';
+export const DATASET_VERSION = '2026.12-mangalore-v3';
 
 export const STORAGE_KEYS = {
   VERSION: 'medalloc_dataset_version',
@@ -44,8 +45,8 @@ function isBrowser(): boolean {
 let versionChecked = false;
 
 /**
- * Automatically detects whether the client's localStorage contains an outdated dataset
- * (or legacy dummy data like "City Hospital" / missing version tag) and resets it.
+ * Detects whether the browser holds an outdated workspace or a legacy facility
+ * list, then rebuilds it from the current Mangaluru network baseline.
  */
 function ensureCurrentDataset(): void {
   if (!isBrowser() || versionChecked) return;
@@ -53,16 +54,19 @@ function ensureCurrentDataset(): void {
   try {
     const storedVersion = window.localStorage.getItem(STORAGE_KEYS.VERSION);
     const rawHospitals = window.localStorage.getItem(STORAGE_KEYS.HOSPITALS);
-    const hasLegacyDummy =
+    const hasLegacyFacilities =
       rawHospitals &&
-      (rawHospitals.includes('City Hospital') || rawHospitals.includes('General Hospital'));
+      (rawHospitals.includes('City Hospital') ||
+        rawHospitals.includes('General Hospital') ||
+        rawHospitals.includes('Bangalore Medical College') ||
+        rawHospitals.includes('Kasturba Medical College'));
 
-    if (storedVersion !== DATASET_VERSION || hasLegacyDummy) {
+    if (storedVersion !== DATASET_VERSION || hasLegacyFacilities) {
       storage.resetAll();
       window.localStorage.setItem(STORAGE_KEYS.VERSION, DATASET_VERSION);
     }
   } catch (err) {
-    console.warn('Error checking localStorage dataset version:', err);
+    console.warn('Error checking workspace dataset version:', err);
   }
 }
 

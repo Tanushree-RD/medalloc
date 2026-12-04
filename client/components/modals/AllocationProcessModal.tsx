@@ -250,10 +250,10 @@ export function AllocationProcessModal({
                                 </text>
 
                                 <circle cx="200" cy="105" r="10" fill="#fafafa" stroke="#d4d4d4" strokeWidth="1" />
-                                <text x="200" y="125" textAnchor="middle" fill="#a3a3a3" className="text-[9px]">Bowring Hospital</text>
+                                <text x="200" y="125" textAnchor="middle" fill="#a3a3a3" className="text-[9px]">Father Muller Hospital</text>
 
                                 <circle cx="380" cy="65" r="10" fill="#fafafa" stroke="#d4d4d4" strokeWidth="1" />
-                                <text x="380" y="89" textAnchor="middle" fill="#a3a3a3" className="text-[9px]">JSS Hospital, Mysuru</text>
+                                <text x="380" y="89" textAnchor="middle" fill="#a3a3a3" className="text-[9px]">KMC Hospital</text>
                               </svg>
                             </div>
                           </div>

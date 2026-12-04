@@ -2,11 +2,15 @@
 
 import React, { useState } from 'react';
 import {
+  Clock,
   Navigation,
-  X,
   Search,
+  Star,
+  Stethoscope,
+  X,
 } from 'lucide-react';
 import { useMedAlloc } from '@/context/MedAllocContext';
+import { formatCompactCount } from '@/lib/format';
 import { Hospital, HospitalStatus } from '@/lib/types';
 
 interface HospitalsViewProps {
@@ -28,7 +32,9 @@ export function HospitalsView({ initialSelectedHospitalId }: HospitalsViewProps)
     return null;
   });
 
-  const [modalActiveTab, setModalActiveTab] = useState<'inventory' | 'allocations'>('inventory');
+  const [modalActiveTab, setModalActiveTab] = useState<
+    'inventory' | 'allocations' | 'specialists'
+  >('inventory');
   const [statusFilter, setStatusFilter] = useState<'All' | HospitalStatus>('All');
   const [localSearch, setLocalSearch] = useState('');
 
@@ -65,7 +71,8 @@ export function HospitalsView({ initialSelectedHospitalId }: HospitalsViewProps)
             Coordinated Medical Hubs
           </h1>
           <p className="text-xs sm:text-sm text-neutral-500 font-normal mt-1">
-            {hospitals.length} certified emergency care centers and trauma facilities across Karnataka maintaining live capacity telemetry.
+            {hospitals.length} certified emergency care centres across Mangaluru maintaining live
+            capacity, specialist cover, and patient rating telemetry.
           </p>
         </div>
 
@@ -124,6 +131,24 @@ export function HospitalsView({ initialSelectedHospitalId }: HospitalsViewProps)
                     <h2 className="text-base font-semibold tracking-tight text-neutral-950">
                       {hospital.name}
                     </h2>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-0.5 text-[11px]">
+                      <span className="inline-flex items-center gap-1 font-medium text-amber-600">
+                        <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                        {hospital.rating?.toFixed(1)}
+                      </span>
+                      <span className="text-neutral-400">
+                        ({formatCompactCount(hospital.reviewCount ?? 0)} reviews)
+                      </span>
+                      {hospital.open24x7 && (
+                        <>
+                          <span className="text-neutral-300">·</span>
+                          <span className="inline-flex items-center gap-1 text-emerald-600">
+                            <Clock className="h-3 w-3" />
+                            Open 24/7
+                          </span>
+                        </>
+                      )}
+                    </div>
                   </div>
 
                   <span
@@ -155,6 +180,30 @@ export function HospitalsView({ initialSelectedHospitalId }: HospitalsViewProps)
                   <span>•</span>
                   <span className="font-mono text-neutral-600">{hospital.distanceKm} km transit</span>
                 </div>
+
+                {hospital.description && (
+                  <p className="text-[11px] text-neutral-500 leading-relaxed">
+                    {hospital.description}
+                  </p>
+                )}
+
+                {hospital.specialties && hospital.specialties.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {hospital.specialties.slice(0, 4).map((specialty) => (
+                      <span
+                        key={specialty}
+                        className="inline-flex items-center px-2 py-0.5 rounded-full bg-neutral-100 text-[10px] font-medium text-neutral-600"
+                      >
+                        {specialty}
+                      </span>
+                    ))}
+                    {hospital.specialties.length > 4 && (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-neutral-50 border border-black/[0.04] text-[10px] font-medium text-neutral-400">
+                        +{hospital.specialties.length - 4} more
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
 
               {/* ICU Bed Capacity Gauge */}
@@ -222,6 +271,24 @@ export function HospitalsView({ initialSelectedHospitalId }: HospitalsViewProps)
                 <h2 className="text-xl font-semibold tracking-tight text-neutral-950 mt-0.5">
                   {selectedHospital.name}
                 </h2>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-[11px]">
+                  <span className="inline-flex items-center gap-1 font-medium text-amber-600">
+                    <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                    {selectedHospital.rating?.toFixed(1)}
+                  </span>
+                  <span className="text-neutral-400">
+                    ({formatCompactCount(selectedHospital.reviewCount ?? 0)} reviews)
+                  </span>
+                  {selectedHospital.open24x7 && (
+                    <>
+                      <span className="text-neutral-300">·</span>
+                      <span className="inline-flex items-center gap-1 text-emerald-600">
+                        <Clock className="h-3 w-3" />
+                        Open 24/7
+                      </span>
+                    </>
+                  )}
+                </div>
               </div>
               <button
                 onClick={() => setSelectedHospital(null)}
@@ -230,6 +297,25 @@ export function HospitalsView({ initialSelectedHospitalId }: HospitalsViewProps)
                 <X className="h-4 w-4" />
               </button>
             </div>
+
+            {selectedHospital.description && (
+              <p className="text-xs text-neutral-500 leading-relaxed">
+                {selectedHospital.description}
+              </p>
+            )}
+
+            {selectedHospital.specialties && selectedHospital.specialties.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {selectedHospital.specialties.map((specialty) => (
+                  <span
+                    key={specialty}
+                    className="inline-flex items-center px-2.5 py-1 rounded-full bg-neutral-100 text-[10px] font-medium text-neutral-600"
+                  >
+                    {specialty}
+                  </span>
+                ))}
+              </div>
+            )}
 
             {/* Quick Stats Grid */}
             <div className="grid grid-cols-4 gap-3 p-4 rounded-2xl bg-neutral-50/80 border border-black/[0.03] text-center">
@@ -281,6 +367,16 @@ export function HospitalsView({ initialSelectedHospitalId }: HospitalsViewProps)
               >
                 Recent Allocations ({selectedHospitalAllocations.length})
               </button>
+              <button
+                onClick={() => setModalActiveTab('specialists')}
+                className={`text-xs font-medium px-3 py-1.5 rounded-full transition cursor-pointer ${
+                  modalActiveTab === 'specialists'
+                    ? 'bg-neutral-950 text-white'
+                    : 'text-neutral-500 hover:text-neutral-900'
+                }`}
+              >
+                Specialists ({selectedHospital.doctors?.length ?? 0})
+              </button>
             </div>
 
             {/* Tab Contents */}
@@ -300,7 +396,7 @@ export function HospitalsView({ initialSelectedHospitalId }: HospitalsViewProps)
                     </span>
                   </div>
                 ))
-              ) : (
+              ) : modalActiveTab === 'allocations' ? (
                 selectedHospitalAllocations.map((alloc) => (
                   <div
                     key={alloc.id}
@@ -313,6 +409,25 @@ export function HospitalsView({ initialSelectedHospitalId }: HospitalsViewProps)
                     <span className="text-neutral-500 font-mono">{alloc.timestamp}</span>
                   </div>
                 ))
+              ) : selectedHospital.doctors && selectedHospital.doctors.length > 0 ? (
+                selectedHospital.doctors.map((doctor) => (
+                  <div
+                    key={doctor.id}
+                    className="p-3 rounded-xl bg-neutral-50/60 border border-black/[0.03] flex items-center justify-between gap-3 text-xs"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="h-7 w-7 rounded-full bg-white border border-black/[0.05] text-neutral-500 flex items-center justify-center shrink-0">
+                        <Stethoscope className="h-3.5 w-3.5" />
+                      </span>
+                      <span className="font-medium text-neutral-900 truncate">{doctor.name}</span>
+                    </div>
+                    <span className="text-neutral-500 truncate">{doctor.specialty}</span>
+                  </div>
+                ))
+              ) : (
+                <div className="p-6 text-center text-xs text-neutral-400">
+                  No consultant roster is listed for this facility.
+                </div>
               )}
             </div>
           </div>

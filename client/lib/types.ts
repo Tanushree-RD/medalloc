@@ -20,6 +20,8 @@ export interface EmergencyRequest {
   patientGender?: 'M' | 'F' | 'Other' | string;
   patientLocation: string;
   originHospital: string;
+  citizenId?: string; // owner of the request (citizen portal)
+  citizenName?: string;
   resourceType: string;
   resourceDetail: string; // e.g. "A+", "Paracetamol 500mg IV", "Adult ICU Bed"
   resource: string; // Formatted summary e.g. "A+ Blood (2 Units)"
@@ -38,6 +40,15 @@ export interface EmergencyRequest {
   createdAt: number; // Unix timestamp ms for sorting
 }
 
+export interface Doctor {
+  id: string;
+  name: string;
+  specialty: string;
+  group: string;
+  hospitalId: number;
+  hospitalName: string;
+}
+
 export interface Hospital {
   id: number;
   name: string;
@@ -50,6 +61,12 @@ export interface Hospital {
   longitude?: number;
   status: HospitalStatus;
   statusColor?: string;
+  rating?: number;
+  reviewCount?: number;
+  open24x7?: boolean;
+  description?: string;
+  specialties?: string[];
+  doctors?: Doctor[];
   bloodAvailability: Record<string, number>; // e.g. { 'A+': 12, 'O+': 25, 'B+': 14, ... }
   icuBeds: {
     total: number;
@@ -106,7 +123,15 @@ export interface NotificationItem {
   createdAt: number;
   read: boolean;
   severity: 'info' | 'success' | 'warning' | 'critical';
-  targetPage?: 'Dashboard' | 'Emergency Requests' | 'Hospitals' | 'Inventory' | 'Allocation History';
+  targetPage?:
+    | 'Dashboard'
+    | 'Emergency Requests'
+    | 'Allocation Queue'
+    | 'Hospitals'
+    | 'Inventory'
+    | 'Allocation History'
+    | 'Notifications'
+    | 'Analytics';
 }
 
 export interface LowStockAlert {

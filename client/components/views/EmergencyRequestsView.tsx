@@ -43,7 +43,7 @@ export function EmergencyRequestsView({
   const [patientName, setPatientName] = useState('');
   const [patientAge, setPatientAge] = useState<number>(42);
   const [patientGender, setPatientGender] = useState<'M' | 'F' | 'Other'>('M');
-  const [patientLocation, setPatientLocation] = useState('NH-44, Hebbal, Bengaluru');
+  const [patientLocation, setPatientLocation] = useState('Pumpwell, Mangaluru');
   const [originHospital, setOriginHospital] = useState('');
   const [resourceType, setResourceType] = useState<
     'Blood Products' | 'ICU Bed' | 'Ventilator' | 'Pharmaceuticals' | 'Medical Oxygen' | 'Ambulance'
@@ -128,7 +128,7 @@ export function EmergencyRequestsView({
       setAllocationResult(result);
       setViewMode('result');
     } catch {
-      setFormError('Simulation failed. Please try submitting again.');
+      setFormError('Unable to submit the request. Please try again.');
       setViewMode('intake');
     }
   };
@@ -219,7 +219,7 @@ export function EmergencyRequestsView({
                     name: 'Ramesh Gowda',
                     age: 38,
                     gender: 'M',
-                    location: 'NH-75, Bommasandra, Bengaluru',
+                    location: 'Kuntikana, Mangaluru',
                     resource: 'Blood Products',
                     bloodGroup: 'O-',
                     qty: 3,
@@ -239,7 +239,7 @@ export function EmergencyRequestsView({
                     name: 'Sunitha Nair',
                     age: 64,
                     gender: 'F',
-                    location: 'Vidyaroads, Hubballi',
+                    location: 'Kankanady, Mangaluru',
                     resource: 'ICU Bed',
                     qty: 1,
                     priority: 'High',
@@ -258,7 +258,7 @@ export function EmergencyRequestsView({
                     name: 'Arun Kumar',
                     age: 52,
                     gender: 'M',
-                    location: 'Khanpghat, Belagavi',
+                    location: 'Deralakatte, Mangaluru',
                     resource: 'Pharmaceuticals',
                     medicine: 'Paracetamol (500mg IV)',
                     qty: 4,
@@ -347,7 +347,7 @@ export function EmergencyRequestsView({
                     type="text"
                     value={patientLocation}
                     onChange={(e) => setPatientLocation(e.target.value)}
-                    placeholder="e.g. NH-44, Hebbal, Bengaluru"
+                    placeholder="e.g. Pumpwell, Mangaluru"
                     className="w-full h-10 px-3.5 rounded-xl bg-neutral-50/70 border border-black/[0.06] text-xs text-neutral-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-neutral-950 transition"
                   />
                 </div>
@@ -540,7 +540,7 @@ export function EmergencyRequestsView({
         </div>
       )}
 
-      {/* 3. MODE: ALLOCATION SIMULATION (Raycast / Linear style progress) */}
+      {/* 3. MODE: ALLOCATION IN PROGRESS (Raycast / Linear style progress) */}
       {viewMode === 'allocating' && (
         <div className="max-w-xl mx-auto py-12 space-y-8 animate-in fade-in duration-200">
           <div className="bg-white rounded-3xl p-8 border border-black/[0.04] shadow-editorial-float space-y-6 text-center">

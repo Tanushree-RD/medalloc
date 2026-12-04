@@ -14,9 +14,26 @@ import {
   RequestStatus,
   InventoryStockStatus,
 } from '@/lib/types';
-import { storage } from '@/lib/storage';
+import { storage, STORAGE_KEYS } from '@/lib/storage';
+import { useAuth } from '@/context/AuthContext';
 
-export type AppPage = 'Dashboard' | 'Emergency Requests' | 'Hospitals' | 'Inventory' | 'Allocation History' | 'About';
+export type AppPage =
+  | 'Dashboard'
+  | 'Emergency Requests'
+  | 'Allocation Queue'
+  | 'Hospitals'
+  | 'Inventory'
+  | 'Allocation History'
+  | 'Notifications'
+  | 'Analytics'
+  | 'About'
+  | 'Submit Emergency Request'
+  | 'Track Request Status'
+  | 'Nearby Hospitals'
+  | 'Available Blood Banks'
+  | 'Emergency Contacts'
+  | 'Request History'
+  | 'Profile';
 
 export interface AllocationSimulationState {
   isActive: boolean;
@@ -40,6 +57,7 @@ interface MedAllocContextType {
   unreadNotificationsCount: number;
   lowStockAlerts: LowStockAlert[];
   isHydrated: boolean;
+  myRequests: EmergencyRequest[];
   activePage: AppPage;
   setActivePage: (page: AppPage) => void;
   globalSearchQuery: string;
@@ -50,6 +68,9 @@ interface MedAllocContextType {
 
   // Actions
   submitEmergencyRequest: (input: CreateRequestInput) => Promise<AllocationResultData>;
+  submitCitizenRequest: (input: CreateRequestInput) => EmergencyRequest;
+  startProcessingRequest: (requestId: string) => void;
+  allocateRequest: (requestId: string) => AllocationResultData | null;
   updateRequestStatus: (requestId: string, status: RequestStatus) => void;
   cancelRequest: (requestId: string) => void;
   completeRequest: (requestId: string) => void;
@@ -80,7 +101,139 @@ const SIMULATION_STEPS = [
   'Allocation Complete',
 ];
 
+function buildResourceDetails(input: CreateRequestInput): { summary: string; detail: string } {
+  if (input.resourceType === 'Blood Products') {
+    const bloodGroup = input.bloodGroup || 'A+';
+    return {
+      detail: bloodGroup,
+      summary: `${bloodGroup} Blood (${input.quantity} Unit${input.quantity > 1 ? 's' : ''})`,
+    };
+  }
+
+  if (input.resourceType === 'Pharmaceuticals') {
+    const medicine = input.medicineName || 'Emergency Medicine';
+    return {
+      detail: medicine,
+      summary: `${medicine} (${input.quantity} Units)`,
+    };
+  }
+
+  if (input.resourceType === 'ICU Bed') {
+    return {
+      detail: 'Adult Critical Care Bed',
+      summary: `ICU Bed (${input.quantity} Bed${input.quantity > 1 ? 's' : ''})`,
+    };
+  }
+
+  if (input.resourceType === 'Medical Oxygen') {
+    return {
+      detail: '50L Cylinders',
+      summary: `Medical Oxygen (${input.quantity * 50}L)`,
+    };
+  }
+
+  if (input.resourceType === 'Ventilator') {
+    return {
+      detail: 'Mechanical Ventilator',
+      summary: `Ventilator (${input.quantity} Unit${input.quantity > 1 ? 's' : ''})`,
+    };
+  }
+
+  if (input.resourceType === 'Ambulance') {
+    return {
+      detail: 'ALS Rapid Response',
+      summary: `Ambulance (${input.quantity} Vehicle${input.quantity > 1 ? 's' : ''})`,
+    };
+  }
+
+  return { detail: input.resourceType, summary: input.resourceType };
+}
+
+function createRequestId(existing: EmergencyRequest[]): string {
+  let candidate = '';
+  do {
+    candidate = `REQ-${Math.floor(100 + Math.random() * 900)}`;
+  } while (existing.some((request) => request.id === candidate));
+  return candidate;
+}
+
+function createAllocationId(existing: AllocationHistoryItem[]): string {
+  let candidate = '';
+  do {
+    candidate = `ALC-${Math.floor(1000 + Math.random() * 9000)}`;
+  } while (existing.some((item) => item.id === candidate));
+  return candidate;
+}
+
+function haversineKm(
+  aLat: number,
+  aLon: number,
+  bLat: number,
+  bLon: number
+): number {
+  const earthRadiusKm = 6371;
+  const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
+  const dLat = toRadians(bLat - aLat);
+  const dLon = toRadians(bLon - aLon);
+  const lat1 = toRadians(aLat);
+  const lat2 = toRadians(bLat);
+
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.sin(dLon / 2) * Math.sin(dLon / 2) * Math.cos(lat1) * Math.cos(lat2);
+
+  return earthRadiusKm * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function deriveInventoryStatus(
+  stock: number,
+  minThreshold: number
+): InventoryStockStatus {
+  if (stock <= Math.floor(minThreshold / 2)) return 'Critical';
+  if (stock <= minThreshold) return 'Low';
+  return 'Adequate';
+}
+
+function getInventoryCategory(resourceType: string): string | undefined {
+  switch (resourceType) {
+    case 'Blood Products':
+      return 'Blood';
+    case 'Pharmaceuticals':
+      return 'Medicine';
+    case 'ICU Bed':
+      return 'ICU Beds';
+    case 'Medical Oxygen':
+      return 'Oxygen';
+    case 'Ventilator':
+      return 'Equipment';
+    case 'Ambulance':
+      return 'Ambulances';
+    default:
+      return undefined;
+  }
+}
+
+function getInventoryNeedle(resourceType: string, resourceDetail: string): string {
+  switch (resourceType) {
+    case 'Blood Products':
+      return resourceDetail || 'A+';
+    case 'Pharmaceuticals':
+      return resourceDetail || 'medicine';
+    case 'ICU Bed':
+      return 'ICU Beds';
+    case 'Medical Oxygen':
+      return 'oxygen';
+    case 'Ventilator':
+      return 'ventilator';
+    case 'Ambulance':
+      return 'ambulance';
+    default:
+      return resourceType;
+  }
+}
+
 export function MedAllocProvider({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth();
   const [isHydrated, setIsHydrated] = useState(false);
   const [activePage, setActivePage] = useState<AppPage>('Dashboard');
   const [globalSearchQuery, setGlobalSearchQuery] = useState('');
@@ -130,10 +283,53 @@ export function MedAllocProvider({ children }: { children: React.ReactNode }) {
     setIsHydrated(true);
   }, []);
 
+  // Re-hydrate when another tab updates the shared workspace. This keeps the
+  // live queue consistent when the portal is open in two windows.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const handleStorage = (event: StorageEvent) => {
+      if (!event.key) return;
+      switch (event.key) {
+        case STORAGE_KEYS.REQUESTS:
+          setRequests(storage.getRequests());
+          break;
+        case STORAGE_KEYS.HOSPITALS:
+          setHospitals(storage.getHospitals());
+          break;
+        case STORAGE_KEYS.INVENTORY:
+          setInventory(storage.getInventory());
+          break;
+        case STORAGE_KEYS.HISTORY:
+          setAllocationHistory(storage.getHistory());
+          break;
+        case STORAGE_KEYS.NOTIFICATIONS:
+          setNotifications(storage.getNotifications());
+          break;
+        case STORAGE_KEYS.SETTINGS:
+          setSettings(storage.getSettings());
+          break;
+        default:
+          break;
+      }
+    };
+
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
+
   // Compute Unread Notifications Count
   const unreadNotificationsCount = useMemo(() => {
     return notifications.filter((n) => !n.read).length;
   }, [notifications]);
+
+  // Citizen portal only ever exposes requests owned by the signed-in citizen.
+  const myRequests = useMemo(() => {
+    if (user?.role === 'citizen') {
+      return requests.filter((request) => request.citizenId === user.id);
+    }
+    return requests;
+  }, [requests, user]);
 
   // Compute Low Stock Alerts across both inventory items and hospitals
   const lowStockAlerts = useMemo<LowStockAlert[]>(() => {
@@ -210,8 +406,8 @@ export function MedAllocProvider({ children }: { children: React.ReactNode }) {
         patientName: input.patientName.trim(),
         patientAge: input.patientAge || 42,
         patientGender: input.patientGender || 'M',
-        patientLocation: input.patientLocation || 'Majestic, Bengaluru',
-        originHospital: input.originHospital || 'Bangalore Medical College & Victoria Hospital',
+        patientLocation: input.patientLocation || 'Pumpwell, Mangaluru',
+        originHospital: input.originHospital || 'Indiana Hospital & Heart Institute',
         resourceType: input.resourceType,
         resourceDetail,
         resource: resourceSummary,
@@ -306,7 +502,7 @@ export function MedAllocProvider({ children }: { children: React.ReactNode }) {
           distanceKm = matchedHospital.distanceKm;
           availableUnits = matchedInventoryItem.stock;
         } else {
-          // Fallback to origin hospital or the Bengaluru dispatch hub
+          // Fallback to the origin hospital or the regional dispatch hub
           matchedHospital = currentHospitals.find((h) => h.name === input.originHospital) || currentHospitals[0];
           distanceKm = matchedHospital.distanceKm;
           availableUnits = matchedHospital.bloodAvailability[group] || 10;
@@ -509,6 +705,385 @@ export function MedAllocProvider({ children }: { children: React.ReactNode }) {
     [settings, addNotification]
   );
 
+  // Action: Submit a citizen-owned request (enters the hospital queue as "Submitted")
+  const submitCitizenRequest = useCallback(
+    (input: CreateRequestInput): EmergencyRequest => {
+      if (!user || user.role !== 'citizen') {
+        throw new Error('Only signed-in citizens can submit emergency requests.');
+      }
+
+      const { summary, detail } = buildResourceDetails(input);
+      const requestId = createRequestId(requests);
+
+      const newRequest: EmergencyRequest = {
+        id: requestId,
+        patientName: input.patientName.trim(),
+        patientAge: input.patientAge || 42,
+        patientGender: input.patientGender || 'M',
+        patientLocation: input.patientLocation || user.city,
+        originHospital: input.originHospital,
+        citizenId: user.id,
+        citizenName: user.name,
+        resourceType: input.resourceType,
+        resourceDetail: detail,
+        resource: summary,
+        quantity: Number(input.quantity) || 1,
+        priority: input.priority,
+        emergencyNotes: input.emergencyNotes || 'Citizen emergency intake submitted through the patient portal.',
+        emergencyReason: input.emergencyNotes || 'Citizen emergency intake submitted through the patient portal.',
+        status: 'Pending',
+        timestamp: 'Just now',
+        createdAt: Date.now(),
+      };
+
+      setRequests((prev) => {
+        const updated = [newRequest, ...prev];
+        storage.saveRequests(updated);
+        return updated;
+      });
+
+      addNotification({
+        type: 'request_submitted',
+        title: `New ${newRequest.priority} Request · ${newRequest.id}`,
+        message: `${newRequest.citizenName} submitted ${newRequest.resource} for ${newRequest.patientName} at ${newRequest.patientLocation}.`,
+        timestamp: 'Just now',
+        severity: newRequest.priority === 'Critical' ? 'critical' : 'info',
+        targetPage: 'Allocation Queue',
+      });
+
+      return newRequest;
+    },
+    [user, requests, addNotification]
+  );
+
+  // Action: Hospital staff accepts a submitted request into active processing
+  const startProcessingRequest = useCallback(
+    (requestId: string) => {
+      const target = requests.find((request) => request.id === requestId);
+      if (!target || target.status !== 'Pending') return;
+
+      setRequests((prev) => {
+        const updated = prev.map((request) =>
+          request.id === requestId
+            ? { ...request, status: 'Processing' as RequestStatus, timestamp: 'Just now' }
+            : request
+        );
+        storage.saveRequests(updated);
+        return updated;
+      });
+
+      addNotification({
+        type: 'info',
+        title: `Request ${requestId} Accepted`,
+        message: `${target.patientName}'s request is now being reviewed by the hospital allocation team.`,
+        timestamp: 'Just now',
+        severity: 'info',
+        targetPage: 'Allocation Queue',
+      });
+    },
+    [requests, addNotification]
+  );
+
+  // Action: Match a processing request to the closest facility with stock,
+  // reserve the resource, decrement inventory, and notify the citizen.
+  const allocateRequest = useCallback(
+    (requestId: string): AllocationResultData | null => {
+      const request = requests.find((item) => item.id === requestId);
+      if (!request) return null;
+      if (request.status !== 'Processing' && request.status !== 'Pending') return null;
+
+      const currentHospitals = storage.getHospitals();
+      const currentInventory = storage.getInventory();
+      if (currentHospitals.length === 0) return null;
+
+      const origin = currentHospitals.find((hospital) => hospital.name === request.originHospital);
+      const quantity = Math.max(1, request.quantity);
+      const category = getInventoryCategory(request.resourceType);
+      const needle = getInventoryNeedle(request.resourceType, request.resourceDetail);
+
+      const distanceFromOrigin = (hospital: Hospital): number => {
+        if (
+          origin &&
+          origin.latitude !== undefined &&
+          origin.longitude !== undefined &&
+          hospital.latitude !== undefined &&
+          hospital.longitude !== undefined
+        ) {
+          return haversineKm(
+            origin.latitude,
+            origin.longitude,
+            hospital.latitude,
+            hospital.longitude
+          );
+        }
+        return Math.abs(hospital.distanceKm - (origin?.distanceKm ?? 0));
+      };
+
+      const rankInventory = (items: InventoryItem[]) =>
+        items
+          .map((item) => ({
+            item,
+            hospital: currentHospitals.find((hospital) => hospital.id === item.hospitalId),
+          }))
+          .filter(
+            (entry): entry is { item: InventoryItem; hospital: Hospital } =>
+              Boolean(entry.hospital)
+          )
+          .sort((a, b) => distanceFromOrigin(a.hospital) - distanceFromOrigin(b.hospital));
+
+      let matchedHospital: Hospital | undefined;
+      let matchedInventoryItem: InventoryItem | undefined;
+      let matchReason = 'Closest facility with verified stock for the requested resource.';
+
+      if (request.resourceType === 'ICU Bed') {
+        const candidates = currentHospitals
+          .filter((hospital) => hospital.icuBeds.available >= quantity)
+          .sort((a, b) => distanceFromOrigin(a) - distanceFromOrigin(b));
+
+        matchedHospital = candidates[0];
+        if (matchedHospital) {
+          matchedInventoryItem = currentInventory.find(
+            (item) => item.hospitalId === matchedHospital?.id && item.category === 'ICU Beds'
+          );
+        }
+        matchReason = 'Nearest facility with an available critical-care bed.';
+      } else if (category) {
+        const candidates = currentInventory.filter(
+          (item) =>
+            item.category === category &&
+            item.name.toLowerCase().includes(needle.toLowerCase()) &&
+            item.stock >= quantity
+        );
+        const ranked = rankInventory(candidates);
+
+        if (ranked.length > 0) {
+          matchedHospital = ranked[0].hospital;
+          matchedInventoryItem = ranked[0].item;
+        }
+
+        if (request.resourceType === 'Blood Products') {
+          matchReason = 'Closest blood bank holding the requested group and quantity.';
+        } else if (request.resourceType === 'Pharmaceuticals') {
+          matchReason = 'Closest pharmacy reserve holding the prescribed medicine.';
+        } else {
+          matchReason = 'Closest facility holding verified stock for this resource.';
+        }
+      }
+
+      // Graceful fallback: route to the requesting facility even if stock is low.
+      if (!matchedHospital) {
+        matchedHospital =
+          currentHospitals.find((hospital) => hospital.name === request.originHospital) ||
+          currentHospitals[0];
+        if (matchedHospital && category) {
+          matchedInventoryItem = currentInventory.find(
+            (item) =>
+              item.hospitalId === matchedHospital?.id &&
+              item.category === category &&
+              item.name.toLowerCase().includes(needle.toLowerCase())
+          );
+        }
+      }
+
+      const hospital = matchedHospital;
+      if (!hospital) return null;
+
+      const distanceKm =
+        origin && origin.id !== hospital.id
+          ? Math.round(distanceFromOrigin(hospital) * 10) / 10
+          : 0;
+      const etaMins = Math.max(3, Math.round(distanceKm * 1.5 + 4));
+      const allocationId = createAllocationId(allocationHistory);
+
+      // Some resources (e.g. non-A+/O- blood groups) live in the hospital's
+      // availability model without a dedicated tracked inventory line. Fall
+      // back to that model so the allocation summary reports real stock.
+      const fallbackStock = (() => {
+        if (request.resourceType === 'Blood Products') {
+          return hospital.bloodAvailability[request.resourceDetail] ?? 0;
+        }
+        if (request.resourceType === 'ICU Bed') {
+          return hospital.icuBeds.available;
+        }
+        if (request.resourceType === 'Pharmaceuticals') {
+          return (
+            hospital.medicines.find((medicine) =>
+              medicine.name.toLowerCase().includes(needle.toLowerCase())
+            )?.stock ?? 0
+          );
+        }
+        if (request.resourceType === 'Ambulance') {
+          return hospital.ambulances?.available ?? 0;
+        }
+        return 0;
+      })();
+
+      const previousStock = matchedInventoryItem?.stock ?? fallbackStock;
+      const updatedStock = Math.max(0, previousStock - quantity);
+      const timeStr = new Date().toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+
+      // Reserve inventory
+      if (matchedInventoryItem) {
+        const inventoryId = matchedInventoryItem.id;
+        setInventory((prev) => {
+          const updated = prev.map((item) =>
+            item.id === inventoryId
+              ? {
+                  ...item,
+                  stock: updatedStock,
+                  status: deriveInventoryStatus(updatedStock, item.minThreshold),
+                  lastUpdated: 'Just now',
+                }
+              : item
+          );
+          storage.saveInventory(updated);
+          return updated;
+        });
+      }
+
+      // Keep the hospital availability model in sync
+      setHospitals((prev) => {
+        const updated = prev.map((item) => {
+          if (item.id !== hospital.id) return item;
+
+          const next = {
+            ...item,
+            bloodAvailability: { ...item.bloodAvailability },
+            icuBeds: { ...item.icuBeds },
+            medicines: item.medicines.map((medicine) => ({ ...medicine })),
+            ambulances: item.ambulances ? { ...item.ambulances } : item.ambulances,
+          };
+
+          if (request.resourceType === 'Blood Products') {
+            const group = request.resourceDetail || 'A+';
+            next.bloodAvailability[group] = Math.max(
+              0,
+              (next.bloodAvailability[group] || 0) - quantity
+            );
+          } else if (request.resourceType === 'ICU Bed') {
+            next.icuBeds.available = Math.max(0, next.icuBeds.available - quantity);
+            next.icuBeds.occupied = next.icuBeds.occupied + quantity;
+          } else if (request.resourceType === 'Pharmaceuticals') {
+            next.medicines = next.medicines.map((medicine) =>
+              medicine.name.toLowerCase().includes(needle.toLowerCase())
+                ? { ...medicine, stock: Math.max(0, medicine.stock - quantity) }
+                : medicine
+            );
+          } else if (request.resourceType === 'Ambulance' && next.ambulances) {
+            next.ambulances.available = Math.max(0, next.ambulances.available - quantity);
+          }
+
+          return next;
+        });
+        storage.saveHospitals(updated);
+        return updated;
+      });
+
+      // Mark the request as hospital assigned
+      setRequests((prev) => {
+        const updated = prev.map((item) =>
+          item.id === requestId
+            ? {
+                ...item,
+                status: 'Allocated' as RequestStatus,
+                allocationStatus: 'Allocated' as const,
+                assignedHospital: hospital.name,
+                distanceKm,
+                estimatedArrivalTime: `${etaMins} mins`,
+                allocationId,
+                timestamp: 'Just now',
+              }
+            : item
+        );
+        storage.saveRequests(updated);
+        return updated;
+      });
+
+      // Record the allocation
+      const historyItem: AllocationHistoryItem = {
+        id: allocationId,
+        requestId,
+        patient: request.patientName,
+        hospital: hospital.name,
+        resource: request.resource,
+        quantity,
+        priority: request.priority,
+        distance: distanceKm,
+        estimatedArrivalTime: `${etaMins} mins`,
+        timestamp: timeStr,
+        createdAt: Date.now(),
+        status: 'Allocated',
+        reasonSelected: matchReason,
+      };
+
+      setAllocationHistory((prev) => {
+        const updated = [historyItem, ...prev];
+        storage.saveHistory(updated);
+        return updated;
+      });
+
+      addNotification({
+        type: 'allocation_completed',
+        title: 'Resources Allocated',
+        message: `${request.patientName} assigned to ${hospital.name} for ${request.resource}. ETA ${etaMins} mins.`,
+        timestamp: 'Just now',
+        severity: 'success',
+        targetPage: 'Allocation Queue',
+      });
+
+      if (matchedInventoryItem) {
+        addNotification({
+          type: 'inventory_updated',
+          title: 'Inventory Reserved',
+          message: `${hospital.name}: ${matchedInventoryItem.name} stock updated (${previousStock} → ${updatedStock}).`,
+          timestamp: 'Just now',
+          severity: 'info',
+          targetPage: 'Inventory',
+        });
+
+        if (updatedStock <= matchedInventoryItem.minThreshold) {
+          addNotification({
+            type: 'low_stock',
+            title: `Low Stock: ${matchedInventoryItem.name}`,
+            message: `${hospital.name}: Only ${updatedStock} ${matchedInventoryItem.unit} remaining.`,
+            timestamp: 'Just now',
+            severity:
+              updatedStock <= Math.floor(matchedInventoryItem.minThreshold / 2)
+                ? 'critical'
+                : 'warning',
+            targetPage: 'Inventory',
+          });
+        }
+      }
+
+      return {
+        requestId,
+        allocationId,
+        patientName: request.patientName,
+        resource: request.resource,
+        quantity,
+        priority: request.priority,
+        assignedHospital: hospital.name,
+        distanceKm,
+        estimatedArrivalTime: `${etaMins} mins`,
+        timestamp: timeStr,
+        availableUnits: previousStock,
+        previousInventoryStock: previousStock,
+        updatedInventoryStock: updatedStock,
+        reasonSelected: matchReason,
+        emergencyReason:
+          request.emergencyReason ||
+          request.emergencyNotes ||
+          'Emergency clinical triage intake dispatch.',
+        status: 'Allocated',
+      };
+    },
+    [requests, allocationHistory, addNotification]
+  );
+
   // Action: Update Request Status (Completed, Cancelled, etc.)
   const updateRequestStatus = useCallback((requestId: string, status: RequestStatus) => {
     setRequests((prev) => {
@@ -693,7 +1268,7 @@ export function MedAllocProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  // Action: Reset All Data to Initial Seed
+  // Action: Restore the default Mangaluru network snapshot
   const resetAllData = useCallback(() => {
     const fresh = storage.resetAll();
     setRequests(fresh.requests);
@@ -720,12 +1295,16 @@ export function MedAllocProvider({ children }: { children: React.ReactNode }) {
       unreadNotificationsCount,
       lowStockAlerts,
       isHydrated,
+      myRequests,
       activePage,
       setActivePage,
       globalSearchQuery,
       setGlobalSearchQuery,
       simulationState,
       submitEmergencyRequest,
+      submitCitizenRequest,
+      startProcessingRequest,
+      allocateRequest,
       updateRequestStatus,
       cancelRequest,
       completeRequest,
@@ -753,10 +1332,14 @@ export function MedAllocProvider({ children }: { children: React.ReactNode }) {
       unreadNotificationsCount,
       lowStockAlerts,
       isHydrated,
+      myRequests,
       activePage,
       globalSearchQuery,
       simulationState,
       submitEmergencyRequest,
+      submitCitizenRequest,
+      startProcessingRequest,
+      allocateRequest,
       updateRequestStatus,
       cancelRequest,
       completeRequest,

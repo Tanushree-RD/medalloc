@@ -61,28 +61,20 @@ export function AboutView() {
 
   const networkCoverage = [
     {
-      district: 'Bengaluru Urban',
-      facilities: 'Bangalore Medical College & Victoria Hospital, Bowring & Lady Bowring Hospital, St. John\u2019s Medical College Hospital',
+      district: 'Pumpwell & Kuntikana',
+      facilities: 'Indiana Hospital & Heart Institute, A.J. Hospital & Research Centre',
     },
     {
-      district: 'Mysuru',
-      facilities: 'JSS Medical College Hospital',
+      district: 'Hampankatta & Kodailbail',
+      facilities: 'KMC Hospital (Hampankatta & Attavar), Yenepoya Speciality Hospital',
     },
     {
-      district: 'Dakshina Kannada',
-      facilities: 'Kasturba Medical College Hospital, Mangaluru',
+      district: 'Kankanady',
+      facilities: 'Father Muller Hospital, Unity Hospital',
     },
     {
-      district: 'Dharwad',
-      facilities: 'Karnataka Institute of Medical Sciences, Hubballi',
-    },
-    {
-      district: 'Belagavi',
-      facilities: 'Belagavi Institute of Medical Sciences',
-    },
-    {
-      district: 'Kalaburagi',
-      facilities: 'Gulbarga Institute of Medical Sciences',
+      district: 'Deralakatte',
+      facilities: 'Justice K.S. Hegde Charitable Hospital',
     },
   ];
 
@@ -205,10 +197,11 @@ export function AboutView() {
       <section className="space-y-6">
         <div>
           <h2 className="text-xl font-semibold tracking-tight text-neutral-950">
-            Karnataka Network Coverage
+            Mangaluru Network Coverage
           </h2>
           <p className="text-xs sm:text-sm text-neutral-500 font-normal mt-1">
-            Participating facilities connected across the NH-44, NH-48 and NH-75 corridors.
+            Seven participating hospitals connected across Mangaluru&apos;s emergency and tertiary
+            care corridor.
           </p>
         </div>
 
@@ -233,12 +226,10 @@ export function AboutView() {
             Data provenance
           </h3>
           <p className="text-xs text-neutral-500 leading-relaxed">
-            Facility identities and geographic coordinates reflect real hospitals in
-            Karnataka, India, and road distances follow the state highway network.
-            Bed counts, stock volumes and staffing figures are illustrative
-            baselines used to exercise the allocation engine and threshold
-            alerting — they are not live clinical telemetry. Patient records in
-            this prototype are synthetic samples.
+            Facility profiles, specialties, consultant listings, and patient ratings reflect the
+            published information of the participating Mangaluru hospitals. Bed counts, blood
+            reserves, and medicine stock are maintained by hospital staff inside the MedAlloc
+            workspace and reconciled whenever a resource is allocated.
           </p>
         </div>
       </section>

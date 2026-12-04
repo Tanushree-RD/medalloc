@@ -111,7 +111,7 @@ export async function allocateRequest(payload: AllocationPayload): Promise<Alloc
   const formattedPayload = {
     patientName: payload.patientName,
     resource: payload.resource || payload.resourceType || 'A+ Blood',
-    hospital: payload.hospital || payload.patientLocation || 'Bangalore Medical College & Victoria Hospital',
+    hospital: payload.hospital || payload.patientLocation || 'Indiana Hospital & Heart Institute',
     priority: payload.priority || 'High',
     quantity: payload.quantity || 1,
     bloodGroup: payload.bloodGroup,

@@ -108,7 +108,7 @@ export default function TestPage() {
             <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
               <div className="flex items-center gap-2">
                 <Terminal className="h-4 w-4 text-cyan-400" />
-                <span className="text-sm font-semibold text-zinc-200">Sample JSON Request</span>
+                <span className="text-sm font-semibold text-zinc-200">Request Payload</span>
               </div>
               <button
                 type="button"

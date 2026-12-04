@@ -10,8 +10,10 @@ import {
   Activity,
   AlertCircle,
   Building2,
+  ListChecks,
 } from 'lucide-react';
 import { useMedAlloc } from '@/context/MedAllocContext';
+import { useAuth } from '@/context/AuthContext';
 import { EmergencyRequest, AllocationResultData } from '@/lib/types';
 
 interface DashboardViewProps {
@@ -19,6 +21,7 @@ interface DashboardViewProps {
   onNavigateToHospitals: () => void;
   onNavigateToInventory: () => void;
   onNavigateToHistory: () => void;
+  onNavigateToQueue: () => void;
   onSelectHospitalDetails?: (hospitalId: number) => void;
 }
 
@@ -27,8 +30,10 @@ export function DashboardView({
   onNavigateToHospitals,
   onNavigateToInventory,
   onNavigateToHistory,
+  onNavigateToQueue,
   onSelectHospitalDetails,
 }: DashboardViewProps) {
+  const { user } = useAuth();
   const {
     requests,
     hospitals,
@@ -147,22 +152,39 @@ export function DashboardView({
 
           <div>
             <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-neutral-950">
-              {getGreeting()}, Dispatch Officer
+              {getGreeting()}, {user?.name || 'Dispatch Officer'}
             </h1>
             <p className="text-sm sm:text-base text-neutral-500 font-normal mt-1 leading-relaxed max-w-xl">
-              Coordinating triage prioritization, shortest-path transit, and real-time hospital stockpiles across {hospitals.length} hubs.
+              Coordinating triage prioritization, shortest-path transit, and real-time hospital
+              stockpiles across {hospitals.length} hubs
+              {user?.hospitalName ? ` from ${user.hospitalName}` : ''}.
             </p>
           </div>
         </div>
 
-        {/* Primary CTA */}
-        <button
-          onClick={onNavigateToRequests}
-          className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-full bg-neutral-950 hover:bg-neutral-800 text-white font-medium text-sm shadow-editorial transition-all duration-150 active:scale-[0.98] self-start sm:self-auto cursor-pointer"
-        >
-          <Plus className="h-4 w-4 stroke-[2]" />
-          <span>New Emergency Request</span>
-        </button>
+        {/* Primary CTAs */}
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <button
+            onClick={onNavigateToQueue}
+            className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-full bg-white hover:bg-neutral-50 text-neutral-900 font-medium text-sm border border-black/[0.08] shadow-editorial-sm transition-all duration-150 active:scale-[0.98] cursor-pointer"
+          >
+            <ListChecks className="h-4 w-4 stroke-[2]" />
+            <span>Allocation Queue</span>
+            {requests.filter((request) => request.status === 'Pending' || request.status === 'Processing').length > 0 && (
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-neutral-950 text-white">
+                {requests.filter((request) => request.status === 'Pending' || request.status === 'Processing').length}
+              </span>
+            )}
+          </button>
+
+          <button
+            onClick={onNavigateToRequests}
+            className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-full bg-neutral-950 hover:bg-neutral-800 text-white font-medium text-sm shadow-editorial transition-all duration-150 active:scale-[0.98] cursor-pointer"
+          >
+            <Plus className="h-4 w-4 stroke-[2]" />
+            <span>New Emergency Request</span>
+          </button>
+        </div>
       </section>
 
       {/* 2. STATISTIC METRIC CARDS (Quiet, Spacious, Large Numbers) */}
