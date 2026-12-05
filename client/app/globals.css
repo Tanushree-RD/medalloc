@@ -1,14 +1,22 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fafafc;
-  --foreground: #09090b;
+  --background: #f6f7f9;
+  --foreground: #0f172a;
   --card: #ffffff;
-  --card-foreground: #09090b;
-  --muted: #71717a;
-  --muted-foreground: #a1a1aa;
-  --border: rgba(0, 0, 0, 0.05);
-  --ring: #09090b;
+  --card-foreground: #0f172a;
+  --muted: #64748b;
+  --muted-foreground: #94a3b8;
+  --border: rgba(15, 23, 42, 0.07);
+  --ring: #10b981;
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -18,31 +26,43 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
   text-rendering: optimizeLegibility;
 }
 
-/* Premium Editorial Shadows (Linear / Stripe / Vercel style) */
+::selection {
+  background: #a7f3d0;
+  color: #064e3b;
+}
+
+/* Soft app surfaces */
+.app-canvas {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(ellipse 70% 45% at 50% -10%, rgba(16, 185, 129, 0.07), transparent 65%),
+    radial-gradient(ellipse 45% 35% at 100% 0%, rgba(59, 130, 246, 0.04), transparent 60%);
+}
+
 .shadow-editorial-sm {
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02), 0 2px 8px rgba(0, 0, 0, 0.02);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 2px 8px rgba(15, 23, 42, 0.03);
 }
 
 .shadow-editorial {
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02), 0 6px 20px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03), 0 8px 24px rgba(15, 23, 42, 0.04);
 }
 
 .shadow-editorial-hover {
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03), 0 16px 36px -4px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04), 0 18px 40px -8px rgba(15, 23, 42, 0.09);
 }
 
 .shadow-editorial-float {
-  box-shadow: 0 20px 48px -12px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.02);
+  box-shadow: 0 24px 56px -16px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.03);
 }
 
-/* Minimalist Scrollbar */
+/* Minimalist scrollbar */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -50,12 +70,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.1);
+  background: rgba(100, 116, 139, 0.22);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.2);
+  background: rgba(100, 116, 139, 0.38);
 }
 
 /* Smooth breathing pulse for live indicators */
@@ -65,8 +85,8 @@ body {
     opacity: 1;
   }
   50% {
-    transform: scale(1.2);
-    opacity: 0.65;
+    transform: scale(1.25);
+    opacity: 0.6;
   }
 }
 
@@ -74,15 +94,30 @@ body {
   animation: breathing-dot 3s ease-in-out infinite;
 }
 
-/* Subtle border utility */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise {
+  animation: rise-in 0.35s ease-out both;
+}
+
+/* Subtle border utilities */
 .border-subtle {
-  border: 1px solid rgba(0, 0, 0, 0.05);
+  border: 1px solid var(--border);
 }
 
 .border-subtle-t {
-  border-top: 1px solid rgba(0, 0, 0, 0.05);
+  border-top: 1px solid var(--border);
 }
 
 .border-subtle-b {
-  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  border-bottom: 1px solid var(--border);
 }
