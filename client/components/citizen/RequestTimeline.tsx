@@ -34,7 +34,7 @@ export function RequestTimeline({ status, compact = false }: RequestTimelineProp
               {index < REQUEST_FLOW.length - 1 && (
                 <div
                   className={`absolute top-3 left-1/2 w-full h-px ${
-                    index < currentStep ? 'bg-neutral-900' : 'bg-neutral-200'
+                    index < currentStep ? 'bg-slate-900' : 'bg-slate-200'
                   }`}
                   aria-hidden="true"
                 />
@@ -43,31 +43,31 @@ export function RequestTimeline({ status, compact = false }: RequestTimelineProp
               <div
                 className={`relative z-10 h-6 w-6 rounded-full flex items-center justify-center border transition-colors ${
                   isDone
-                    ? 'bg-neutral-950 border-neutral-950 text-white'
-                    : 'bg-white border-neutral-200 text-neutral-300'
-                } ${isCurrent ? 'ring-4 ring-neutral-100' : ''}`}
+                    ? 'bg-slate-950 border-slate-950 text-white'
+                    : 'bg-white border-slate-200 text-slate-300'
+                } ${isCurrent ? 'ring-4 ring-slate-100' : ''}`}
               >
                 {isDone ? (
                   <Check className="h-3 w-3 stroke-[3]" />
                 ) : (
-                  <span className="h-1.5 w-1.5 rounded-full bg-neutral-300" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-slate-300" />
                 )}
               </div>
 
               <span
                 className={`mt-2 text-[10px] sm:text-[11px] leading-tight ${
                   isCurrent
-                    ? 'font-semibold text-neutral-950'
+                    ? 'font-semibold text-slate-950'
                     : isDone
-                    ? 'font-medium text-neutral-700'
-                    : 'text-neutral-400'
+                    ? 'font-medium text-slate-700'
+                    : 'text-slate-400'
                 }`}
               >
                 {step.label}
               </span>
 
               {!compact && (
-                <span className="hidden sm:block text-[9px] text-neutral-400 leading-snug mt-1 max-w-[110px]">
+                <span className="hidden sm:block text-[9px] text-slate-400 leading-snug mt-1 max-w-[110px]">
                   {step.description}
                 </span>
               )}

@@ -35,51 +35,44 @@ interface CitizenDashboardViewProps {
 const QUICK_ACTIONS: Array<{
   page: AppPage;
   title: string;
-  description: string;
   icon: React.ComponentType<{ className?: string }>;
-  accent: string;
+  tone: string;
 }> = [
   {
     page: 'Submit Emergency Request',
-    title: 'Submit a request',
-    description: 'Raise an emergency request for blood, beds, oxygen, or medicine.',
+    title: 'New request',
     icon: Plus,
-    accent: 'bg-neutral-950 text-white',
+    tone: 'bg-emerald-50 text-emerald-600',
   },
   {
     page: 'Track Request Status',
     title: 'Track status',
-    description: 'Follow your active request through every hospital stage.',
     icon: Activity,
-    accent: 'bg-amber-50 text-amber-700',
+    tone: 'bg-amber-50 text-amber-600',
   },
   {
     page: 'Nearby Hospitals',
     title: 'Nearby hospitals',
-    description: 'Compare ICU capacity and emergency facilities near you.',
     icon: Building2,
-    accent: 'bg-blue-50 text-blue-700',
+    tone: 'bg-blue-50 text-blue-600',
   },
   {
     page: 'Available Blood Banks',
     title: 'Blood banks',
-    description: 'Check live blood group reserves across the hospital network.',
     icon: Droplet,
-    accent: 'bg-rose-50 text-rose-700',
+    tone: 'bg-rose-50 text-rose-600',
   },
   {
     page: 'Emergency Contacts',
     title: 'Emergency contacts',
-    description: 'Ambulance, health helplines, and hospital emergency desks.',
     icon: Phone,
-    accent: 'bg-emerald-50 text-emerald-700',
+    tone: 'bg-violet-50 text-violet-600',
   },
   {
     page: 'Request History',
     title: 'Request history',
-    description: 'Review every request you have submitted from this account.',
     icon: History,
-    accent: 'bg-neutral-100 text-neutral-700',
+    tone: 'bg-slate-100 text-slate-600',
   },
 ];
 
@@ -116,127 +109,126 @@ export function CitizenDashboardView({ onNavigate }: CitizenDashboardViewProps) 
 
   const recentRequests = myRequests.slice(0, 3);
 
-  return (
-    <div className="space-y-10 pb-16">
-      {/* Hero */}
-      <section className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pt-2">
-        <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-black/[0.05] text-xs font-medium text-neutral-600 shadow-editorial-sm">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-breathing-dot" />
-            Citizen emergency portal · Network online
-          </div>
+  const stats = [
+    {
+      label: 'Active requests',
+      value: activeRequests.length,
+      hint: 'In the hospital queue',
+      icon: Activity,
+      tone: 'bg-amber-50 text-amber-600',
+    },
+    {
+      label: 'Completed',
+      value: completedRequests.length,
+      hint: 'Successfully resolved',
+      icon: CheckCircle2,
+      tone: 'bg-emerald-50 text-emerald-600',
+    },
+    {
+      label: 'Hospitals',
+      value: hospitals.length,
+      hint: 'In the Mangaluru network',
+      icon: Building2,
+      tone: 'bg-blue-50 text-blue-600',
+    },
+    {
+      label: 'Blood units',
+      value: totalBloodUnits,
+      hint: 'Available across all groups',
+      icon: Droplet,
+      tone: 'bg-rose-50 text-rose-600',
+    },
+  ];
 
-          <div>
-            <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-neutral-950">
-              {getGreeting()}, {user?.name.split(' ')[0]}
-            </h1>
-            <p className="text-sm sm:text-base text-neutral-500 font-normal mt-1 leading-relaxed max-w-xl">
-              Submit an emergency request, follow its live status, and find the nearest hospital
-              or blood bank in the Mangaluru network.
-            </p>
+  return (
+    <div className="space-y-8 pb-16 animate-rise">
+      {/* Header */}
+      <section className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 pt-1">
+        <div>
+          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-700">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-breathing-dot" />
+            Citizen portal · Online
           </div>
+          <h1 className="mt-2 text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-slate-950">
+            {getGreeting()}, {user?.name.split(' ')[0]}
+          </h1>
+          <p className="text-sm text-slate-500 mt-1">
+            Submit an emergency request or check on care near you.
+          </p>
         </div>
 
-        <button
-          onClick={() => onNavigate('Submit Emergency Request')}
-          className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-full bg-neutral-950 hover:bg-neutral-800 text-white font-medium text-sm shadow-editorial transition-all duration-150 active:scale-[0.98] self-start sm:self-auto cursor-pointer"
-        >
-          <Siren className="h-4 w-4 stroke-[2]" />
-          <span>Submit Emergency Request</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <a
+            href="tel:108"
+            className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-[13px] font-semibold transition active:scale-[0.98]"
+          >
+            <Phone className="h-4 w-4" />
+            Call 108
+          </a>
+          <button
+            onClick={() => onNavigate('Submit Emergency Request')}
+            className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[13px] font-semibold shadow-sm shadow-emerald-600/20 transition-all active:scale-[0.98] cursor-pointer"
+          >
+            <Siren className="h-4 w-4 stroke-[2.25]" />
+            New request
+          </button>
+        </div>
       </section>
 
       {/* Stats */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-        <div className="bg-white rounded-2xl p-5 sm:p-6 border border-black/[0.04] shadow-editorial hover:shadow-editorial-hover transition-all duration-200 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-neutral-500">Active Requests</span>
-            <div className="h-8 w-8 rounded-full bg-amber-50 text-amber-700 flex items-center justify-center">
-              <Activity className="h-4 w-4 stroke-[1.75]" />
+      <section className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+        {stats.map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <div
+              key={stat.label}
+              className="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-editorial-sm hover:shadow-editorial transition-all duration-200"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-slate-500">{stat.label}</span>
+                <div className={`h-8 w-8 rounded-lg flex items-center justify-center ${stat.tone}`}>
+                  <Icon className="h-4 w-4 stroke-[1.9]" />
+                </div>
+              </div>
+              <p className="mt-3 text-3xl font-semibold tracking-tight text-slate-950">
+                {stat.value}
+              </p>
+              <p className="text-[11px] text-slate-400 mt-1">{stat.hint}</p>
             </div>
-          </div>
-          <div>
-            <div className="text-3xl font-medium tracking-tight text-neutral-950">
-              {activeRequests.length}
-            </div>
-            <p className="text-[11px] text-neutral-400 mt-1">In the live hospital queue</p>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl p-5 sm:p-6 border border-black/[0.04] shadow-editorial hover:shadow-editorial-hover transition-all duration-200 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-neutral-500">Completed</span>
-            <div className="h-8 w-8 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center">
-              <CheckCircle2 className="h-4 w-4 stroke-[1.75]" />
-            </div>
-          </div>
-          <div>
-            <div className="text-3xl font-medium tracking-tight text-neutral-950">
-              {completedRequests.length}
-            </div>
-            <p className="text-[11px] text-neutral-400 mt-1">Successfully resolved</p>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl p-5 sm:p-6 border border-black/[0.04] shadow-editorial hover:shadow-editorial-hover transition-all duration-200 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-neutral-500">Nearby Hospitals</span>
-            <div className="h-8 w-8 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center">
-              <Building2 className="h-4 w-4 stroke-[1.75]" />
-            </div>
-          </div>
-          <div>
-            <div className="text-3xl font-medium tracking-tight text-neutral-950">
-              {hospitals.length}
-            </div>
-            <p className="text-[11px] text-neutral-400 mt-1">Mangaluru emergency hubs</p>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl p-5 sm:p-6 border border-black/[0.04] shadow-editorial hover:shadow-editorial-hover transition-all duration-200 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-neutral-500">Blood Units</span>
-            <div className="h-8 w-8 rounded-full bg-rose-50 text-rose-700 flex items-center justify-center">
-              <Droplet className="h-4 w-4 stroke-[1.75]" />
-            </div>
-          </div>
-          <div>
-            <div className="text-3xl font-medium tracking-tight text-neutral-950">
-              {totalBloodUnits}
-            </div>
-            <p className="text-[11px] text-neutral-400 mt-1">Across all blood groups</p>
-          </div>
-        </div>
+          );
+        })}
       </section>
 
-      {/* Live request spotlight */}
+      {/* Live request */}
       {latestActive ? (
-        <section className="rounded-3xl bg-white border border-black/[0.05] shadow-editorial p-6 sm:p-7 space-y-6">
+        <section className="rounded-2xl bg-white border border-slate-200/70 shadow-editorial-sm p-5 sm:p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-[11px] font-medium text-neutral-400">
+              <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-breathing-dot" />
-                Live request tracking
-                <span className="font-mono text-neutral-400">· {latestActive.id}</span>
+                Active request
+                <span className="font-mono normal-case tracking-normal text-slate-400">
+                  · {latestActive.id}
+                </span>
               </div>
-              <h2 className="text-xl font-semibold tracking-tight text-neutral-950">
+              <h2 className="text-lg font-semibold tracking-tight text-slate-950">
                 {latestActive.resource}
               </h2>
-              <p className="text-xs text-neutral-500">
-                For {latestActive.patientName} · {latestActive.patientLocation}
+              <p className="text-xs text-slate-500">
+                {latestActive.patientName} · {latestActive.patientLocation}
               </p>
             </div>
 
             <div className="flex items-center gap-2 flex-wrap">
               <span
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium ${getPriorityBadgeClass(
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium ${getPriorityBadgeClass(
                   latestActive.priority
                 )}`}
               >
-                {latestActive.priority} priority
+                {latestActive.priority}
               </span>
               <span
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium ${getStatusBadgeClass(
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium ${getStatusBadgeClass(
                   latestActive.status
                 )}`}
               >
@@ -250,22 +242,22 @@ export function CitizenDashboardView({ onNavigate }: CitizenDashboardViewProps) 
 
           <RequestTimeline status={latestActive.status} />
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-black/[0.04]">
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-neutral-500">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-slate-100">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-500">
               {latestActive.assignedHospital ? (
                 <span className="inline-flex items-center gap-1.5">
-                  <Building2 className="h-3.5 w-3.5 text-neutral-400" />
+                  <Building2 className="h-3.5 w-3.5 text-slate-400" />
                   {latestActive.assignedHospital}
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1.5">
-                  <Clock className="h-3.5 w-3.5 text-neutral-400" />
+                  <Clock className="h-3.5 w-3.5 text-slate-400" />
                   Awaiting hospital review
                 </span>
               )}
               {latestActive.estimatedArrivalTime && (
                 <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="h-3.5 w-3.5 text-neutral-400" />
+                  <MapPin className="h-3.5 w-3.5 text-slate-400" />
                   ETA {latestActive.estimatedArrivalTime}
                 </span>
               )}
@@ -273,30 +265,29 @@ export function CitizenDashboardView({ onNavigate }: CitizenDashboardViewProps) 
 
             <button
               onClick={() => onNavigate('Track Request Status')}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-950 hover:underline underline-offset-4 self-start sm:self-auto"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:text-emerald-800 transition self-start sm:self-auto"
             >
-              Open live tracking
+              Track request
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
         </section>
       ) : (
-        <section className="rounded-3xl bg-white border border-dashed border-black/[0.08] p-8 sm:p-10 text-center space-y-4">
-          <div className="mx-auto h-12 w-12 rounded-2xl bg-neutral-100 text-neutral-500 flex items-center justify-center">
+        <section className="rounded-2xl bg-white border border-dashed border-slate-300 p-8 text-center space-y-3">
+          <div className="mx-auto h-10 w-10 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center">
             <Activity className="h-5 w-5" />
           </div>
-          <div className="space-y-1">
-            <h2 className="text-base font-semibold tracking-tight text-neutral-950">
-              No active emergency requests
+          <div>
+            <h2 className="text-sm font-semibold tracking-tight text-slate-950">
+              No active requests
             </h2>
-            <p className="text-xs text-neutral-500 max-w-md mx-auto leading-relaxed">
-              When you submit a request, its live status will appear here and update as hospital
-              staff process it.
+            <p className="text-xs text-slate-500 mt-1">
+              Your live status will appear here after you submit a request.
             </p>
           </div>
           <button
             onClick={() => onNavigate('Submit Emergency Request')}
-            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-neutral-950 hover:bg-neutral-800 text-white text-xs font-medium transition"
+            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition"
           >
             <Plus className="h-3.5 w-3.5" />
             Submit a request
@@ -305,39 +296,26 @@ export function CitizenDashboardView({ onNavigate }: CitizenDashboardViewProps) 
       )}
 
       {/* Quick actions */}
-      <section className="space-y-4">
-        <div>
-          <h2 className="text-base font-semibold tracking-tight text-neutral-950">
-            Citizen services
-          </h2>
-          <p className="text-xs text-neutral-400 mt-0.5">
-            Everything you need before, during, and after an emergency
-          </p>
-        </div>
-
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <section className="space-y-3">
+        <h2 className="text-sm font-semibold tracking-tight text-slate-950">Quick actions</h2>
+        <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
           {QUICK_ACTIONS.map((action) => {
             const Icon = action.icon;
             return (
               <button
                 key={action.page}
                 onClick={() => onNavigate(action.page)}
-                className="group text-left bg-white rounded-2xl p-5 border border-black/[0.04] shadow-editorial-sm hover:shadow-editorial hover:-translate-y-0.5 transition-all duration-200"
+                className="group text-left bg-white rounded-xl p-3.5 border border-slate-200/70 shadow-editorial-sm hover:shadow-editorial hover:-translate-y-0.5 transition-all duration-200"
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div
-                    className={`h-10 w-10 rounded-xl flex items-center justify-center ${action.accent}`}
-                  >
-                    <Icon className="h-4 w-4 stroke-[1.75]" />
-                  </div>
-                  <ChevronRight className="h-4 w-4 text-neutral-300 group-hover:text-neutral-700 group-hover:translate-x-0.5 transition-all" />
+                <div className={`h-8 w-8 rounded-lg flex items-center justify-center ${action.tone}`}>
+                  <Icon className="h-4 w-4 stroke-[1.9]" />
                 </div>
-                <h3 className="text-sm font-semibold tracking-tight text-neutral-950 mt-4">
-                  {action.title}
-                </h3>
-                <p className="text-[11px] text-neutral-500 leading-relaxed mt-1">
-                  {action.description}
-                </p>
+                <div className="flex items-center justify-between gap-2 mt-3">
+                  <span className="text-xs font-semibold text-slate-900 leading-tight">
+                    {action.title}
+                  </span>
+                  <ChevronRight className="h-3.5 w-3.5 text-slate-300 group-hover:text-emerald-600 group-hover:translate-x-0.5 transition-all" />
+                </div>
               </button>
             );
           })}
@@ -345,48 +323,45 @@ export function CitizenDashboardView({ onNavigate }: CitizenDashboardViewProps) 
       </section>
 
       {/* Recent requests + nearby hospitals */}
-      <section className="grid lg:grid-cols-2 gap-8 lg:gap-10">
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
+      <section className="grid lg:grid-cols-2 gap-5 items-start">
+        <div className="bg-white rounded-2xl border border-slate-200/70 shadow-editorial-sm overflow-hidden">
+          <div className="flex items-center justify-between gap-4 p-5 border-b border-slate-100">
             <div>
-              <h2 className="text-base font-semibold tracking-tight text-neutral-950">
-                Your recent requests
+              <h2 className="text-sm font-semibold tracking-tight text-slate-950">
+                Recent requests
               </h2>
-              <p className="text-xs text-neutral-400 mt-0.5">Only visible to you and hospital staff</p>
+              <p className="text-[11px] text-slate-400 mt-0.5">Visible only to you and hospital staff</p>
             </div>
             <button
               onClick={() => onNavigate('Request History')}
-              className="text-xs font-medium text-neutral-500 hover:text-neutral-950 flex items-center gap-1 transition"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800 transition shrink-0"
             >
               View all
-              <ChevronRight className="h-3 w-3" />
+              <ChevronRight className="h-3.5 w-3.5" />
             </button>
           </div>
 
-          <div className="space-y-3">
-            {recentRequests.length === 0 ? (
-              <div className="p-8 rounded-2xl bg-white border border-black/[0.04] text-center text-xs text-neutral-400">
-                You have not submitted any requests yet
-              </div>
-            ) : (
-              recentRequests.map((request) => (
+          {recentRequests.length === 0 ? (
+            <div className="p-8 text-center text-xs text-slate-400">
+              No requests submitted yet
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {recentRequests.map((request) => (
                 <div
                   key={request.id}
-                  className="bg-white rounded-2xl p-4 border border-black/[0.04] shadow-editorial-sm flex items-center justify-between gap-3"
+                  className="p-4 flex items-center justify-between gap-3"
                 >
-                  <div className="min-w-0 space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-semibold text-neutral-900 truncate">
-                        {request.resource}
-                      </span>
-                      <span className="text-[10px] font-mono text-neutral-400">{request.id}</span>
-                    </div>
-                    <p className="text-[11px] text-neutral-500 truncate">
+                  <div className="min-w-0 space-y-0.5">
+                    <p className="text-xs font-semibold text-slate-900 truncate">
+                      {request.resource}
+                    </p>
+                    <p className="text-[11px] text-slate-400 truncate">
                       {request.assignedHospital || request.originHospital} · {request.timestamp}
                     </p>
                   </div>
                   <span
-                    className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-[10px] font-medium shrink-0 ${getStatusBadgeClass(
+                    className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] font-medium shrink-0 ${getStatusBadgeClass(
                       request.status
                     )}`}
                   >
@@ -396,62 +371,59 @@ export function CitizenDashboardView({ onNavigate }: CitizenDashboardViewProps) 
                     {STATUS_LABELS[request.status]}
                   </span>
                 </div>
-              ))
-            )}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
 
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
+        <div className="bg-white rounded-2xl border border-slate-200/70 shadow-editorial-sm overflow-hidden">
+          <div className="flex items-center justify-between gap-4 p-5 border-b border-slate-100">
             <div>
-              <h2 className="text-base font-semibold tracking-tight text-neutral-950">
+              <h2 className="text-sm font-semibold tracking-tight text-slate-950">
                 Nearest hospitals
               </h2>
-              <p className="text-xs text-neutral-400 mt-0.5">Sorted by road distance from your location</p>
+              <p className="text-[11px] text-slate-400 mt-0.5">Sorted by road distance</p>
             </div>
             <button
               onClick={() => onNavigate('Nearby Hospitals')}
-              className="text-xs font-medium text-neutral-500 hover:text-neutral-950 flex items-center gap-1 transition"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800 transition shrink-0"
             >
               View all
-              <ChevronRight className="h-3 w-3" />
+              <ChevronRight className="h-3.5 w-3.5" />
             </button>
           </div>
 
-          <div className="space-y-3">
+          <div className="divide-y divide-slate-100">
             {nearestHospitals.map((hospital) => (
-              <div
-                key={hospital.id}
-                className="bg-white rounded-2xl p-4 border border-black/[0.04] shadow-editorial-sm space-y-2.5"
-              >
+              <div key={hospital.id} className="p-4 space-y-2">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-neutral-900 truncate">
+                    <p className="text-xs font-semibold text-slate-900 truncate">
                       {hospital.shortName || hospital.name}
                     </p>
-                    <p className="text-[11px] text-neutral-400 truncate">{hospital.location}</p>
+                    <p className="text-[11px] text-slate-400 truncate">{hospital.location}</p>
                   </div>
-                  <div className="flex flex-col items-end gap-1 shrink-0">
-                    <span className="text-[10px] font-medium text-neutral-600 bg-neutral-100 px-2 py-1 rounded-full">
-                      {hospital.distanceKm} km
-                    </span>
+                  <div className="flex items-center gap-2 shrink-0">
                     <span className="inline-flex items-center gap-1 text-[10px] font-medium text-amber-600">
                       <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-400" />
                       {hospital.rating?.toFixed(1)}
                     </span>
+                    <span className="text-[10px] font-medium text-slate-600 bg-slate-100 px-2 py-1 rounded-md">
+                      {hospital.distanceKm} km
+                    </span>
                   </div>
                 </div>
-                <div className="flex items-center gap-4 text-[11px] text-neutral-500">
+                <div className="flex items-center gap-4 text-[11px] text-slate-500">
                   <span className="inline-flex items-center gap-1">
-                    <BedDouble className="h-3 w-3 text-neutral-400" />
+                    <BedDouble className="h-3 w-3 text-slate-400" />
                     {hospital.icuBeds.available} ICU
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <Droplet className="h-3 w-3 text-neutral-400" />
+                    <Droplet className="h-3 w-3 text-slate-400" />
                     {Object.values(hospital.bloodAvailability).reduce((a, b) => a + b, 0)} blood
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <UserRound className="h-3 w-3 text-neutral-400" />
+                    <UserRound className="h-3 w-3 text-slate-400" />
                     {hospital.doctorsAvailable} doctors
                   </span>
                 </div>
@@ -462,23 +434,23 @@ export function CitizenDashboardView({ onNavigate }: CitizenDashboardViewProps) 
       </section>
 
       {/* Emergency banner */}
-      <section className="rounded-3xl bg-neutral-950 text-white p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5 relative overflow-hidden">
+      <section className="rounded-2xl bg-slate-950 text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative overflow-hidden">
         <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-rose-500/20 blur-3xl" />
-        <div className="relative flex items-start gap-4">
-          <div className="h-11 w-11 rounded-2xl bg-white/10 border border-white/10 text-rose-300 flex items-center justify-center shrink-0">
+        <div className="relative flex items-start gap-3.5">
+          <div className="h-10 w-10 rounded-xl bg-white/10 border border-white/10 text-rose-300 flex items-center justify-center shrink-0">
             <Siren className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-base font-semibold tracking-tight">In a life-threatening emergency?</h2>
-            <p className="text-xs text-neutral-400 mt-1 leading-relaxed max-w-xl">
-              Call 108 for an ambulance immediately. Submit a MedAlloc request to coordinate
-              hospital resources, but do not wait for a status update before seeking help.
+            <h2 className="text-sm font-semibold tracking-tight">In a life-threatening emergency?</h2>
+            <p className="text-xs text-slate-400 mt-1 leading-relaxed max-w-xl">
+              Call 108 immediately. Submit a MedAlloc request in parallel so hospitals can prepare,
+              but do not wait for a status update before seeking help.
             </p>
           </div>
         </div>
         <a
           href="tel:108"
-          className="relative inline-flex items-center justify-center gap-2 h-11 px-5 rounded-full bg-white text-neutral-950 text-sm font-medium hover:bg-neutral-100 transition shrink-0"
+          className="relative inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl bg-white text-slate-950 text-xs font-semibold hover:bg-slate-100 transition shrink-0"
         >
           <Phone className="h-4 w-4" />
           Call 108
