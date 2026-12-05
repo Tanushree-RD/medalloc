@@ -157,45 +157,45 @@ export function EmergencyRequestsView({
       case 'Medium':
         return 'bg-blue-500';
       case 'Low':
-        return 'bg-neutral-400';
+        return 'bg-slate-400';
     }
   };
 
   return (
     <div className="space-y-8 pb-16">
       {/* 1. TOP HEADER & VIEW MODE SWITCHER */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-neutral-950">
-            Clinical Triage & Allocation
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-slate-950">
+            Emergency Requests
           </h1>
-          <p className="text-xs sm:text-sm text-neutral-500 font-normal mt-1">
-            Algorithmic priority queue matching emergency patient acuity with regional inventories.
+          <p className="text-sm text-slate-500 mt-1">
+            Submit a request or review the active triage queue.
           </p>
         </div>
 
         {/* View Mode Switcher */}
-        <div className="inline-flex p-1 bg-neutral-100 rounded-full border border-black/[0.04] self-start sm:self-auto">
+        <div className="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200/70 self-start sm:self-auto">
           <button
             onClick={() => setViewMode('intake')}
-            className={`px-4 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
+            className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
               viewMode === 'intake' || viewMode === 'allocating' || viewMode === 'result'
-                ? 'bg-white text-neutral-950 shadow-2xs'
-                : 'text-neutral-500 hover:text-neutral-900'
+                ? 'bg-white text-slate-950 shadow-sm'
+                : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            New Request
+            New request
           </button>
           <button
             onClick={() => setViewMode('queue')}
-            className={`px-4 py-1.5 rounded-full text-xs font-medium transition cursor-pointer flex items-center gap-1.5 ${
+            className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 ${
               viewMode === 'queue'
-                ? 'bg-white text-neutral-950 shadow-2xs'
-                : 'text-neutral-500 hover:text-neutral-900'
+                ? 'bg-white text-slate-950 shadow-sm'
+                : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            <span>Active Queue</span>
-            <span className="text-[10px] font-mono text-neutral-400 bg-neutral-100 px-1.5 py-0.5 rounded-full">
+            <span>Active queue</span>
+            <span className="text-[10px] font-mono text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
               {requests.length}
             </span>
           </button>
@@ -206,10 +206,10 @@ export function EmergencyRequestsView({
       {viewMode === 'intake' && (
         <div className="max-w-3xl mx-auto space-y-6">
           {/* Quick 1-Click Clinical Presets */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-neutral-50/80 border border-black/[0.03] space-y-3">
-            <div className="flex items-center gap-2 text-xs font-medium text-neutral-600">
+          <div className="p-4 sm:p-5 rounded-2xl bg-slate-50/80 border border-slate-200/70 space-y-3">
+            <div className="flex items-center gap-2 text-xs font-medium text-slate-600">
               <Sparkles className="h-3.5 w-3.5 stroke-[1.75]" />
-              <span>1-Click Clinical Triage Scenarios</span>
+              <span>Quick fill scenarios</span>
             </div>
             <div className="flex flex-wrap gap-2">
               <button
@@ -227,7 +227,7 @@ export function EmergencyRequestsView({
                     notes: 'Major arterial trauma from a high-speed motor vehicle collision. Acute haemorrhage protocol.',
                   })
                 }
-                className="px-3 py-1.5 rounded-full bg-white hover:bg-neutral-100/80 border border-black/[0.06] text-xs font-normal text-neutral-700 transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                className="px-3 py-1.5 rounded-full bg-white hover:bg-slate-100/80 border border-black/[0.06] text-xs font-normal text-slate-700 transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
               >
                 <span>Acute Hemorrhage (O-)</span>
               </button>
@@ -246,7 +246,7 @@ export function EmergencyRequestsView({
                     notes: 'Post-cardiac arrest stabilisation requiring continuous telemetry and invasive monitoring.',
                   })
                 }
-                className="px-3 py-1.5 rounded-full bg-white hover:bg-neutral-100/80 border border-black/[0.06] text-xs font-normal text-neutral-700 transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                className="px-3 py-1.5 rounded-full bg-white hover:bg-slate-100/80 border border-black/[0.06] text-xs font-normal text-slate-700 transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
               >
                 <span>Adult ICU Admission</span>
               </button>
@@ -266,7 +266,7 @@ export function EmergencyRequestsView({
                     notes: 'Emergency IV replenishment for the regional triage unit.',
                   })
                 }
-                className="px-3 py-1.5 rounded-full bg-white hover:bg-neutral-100/80 border border-black/[0.06] text-xs font-normal text-neutral-700 transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                className="px-3 py-1.5 rounded-full bg-white hover:bg-slate-100/80 border border-black/[0.06] text-xs font-normal text-slate-700 transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
               >
                 <span>Emergency IV Stock</span>
               </button>
@@ -287,14 +287,14 @@ export function EmergencyRequestsView({
 
             {/* Patient Demographics */}
             <div className="space-y-4">
-              <h2 className="text-sm font-semibold tracking-tight text-neutral-950">
-                1. Patient Demographics & Location
+              <h2 className="text-sm font-semibold tracking-tight text-slate-950">
+                Patient details
               </h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="sm:col-span-2 space-y-1.5">
-                  <label className="text-xs font-medium text-neutral-600">
-                    Patient Name or Identifier
+                  <label className="text-xs font-medium text-slate-600">
+                    Patient name
                   </label>
                   <input
                     type="text"
@@ -302,13 +302,13 @@ export function EmergencyRequestsView({
                     value={patientName}
                     onChange={(e) => setPatientName(e.target.value)}
                     placeholder="e.g. Ramesh G / Trauma Code-12"
-                    className="w-full h-10 px-3.5 rounded-xl bg-neutral-50/70 border border-black/[0.06] text-xs text-neutral-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-neutral-950 transition"
+                    className="w-full h-10 px-3.5 rounded-xl bg-slate-50/70 border border-black/[0.06] text-xs text-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-950 transition"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-neutral-600">
+                    <label className="text-xs font-medium text-slate-600">
                       Age
                     </label>
                     <input
@@ -317,18 +317,18 @@ export function EmergencyRequestsView({
                       max={120}
                       value={patientAge}
                       onChange={(e) => setPatientAge(Number(e.target.value))}
-                      className="w-full h-10 px-3.5 rounded-xl bg-neutral-50/70 border border-black/[0.06] text-xs text-neutral-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-neutral-950 transition"
+                      className="w-full h-10 px-3.5 rounded-xl bg-slate-50/70 border border-black/[0.06] text-xs text-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-950 transition"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-neutral-600">
+                    <label className="text-xs font-medium text-slate-600">
                       Sex
                     </label>
                     <select
                       value={patientGender}
                       onChange={(e) => setPatientGender(e.target.value as 'M' | 'F' | 'Other')}
-                      className="w-full h-10 px-2 rounded-xl bg-neutral-50/70 border border-black/[0.06] text-xs text-neutral-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-neutral-950 transition"
+                      className="w-full h-10 px-2 rounded-xl bg-slate-50/70 border border-black/[0.06] text-xs text-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-950 transition"
                     >
                       <option value="M">Male</option>
                       <option value="F">Female</option>
@@ -340,26 +340,26 @@ export function EmergencyRequestsView({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-neutral-600">
-                    Incident Location / Coordinates
+                  <label className="text-xs font-medium text-slate-600">
+                    Location
                   </label>
                   <input
                     type="text"
                     value={patientLocation}
                     onChange={(e) => setPatientLocation(e.target.value)}
                     placeholder="e.g. Pumpwell, Mangaluru"
-                    className="w-full h-10 px-3.5 rounded-xl bg-neutral-50/70 border border-black/[0.06] text-xs text-neutral-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-neutral-950 transition"
+                    className="w-full h-10 px-3.5 rounded-xl bg-slate-50/70 border border-black/[0.06] text-xs text-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-950 transition"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-neutral-600">
-                    Requesting Facility / Unit
+                  <label className="text-xs font-medium text-slate-600">
+                    Requesting hospital
                   </label>
                   <select
                     value={originHospital}
                     onChange={(e) => setOriginHospital(e.target.value)}
-                    className="w-full h-10 px-3 rounded-xl bg-neutral-50/70 border border-black/[0.06] text-xs text-neutral-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-neutral-950 transition"
+                    className="w-full h-10 px-3 rounded-xl bg-slate-50/70 border border-black/[0.06] text-xs text-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-950 transition"
                   >
                     {hospitals.map((h) => (
                       <option key={h.id} value={h.name}>
@@ -373,8 +373,8 @@ export function EmergencyRequestsView({
 
             {/* Requested Resource */}
             <div className="space-y-4 pt-4 border-t border-black/[0.04]">
-              <h2 className="text-sm font-semibold tracking-tight text-neutral-950">
-                2. Resource Selection
+              <h2 className="text-sm font-semibold tracking-tight text-slate-950">
+                Resource
               </h2>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -395,11 +395,11 @@ export function EmergencyRequestsView({
                       onClick={() => setResourceType(item.label as typeof resourceType)}
                       className={`p-3 rounded-xl border text-left transition flex items-center gap-2.5 cursor-pointer ${
                         isSelected
-                          ? 'border-neutral-950 bg-neutral-950 text-white shadow-2xs'
-                          : 'border-black/[0.06] bg-neutral-50/60 hover:bg-neutral-100 text-neutral-700'
+                          ? 'border-slate-950 bg-slate-950 text-white shadow-2xs'
+                          : 'border-black/[0.06] bg-slate-50/60 hover:bg-slate-100 text-slate-700'
                       }`}
                     >
-                      <Icon className={`h-4 w-4 stroke-[1.75] ${isSelected ? 'text-white' : 'text-neutral-500'}`} />
+                      <Icon className={`h-4 w-4 stroke-[1.75] ${isSelected ? 'text-white' : 'text-slate-500'}`} />
                       <span className="text-xs font-medium">{item.label}</span>
                     </button>
                   );
@@ -408,8 +408,8 @@ export function EmergencyRequestsView({
 
               {/* Resource Sub-options */}
               {resourceType === 'Blood Products' && (
-                <div className="p-4 rounded-xl bg-neutral-50/70 border border-black/[0.04] space-y-2">
-                  <label className="text-xs font-medium text-neutral-600">
+                <div className="p-4 rounded-xl bg-slate-50/70 border border-black/[0.04] space-y-2">
+                  <label className="text-xs font-medium text-slate-600">
                     Blood Group
                   </label>
                   <div className="flex flex-wrap gap-2">
@@ -420,8 +420,8 @@ export function EmergencyRequestsView({
                         onClick={() => setBloodGroup(grp)}
                         className={`h-8 w-11 rounded-lg text-xs font-mono font-medium transition cursor-pointer ${
                           bloodGroup === grp
-                            ? 'bg-neutral-950 text-white'
-                            : 'bg-white border border-black/[0.06] text-neutral-700 hover:bg-neutral-100'
+                            ? 'bg-slate-950 text-white'
+                            : 'bg-white border border-black/[0.06] text-slate-700 hover:bg-slate-100'
                         }`}
                       >
                         {grp}
@@ -432,14 +432,14 @@ export function EmergencyRequestsView({
               )}
 
               {resourceType === 'Pharmaceuticals' && (
-                <div className="p-4 rounded-xl bg-neutral-50/70 border border-black/[0.04] space-y-2">
-                  <label className="text-xs font-medium text-neutral-600">
+                <div className="p-4 rounded-xl bg-slate-50/70 border border-black/[0.04] space-y-2">
+                  <label className="text-xs font-medium text-slate-600">
                     Pharmaceutical Agent
                   </label>
                   <select
                     value={medicineName}
                     onChange={(e) => setMedicineName(e.target.value)}
-                    className="w-full h-10 px-3 rounded-xl bg-white border border-black/[0.06] text-xs text-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-950"
+                    className="w-full h-10 px-3 rounded-xl bg-white border border-black/[0.06] text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-950"
                   >
                     <option value="Paracetamol (500mg IV)">Paracetamol (500mg IV)</option>
                     <option value="Norepinephrine (4mg/4mL)">Norepinephrine (4mg/4mL)</option>
@@ -452,15 +452,15 @@ export function EmergencyRequestsView({
 
             {/* Priority & Quantity */}
             <div className="space-y-4 pt-4 border-t border-black/[0.04]">
-              <h2 className="text-sm font-semibold tracking-tight text-neutral-950">
-                3. Triage Priority & Quantity
+              <h2 className="text-sm font-semibold tracking-tight text-slate-950">
+                Priority and quantity
               </h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* Priority Selection */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-neutral-600">
-                    Acuity Tier
+                  <label className="text-xs font-medium text-slate-600">
+                    Priority
                   </label>
                   <div className="grid grid-cols-4 gap-1.5">
                     {(['Critical', 'High', 'Medium', 'Low'] as PriorityLevel[]).map((p) => {
@@ -472,8 +472,8 @@ export function EmergencyRequestsView({
                           onClick={() => setPriority(p)}
                           className={`py-2 px-1 rounded-xl text-xs font-medium transition cursor-pointer flex flex-col items-center gap-1 ${
                             isSelected
-                              ? 'bg-neutral-950 text-white shadow-2xs'
-                              : 'bg-neutral-50/80 hover:bg-neutral-100 text-neutral-600 border border-black/[0.04]'
+                              ? 'bg-slate-950 text-white shadow-2xs'
+                              : 'bg-slate-50/80 hover:bg-slate-100 text-slate-600 border border-black/[0.04]'
                           }`}
                         >
                           <span className={`h-1.5 w-1.5 rounded-full ${getPriorityDot(p)}`} />
@@ -486,24 +486,24 @@ export function EmergencyRequestsView({
 
                 {/* Quantity Stepper */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-neutral-600">
-                    Requested Units
+                  <label className="text-xs font-medium text-slate-600">
+                    Quantity
                   </label>
                   <div className="flex items-center gap-3">
                     <button
                       type="button"
                       onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                      className="h-10 w-10 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-800 flex items-center justify-center transition cursor-pointer"
+                      className="h-10 w-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center transition cursor-pointer"
                     >
                       <Minus className="h-4 w-4 stroke-[2]" />
                     </button>
-                    <span className="font-mono text-base font-semibold text-neutral-950 w-12 text-center">
+                    <span className="font-mono text-base font-semibold text-slate-950 w-12 text-center">
                       {quantity}
                     </span>
                     <button
                       type="button"
                       onClick={() => setQuantity((q) => q + 1)}
-                      className="h-10 w-10 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-800 flex items-center justify-center transition cursor-pointer"
+                      className="h-10 w-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center transition cursor-pointer"
                     >
                       <Plus className="h-4 w-4 stroke-[2]" />
                     </button>
@@ -513,15 +513,15 @@ export function EmergencyRequestsView({
 
               {/* Clinical Notes */}
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-neutral-600">
-                  Clinical Dispatch Notes (Optional)
+                <label className="text-xs font-medium text-slate-600">
+                  Notes (optional)
                 </label>
                 <textarea
                   rows={2}
                   value={emergencyNotes}
                   onChange={(e) => setEmergencyNotes(e.target.value)}
                   placeholder="Additional context for receiving medical officers..."
-                  className="w-full p-3 rounded-xl bg-neutral-50/70 border border-black/[0.06] text-xs text-neutral-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-neutral-950 transition"
+                  className="w-full p-3 rounded-xl bg-slate-50/70 border border-black/[0.06] text-xs text-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-950 transition"
                 />
               </div>
             </div>
@@ -530,10 +530,10 @@ export function EmergencyRequestsView({
             <div className="pt-2">
               <button
                 type="submit"
-                className="w-full h-12 rounded-full bg-neutral-950 hover:bg-neutral-800 text-white text-sm font-medium transition-all shadow-editorial flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
+                className="w-full h-12 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition-all shadow-sm shadow-emerald-600/20 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
               >
                 <Send className="h-4 w-4 stroke-[1.75]" />
-                <span>Run Algorithmic Allocation</span>
+                <span>Run allocation</span>
               </button>
             </div>
           </form>
@@ -545,37 +545,37 @@ export function EmergencyRequestsView({
         <div className="max-w-xl mx-auto py-12 space-y-8 animate-in fade-in duration-200">
           <div className="bg-white rounded-3xl p-8 border border-black/[0.04] shadow-editorial-float space-y-6 text-center">
             {/* Pulsing Status Dot */}
-            <div className="mx-auto h-12 w-12 rounded-full bg-neutral-100 flex items-center justify-center relative">
-              <span className="h-4 w-4 rounded-full bg-neutral-950 animate-breathing-dot" />
+            <div className="mx-auto h-12 w-12 rounded-full bg-slate-100 flex items-center justify-center relative">
+              <span className="h-4 w-4 rounded-full bg-slate-950 animate-breathing-dot" />
             </div>
 
             <div className="space-y-2">
-              <h2 className="text-lg font-semibold tracking-tight text-neutral-950">
-                Running MedAlloc Routing Engine
+              <h2 className="text-lg font-semibold tracking-tight text-slate-950">
+                Allocating resources
               </h2>
-              <p className="text-xs text-neutral-500 font-normal">
-                {simulationState.stepMessage || 'Evaluating regional inventory and transit paths...'}
+              <p className="text-xs text-slate-500 font-normal">
+                {simulationState.stepMessage || 'Checking nearby hospitals and transit times...'}
               </p>
             </div>
 
             {/* Hairline Progress Bar */}
-            <div className="h-1 w-full bg-neutral-100 rounded-full overflow-hidden">
+            <div className="h-1 w-full bg-slate-100 rounded-full overflow-hidden">
               <div
-                className="h-full bg-neutral-950 transition-all duration-500"
+                className="h-full bg-emerald-500 transition-all duration-500"
                 style={{ width: `${simulationState.progressPercent}%` }}
               />
             </div>
 
             {/* Telemetry Steps */}
-            <div className="pt-4 text-left space-y-2 border-t border-black/[0.03]">
-              <div className="text-[11px] font-medium text-neutral-400">
-                Live Dispatch Telemetry:
+            <div className="pt-4 text-left space-y-2 border-t border-slate-200/70">
+              <div className="text-[11px] font-medium text-slate-400">
+                In progress
               </div>
-              <div className="text-xs text-neutral-600 font-mono space-y-1">
+              <div className="text-xs text-slate-600 font-mono space-y-1">
                 <p>• Patient: {patientName} ({patientLocation})</p>
-                <p>• Acuity Order: Priority Queue Min-Heap evaluated</p>
-                <p>• Spatial Grid: Dijkstra shortest transit matrix computing</p>
-                <p>• Inventory: Synchronizing hospital reserve state</p>
+                <p>• Ranking requests by priority</p>
+                <p>• Matching the nearest hospital with stock</p>
+                <p>• Reserving resources and updating availability</p>
               </div>
             </div>
           </div>
@@ -592,39 +592,39 @@ export function EmergencyRequestsView({
                 <Check className="h-5 w-5 stroke-[2]" />
               </div>
               <div>
-                <h2 className="text-lg font-semibold tracking-tight text-neutral-950">
-                  Resource Allocated Successfully
+                <h2 className="text-lg font-semibold tracking-tight text-slate-950">
+                  Resources allocated
                 </h2>
-                <p className="text-xs text-neutral-400">
-                  Reservation confirmed & dispatch route locked.
+                <p className="text-xs text-slate-400">
+                  Reservation confirmed and dispatch route locked.
                 </p>
               </div>
             </div>
 
             {/* Receipt Summary */}
-            <div className="p-5 rounded-2xl bg-neutral-50/80 border border-black/[0.03] space-y-3">
+            <div className="p-5 rounded-2xl bg-slate-50/80 border border-black/[0.03] space-y-3">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-neutral-500">Patient</span>
-                <span className="font-medium text-neutral-900">{allocationResult.patientName}</span>
+                <span className="text-slate-500">Patient</span>
+                <span className="font-medium text-slate-900">{allocationResult.patientName}</span>
               </div>
               <div className="flex items-center justify-between text-xs">
-                <span className="text-neutral-500">Assigned Hospital</span>
-                <span className="font-semibold text-neutral-950">{allocationResult.assignedHospital}</span>
+                <span className="text-slate-500">Assigned Hospital</span>
+                <span className="font-semibold text-slate-950">{allocationResult.assignedHospital}</span>
               </div>
               <div className="flex items-center justify-between text-xs">
-                <span className="text-neutral-500">Resource</span>
-                <span className="font-medium text-neutral-900">
+                <span className="text-slate-500">Resource</span>
+                <span className="font-medium text-slate-900">
                   {allocationResult.resource} ({allocationResult.quantity} units)
                 </span>
               </div>
               <div className="flex items-center justify-between text-xs">
-                <span className="text-neutral-500">Transit Distance / ETA</span>
-                <span className="font-mono text-neutral-900">
+                <span className="text-slate-500">Transit Distance / ETA</span>
+                <span className="font-mono text-slate-900">
                   {allocationResult.distanceKm} km · {allocationResult.estimatedArrivalTime}
                 </span>
               </div>
               <div className="pt-2 border-t border-black/[0.04] flex items-center justify-between text-xs">
-                <span className="text-neutral-500">Inventory Balance</span>
+                <span className="text-slate-500">Inventory Balance</span>
                 <span className="font-medium text-emerald-600">
                   {allocationResult.previousInventoryStock} units → {allocationResult.updatedInventoryStock} units
                 </span>
@@ -638,9 +638,9 @@ export function EmergencyRequestsView({
                   if (onOpenProcessModal) onOpenProcessModal(allocationResult);
                   else openProcessModalWithData(allocationResult);
                 }}
-                className="w-full h-11 rounded-full bg-neutral-950 hover:bg-neutral-800 text-white text-xs font-medium transition cursor-pointer flex items-center justify-center gap-1.5"
+                className="w-full h-11 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition cursor-pointer flex items-center justify-center gap-1.5"
               >
-                <span>Inspect Algorithmic Process</span>
+                <span>View allocation details</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </button>
 
@@ -650,15 +650,15 @@ export function EmergencyRequestsView({
                     setPatientName('');
                     setViewMode('intake');
                   }}
-                  className="h-10 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-medium transition cursor-pointer"
+                  className="h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-medium transition cursor-pointer"
                 >
-                  New Intake
+                  New request
                 </button>
                 <button
                   onClick={() => setViewMode('queue')}
-                  className="h-10 rounded-full border border-black/[0.08] hover:bg-neutral-50 text-neutral-800 text-xs font-medium transition cursor-pointer"
+                  className="h-10 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs font-medium transition cursor-pointer"
                 >
-                  View Active Queue
+                  View queue
                 </button>
               </div>
             </div>
@@ -672,13 +672,13 @@ export function EmergencyRequestsView({
           {/* Filter Bar */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="relative w-full sm:w-64">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-neutral-400 pointer-events-none" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
               <input
                 type="text"
                 value={searchFilter}
                 onChange={(e) => setSearchFilter(e.target.value)}
                 placeholder="Filter requests..."
-                className="w-full h-9 pl-9 pr-3 rounded-full bg-white border border-black/[0.06] text-xs text-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-950"
+                className="w-full h-9 pl-9 pr-3 rounded-full bg-white border border-black/[0.06] text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-950"
               />
             </div>
 
@@ -689,8 +689,8 @@ export function EmergencyRequestsView({
                   onClick={() => setPriorityFilter(p)}
                   className={`px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer ${
                     priorityFilter === p
-                      ? 'bg-neutral-950 text-white'
-                      : 'bg-white border border-black/[0.05] text-neutral-600 hover:text-neutral-950'
+                      ? 'bg-slate-950 text-white'
+                      : 'bg-white border border-black/[0.05] text-slate-600 hover:text-slate-950'
                   }`}
                 >
                   {p}
@@ -702,7 +702,7 @@ export function EmergencyRequestsView({
           {/* Requests List */}
           <div className="space-y-3">
             {filteredRequests.length === 0 ? (
-              <div className="p-12 rounded-3xl bg-white border border-black/[0.04] text-center text-xs text-neutral-400">
+              <div className="p-12 rounded-3xl bg-white border border-black/[0.04] text-center text-xs text-slate-400">
                 No matching requests found
               </div>
             ) : (
@@ -714,24 +714,24 @@ export function EmergencyRequestsView({
                   <div className="space-y-1.5 flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <span className={`h-2 w-2 rounded-full shrink-0 ${getPriorityDot(req.priority)}`} />
-                      <span className="text-sm font-semibold tracking-tight text-neutral-950 truncate">
+                      <span className="text-sm font-semibold tracking-tight text-slate-950 truncate">
                         {req.patientName}
                       </span>
-                      <span className="text-xs text-neutral-400">
+                      <span className="text-xs text-slate-400">
                         ({req.patientAge}y, {req.patientGender}) · {req.patientLocation}
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-3 text-xs text-neutral-500">
-                      <span className="font-medium text-neutral-800">
+                    <div className="flex items-center gap-3 text-xs text-slate-500">
+                      <span className="font-medium text-slate-800">
                         {req.resource} ({req.quantity})
                       </span>
                       <span>•</span>
-                      <span className="text-neutral-500">
+                      <span className="text-slate-500">
                         Assigned: {req.assignedHospital || 'Pending Match'}
                       </span>
                       <span>•</span>
-                      <span className="text-neutral-400">
+                      <span className="text-slate-400">
                         {req.timestamp}
                       </span>
                     </div>
@@ -760,7 +760,7 @@ export function EmergencyRequestsView({
                         };
                         openProcessModalWithData(processData);
                       }}
-                      className="px-3.5 py-1.5 rounded-full bg-neutral-100 hover:bg-neutral-200 text-xs font-medium text-neutral-800 transition cursor-pointer flex items-center gap-1"
+                      className="px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-800 transition cursor-pointer flex items-center gap-1"
                     >
                       <span>Inspect</span>
                       <ArrowUpRight className="h-3 w-3 stroke-[2]" />
