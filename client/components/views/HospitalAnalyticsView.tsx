@@ -163,20 +163,19 @@ export function HospitalAnalyticsView() {
   );
 
   return (
-    <div className="space-y-8 pb-16">
+    <div className="space-y-6 pb-16 animate-rise">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-neutral-950">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-slate-950">
             Analytics
           </h1>
-          <p className="text-xs sm:text-sm text-neutral-500 font-normal mt-1 max-w-2xl leading-relaxed">
-            Operational telemetry across requests, allocations, inventory health, and hospital
-            capacity. Calculated live from the current hospital workspace.
+          <p className="text-sm text-slate-500 mt-1 max-w-2xl">
+            Live performance across requests, allocations, inventory, and capacity.
           </p>
         </div>
-        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-black/[0.05] text-[11px] text-neutral-500 shadow-editorial-sm self-start sm:self-auto">
-          <BarChart3 className="h-3.5 w-3.5 text-neutral-500" />
-          Live workspace
+        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-[11px] font-medium text-slate-500 shadow-editorial-sm self-start sm:self-auto">
+          <BarChart3 className="h-3.5 w-3.5 text-slate-500" />
+          Live
         </div>
       </div>
 
@@ -188,7 +187,7 @@ export function HospitalAnalyticsView() {
             value: metrics.totalRequests,
             hint: `${metrics.activeRequests} currently active`,
             icon: Activity,
-            tone: 'bg-neutral-100 text-neutral-700',
+            tone: 'bg-slate-100 text-slate-700',
           },
           {
             label: 'Allocation rate',
@@ -219,16 +218,16 @@ export function HospitalAnalyticsView() {
               className="rounded-2xl bg-white border border-black/[0.04] shadow-editorial-sm p-5 space-y-3"
             >
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-medium text-neutral-500">{metric.label}</span>
+                <span className="text-[11px] font-medium text-slate-500">{metric.label}</span>
                 <div className={`h-8 w-8 rounded-full flex items-center justify-center ${metric.tone}`}>
                   <Icon className="h-4 w-4" />
                 </div>
               </div>
               <div>
-                <p className="text-2xl sm:text-3xl font-semibold tracking-tight text-neutral-950">
+                <p className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-950">
                   {metric.value}
                 </p>
-                <p className="text-[10px] text-neutral-400 mt-1">{metric.hint}</p>
+                <p className="text-[10px] text-slate-400 mt-1">{metric.hint}</p>
               </div>
             </div>
           );
@@ -240,15 +239,15 @@ export function HospitalAnalyticsView() {
         <div className="lg:col-span-7 rounded-2xl bg-white border border-black/[0.04] shadow-editorial-sm p-5 sm:p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <div className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-neutral-400">
+              <div className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-slate-400">
                 <BarChart3 className="h-3.5 w-3.5" />
                 Request pipeline
               </div>
-              <h2 className="text-base font-semibold tracking-tight text-neutral-950 mt-1">
+              <h2 className="text-base font-semibold tracking-tight text-slate-950 mt-1">
                 Requests by stage
               </h2>
             </div>
-            <span className="text-[10px] font-mono text-neutral-400">
+            <span className="text-[10px] font-mono text-slate-400">
               {metrics.totalRequests} total
             </span>
           </div>
@@ -295,11 +294,11 @@ export function HospitalAnalyticsView() {
         </div>
 
         <div className="lg:col-span-5 rounded-2xl bg-white border border-black/[0.04] shadow-editorial-sm p-5 sm:p-6">
-          <div className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-neutral-400">
+          <div className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-slate-400">
             <PieIcon className="h-3.5 w-3.5" />
             Resource mix
           </div>
-          <h2 className="text-base font-semibold tracking-tight text-neutral-950 mt-1">
+          <h2 className="text-base font-semibold tracking-tight text-slate-950 mt-1">
             Stockpile composition
           </h2>
 
@@ -339,8 +338,8 @@ export function HospitalAnalyticsView() {
                   className="h-2 w-2 rounded-full shrink-0"
                   style={{ backgroundColor: entry.color }}
                 />
-                <span className="text-[10px] text-neutral-500 truncate">
-                  {entry.name}: <strong className="text-neutral-900">{entry.value}</strong>
+                <span className="text-[10px] text-slate-500 truncate">
+                  {entry.name}: <strong className="text-slate-900">{entry.value}</strong>
                 </span>
               </div>
             ))}
@@ -350,17 +349,17 @@ export function HospitalAnalyticsView() {
         <div className="lg:col-span-12 rounded-2xl bg-white border border-black/[0.04] shadow-editorial-sm p-5 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
             <div>
-              <div className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-neutral-400">
+              <div className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-slate-400">
                 <Building2 className="h-3.5 w-3.5" />
                 Capacity utilization
               </div>
-              <h2 className="text-base font-semibold tracking-tight text-neutral-950 mt-1">
+              <h2 className="text-base font-semibold tracking-tight text-slate-950 mt-1">
                 ICU beds by hospital
               </h2>
             </div>
-            <div className="flex items-center gap-4 text-[10px] text-neutral-500">
+            <div className="flex items-center gap-4 text-[10px] text-slate-500">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-neutral-900" />
+                <span className="h-2 w-2 rounded-full bg-slate-900" />
                 Occupied
               </span>
               <span className="inline-flex items-center gap-1.5">
@@ -414,11 +413,11 @@ export function HospitalAnalyticsView() {
       <section className="grid lg:grid-cols-2 gap-6">
         <div className="rounded-2xl bg-white border border-black/[0.04] shadow-editorial-sm p-5 sm:p-6 space-y-4">
           <div>
-            <h2 className="text-base font-semibold tracking-tight text-neutral-950">
+            <h2 className="text-base font-semibold tracking-tight text-slate-950">
               Operational insights
             </h2>
-            <p className="text-[11px] text-neutral-400 mt-0.5">
-              Signals generated from the current local dataset
+            <p className="text-[11px] text-slate-400 mt-0.5">
+              Signals generated from current network activity
             </p>
           </div>
 
@@ -428,7 +427,7 @@ export function HospitalAnalyticsView() {
                 icon: Package,
                 label: 'Most requested resource',
                 value: metrics.topResourceType,
-                tone: 'bg-neutral-100 text-neutral-700',
+                tone: 'bg-slate-100 text-slate-700',
               },
               {
                 icon: BedDouble,
@@ -457,7 +456,7 @@ export function HospitalAnalyticsView() {
               return (
                 <div
                   key={insight.label}
-                  className="flex items-center gap-3 rounded-xl border border-black/[0.04] bg-neutral-50/50 px-3.5 py-3"
+                  className="flex items-center gap-3 rounded-xl border border-black/[0.04] bg-slate-50/50 px-3.5 py-3"
                 >
                   <div
                     className={`h-8 w-8 rounded-full flex items-center justify-center shrink-0 ${insight.tone}`}
@@ -465,8 +464,8 @@ export function HospitalAnalyticsView() {
                     <Icon className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[10px] text-neutral-400">{insight.label}</p>
-                    <p className="text-xs font-medium text-neutral-900 truncate">
+                    <p className="text-[10px] text-slate-400">{insight.label}</p>
+                    <p className="text-xs font-medium text-slate-900 truncate">
                       {insight.value}
                     </p>
                   </div>
@@ -478,10 +477,10 @@ export function HospitalAnalyticsView() {
 
         <div className="rounded-2xl bg-white border border-black/[0.04] shadow-editorial-sm p-5 sm:p-6 space-y-4">
           <div>
-            <h2 className="text-base font-semibold tracking-tight text-neutral-950">
+            <h2 className="text-base font-semibold tracking-tight text-slate-950">
               Inventory health
             </h2>
-            <p className="text-[11px] text-neutral-400 mt-0.5">
+            <p className="text-[11px] text-slate-400 mt-0.5">
               {inventory.length} tracked stockpile lines across {hospitals.length} facilities
             </p>
           </div>
@@ -509,12 +508,12 @@ export function HospitalAnalyticsView() {
             ].map((row) => (
               <div key={row.label} className="space-y-1.5">
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="text-neutral-500">{row.label}</span>
+                  <span className="text-slate-500">{row.label}</span>
                   <span className={`font-medium ${row.tone}`}>
                     {row.value} of {inventory.length}
                   </span>
                 </div>
-                <div className="h-2 rounded-full bg-neutral-100 overflow-hidden">
+                <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
                   <div
                     className={`h-full rounded-full ${row.color}`}
                     style={{ width: `${Math.round((row.value / inventoryTotal) * 100)}%` }}
@@ -525,19 +524,19 @@ export function HospitalAnalyticsView() {
           </div>
 
           <div className="grid grid-cols-2 gap-2 pt-2">
-            <div className="rounded-xl bg-neutral-50 border border-black/[0.03] p-3">
+            <div className="rounded-xl bg-slate-50 border border-black/[0.03] p-3">
               <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 mb-1" />
-              <p className="text-lg font-semibold tracking-tight text-neutral-950">
+              <p className="text-lg font-semibold tracking-tight text-slate-950">
                 {metrics.completedRequests}
               </p>
-              <p className="text-[9px] text-neutral-400">Completed requests</p>
+              <p className="text-[9px] text-slate-400">Completed requests</p>
             </div>
-            <div className="rounded-xl bg-neutral-50 border border-black/[0.03] p-3">
+            <div className="rounded-xl bg-slate-50 border border-black/[0.03] p-3">
               <Activity className="h-3.5 w-3.5 text-blue-600 mb-1" />
-              <p className="text-lg font-semibold tracking-tight text-neutral-950">
+              <p className="text-lg font-semibold tracking-tight text-slate-950">
                 {metrics.activeRequests}
               </p>
-              <p className="text-[9px] text-neutral-400">Active in queue</p>
+              <p className="text-[9px] text-slate-400">Active in queue</p>
             </div>
           </div>
         </div>

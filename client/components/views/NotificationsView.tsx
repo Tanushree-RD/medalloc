@@ -30,10 +30,6 @@ export function NotificationsView() {
     tab === 'unread' ? !notification.read : true
   );
 
-  const criticalCount = notifications.filter(
-    (notification) => notification.severity === 'critical'
-  ).length;
-
   const handleOpen = (notification: NotificationItem) => {
     markNotificationAsRead(notification.id);
     if (notification.targetPage) {
@@ -57,7 +53,7 @@ export function NotificationsView() {
     if (notification.type === 'inventory_updated') {
       return {
         icon: Package,
-        className: 'bg-neutral-100 text-neutral-700 border-neutral-200',
+        className: 'bg-slate-100 text-slate-700 border-slate-200',
       };
     }
     return {
@@ -67,15 +63,14 @@ export function NotificationsView() {
   };
 
   return (
-    <div className="space-y-8 pb-16">
+    <div className="space-y-6 pb-16 animate-rise">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-neutral-950">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-slate-950">
             Notifications
           </h1>
-          <p className="text-xs sm:text-sm text-neutral-500 font-normal mt-1 max-w-2xl leading-relaxed">
-            Allocation confirmations, low-stock warnings, and network events in one operational
-            inbox.
+          <p className="text-sm text-slate-500 mt-1">
+            Allocation updates and stock alerts in one inbox.
           </p>
         </div>
 
@@ -83,7 +78,7 @@ export function NotificationsView() {
           {unreadNotificationsCount > 0 && (
             <button
               onClick={markAllNotificationsAsRead}
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-white border border-black/[0.07] text-[11px] font-medium text-neutral-600 hover:text-neutral-950 transition"
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 hover:text-slate-950 transition"
             >
               <Check className="h-3.5 w-3.5" />
               Mark all read
@@ -92,7 +87,7 @@ export function NotificationsView() {
           {notifications.length > 0 && (
             <button
               onClick={clearAllNotifications}
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-white border border-black/[0.07] text-[11px] font-medium text-neutral-500 hover:text-rose-600 hover:border-rose-200 transition"
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-500 hover:text-rose-600 hover:border-rose-200 transition"
             >
               <Trash2 className="h-3.5 w-3.5" />
               Clear all
@@ -101,56 +96,35 @@ export function NotificationsView() {
         </div>
       </div>
 
-      <section className="grid grid-cols-3 gap-3">
-        {[
-          { label: 'Total events', value: notifications.length, tone: 'bg-neutral-100 text-neutral-700' },
-          { label: 'Unread', value: unreadNotificationsCount, tone: 'bg-blue-50 text-blue-700' },
-          { label: 'Critical', value: criticalCount, tone: 'bg-rose-50 text-rose-700' },
-        ].map((stat) => (
-          <div
-            key={stat.label}
-            className="rounded-2xl bg-white border border-black/[0.04] shadow-editorial-sm p-4"
-          >
-            <div className={`h-7 w-7 rounded-full flex items-center justify-center ${stat.tone}`}>
-              <BellRing className="h-3.5 w-3.5" />
-            </div>
-            <p className="text-xl font-semibold tracking-tight text-neutral-950 mt-3">
-              {stat.value}
-            </p>
-            <p className="text-[10px] text-neutral-400">{stat.label}</p>
-          </div>
-        ))}
-      </section>
-
       <div className="flex items-center gap-1.5">
         <button
           onClick={() => setTab('all')}
-          className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition ${
+          className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition ${
             tab === 'all'
-              ? 'bg-neutral-950 text-white shadow-2xs'
-              : 'bg-white border border-black/[0.05] text-neutral-600 hover:text-neutral-950'
+              ? 'bg-slate-950 text-white shadow-sm'
+              : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-950'
           }`}
         >
           All ({notifications.length})
         </button>
         <button
           onClick={() => setTab('unread')}
-          className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition ${
+          className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition ${
             tab === 'unread'
-              ? 'bg-neutral-950 text-white shadow-2xs'
-              : 'bg-white border border-black/[0.05] text-neutral-600 hover:text-neutral-950'
+              ? 'bg-slate-950 text-white shadow-sm'
+              : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-950'
           }`}
         >
           Unread ({unreadNotificationsCount})
         </button>
       </div>
 
-      <div className="rounded-3xl bg-white border border-black/[0.05] shadow-editorial overflow-hidden">
+      <div className="rounded-2xl bg-white border border-slate-200/70 shadow-editorial-sm overflow-hidden">
         {displayed.length === 0 ? (
           <div className="p-12 text-center space-y-2">
-            <BellRing className="h-6 w-6 text-neutral-300 mx-auto" />
-            <p className="text-sm font-medium text-neutral-900">No notifications here</p>
-            <p className="text-xs text-neutral-500">
+            <BellRing className="h-6 w-6 text-slate-300 mx-auto" />
+            <p className="text-sm font-medium text-slate-900">No notifications here</p>
+            <p className="text-xs text-slate-500">
               New allocation and inventory events will appear in this inbox.
             </p>
           </div>
@@ -163,8 +137,8 @@ export function NotificationsView() {
               return (
                 <div
                   key={notification.id}
-                  className={`p-4 sm:p-5 flex items-start gap-3.5 transition hover:bg-neutral-50/70 ${
-                    !notification.read ? 'bg-neutral-50/40' : ''
+                  className={`p-4 sm:p-5 flex items-start gap-3.5 transition hover:bg-slate-50/70 ${
+                    !notification.read ? 'bg-slate-50/40' : ''
                   }`}
                 >
                   <div
@@ -178,8 +152,8 @@ export function NotificationsView() {
                       <h3
                         className={`text-xs ${
                           !notification.read
-                            ? 'font-semibold text-neutral-950'
-                            : 'font-medium text-neutral-800'
+                            ? 'font-semibold text-slate-950'
+                            : 'font-medium text-slate-800'
                         }`}
                       >
                         {notification.title}
@@ -187,11 +161,11 @@ export function NotificationsView() {
                       {!notification.read && (
                         <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
                       )}
-                      <span className="text-[10px] text-neutral-400 ml-auto">
+                      <span className="text-[10px] text-slate-400 ml-auto">
                         {notification.timestamp}
                       </span>
                     </div>
-                    <p className="text-[11px] text-neutral-500 leading-relaxed mt-1">
+                    <p className="text-[11px] text-slate-500 leading-relaxed mt-1">
                       {notification.message}
                     </p>
 
@@ -199,7 +173,7 @@ export function NotificationsView() {
                       {notification.targetPage && (
                         <button
                           onClick={() => handleOpen(notification)}
-                          className="inline-flex items-center gap-1 text-[10px] font-medium text-neutral-600 hover:text-neutral-950 transition"
+                          className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-600 hover:text-slate-950 transition"
                         >
                           Open {notification.targetPage}
                           <ChevronRight className="h-3 w-3" />
@@ -208,7 +182,7 @@ export function NotificationsView() {
                       {!notification.read && (
                         <button
                           onClick={() => markNotificationAsRead(notification.id)}
-                          className="text-[10px] font-medium text-neutral-400 hover:text-neutral-700 transition"
+                          className="text-[10px] font-medium text-slate-400 hover:text-slate-700 transition"
                         >
                           Mark read
                         </button>
@@ -220,14 +194,6 @@ export function NotificationsView() {
             })}
           </div>
         )}
-      </div>
-
-      <div className="rounded-2xl bg-neutral-50 border border-black/[0.04] p-4 flex items-start gap-3">
-        <Info className="h-4 w-4 text-neutral-400 shrink-0 mt-0.5" />
-        <p className="text-[11px] text-neutral-500 leading-relaxed">
-          Notifications are generated from request and inventory activity and stored in this
-          browser. Clearing them does not delete requests, allocations, or inventory records.
-        </p>
       </div>
     </div>
   );
