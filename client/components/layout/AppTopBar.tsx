@@ -59,7 +59,6 @@ export function AppTopBar({ onOpenMobileSidebar }: AppTopBarProps) {
       request.status === 'Allocated'
   ).length;
 
-  // Close floating panels on click outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       const target = event.target as Node;
@@ -96,228 +95,219 @@ export function AppTopBar({ onOpenMobileSidebar }: AppTopBarProps) {
   const getNotificationIcon = (type: string, severity: string) => {
     if (severity === 'critical' || type === 'low_stock') {
       return (
-        <div className="h-7 w-7 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-          <AlertTriangle className="h-3.5 w-3.5 stroke-[1.75]" />
+        <div className="h-8 w-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+          <AlertTriangle className="h-4 w-4 stroke-[1.9]" />
         </div>
       );
     }
     if (type === 'allocation_completed') {
       return (
-        <div className="h-7 w-7 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-          <CheckCircle2 className="h-3.5 w-3.5 stroke-[1.75]" />
+        <div className="h-8 w-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+          <CheckCircle2 className="h-4 w-4 stroke-[1.9]" />
         </div>
       );
     }
     if (type === 'inventory_updated') {
       return (
-        <div className="h-7 w-7 rounded-full bg-neutral-100 text-neutral-700 flex items-center justify-center shrink-0">
-          <Package className="h-3.5 w-3.5 stroke-[1.75]" />
+        <div className="h-8 w-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+          <Package className="h-4 w-4 stroke-[1.9]" />
         </div>
       );
     }
     return (
-      <div className="h-7 w-7 rounded-full bg-neutral-100 text-neutral-500 flex items-center justify-center shrink-0">
-        <Info className="h-3.5 w-3.5 stroke-[1.75]" />
+      <div className="h-8 w-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+        <Info className="h-4 w-4 stroke-[1.9]" />
       </div>
     );
   };
 
   return (
-    <header className="sticky top-0 z-30 h-16 bg-white/80 backdrop-blur-xl border-b border-black/[0.04] px-5 sm:px-6 lg:px-10 flex items-center justify-between gap-4">
-      {/* Left: Mobile menu & Global Search */}
-      <div className="flex items-center gap-3 sm:gap-4 flex-1 max-w-lg min-w-0">
+    <header className="sticky top-0 z-30 h-16 bg-white/85 backdrop-blur-xl border-b border-slate-200/70 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+      {/* Left: menu & search */}
+      <div className="flex items-center gap-3 flex-1 max-w-md min-w-0">
         <button
           onClick={onOpenMobileSidebar}
-          className="lg:hidden p-2 rounded-xl text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition shrink-0"
-          aria-label="Open navigation menu"
+          className="lg:hidden p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition shrink-0"
+          aria-label="Open navigation"
         >
-          <Menu className="h-5 w-5 stroke-[1.75]" />
+          <Menu className="h-5 w-5 stroke-[1.9]" />
         </button>
 
-        <div className="relative w-full max-w-sm group">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-neutral-400 pointer-events-none group-focus-within:text-neutral-900 transition-colors" />
+        <div className="relative w-full group">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none group-focus-within:text-emerald-600 transition-colors" />
           <input
             type="text"
             value={globalSearchQuery}
             onChange={(event) => setGlobalSearchQuery(event.target.value)}
-            placeholder={
-              isCitizen
-                ? 'Search hospitals, blood banks, requests...'
-                : 'Search network, patients, inventory...'
-            }
-            className="w-full h-9 pl-9 pr-14 rounded-full bg-neutral-100/70 hover:bg-neutral-100 focus:bg-white text-xs font-normal text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-1 focus:ring-neutral-900/20 border border-transparent focus:border-neutral-200 transition-all"
+            placeholder={isCitizen ? 'Search hospitals, requests...' : 'Search requests, hospitals, stock...'}
+            className="w-full h-9 pl-9 pr-9 rounded-xl bg-slate-100/80 hover:bg-slate-100 focus:bg-white text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 border border-transparent focus:border-emerald-500/40 transition-all"
           />
-          {globalSearchQuery ? (
+          {globalSearchQuery && (
             <button
               onClick={() => setGlobalSearchQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-0.5 text-neutral-400 hover:text-neutral-700 rounded-full"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 rounded-md transition"
               aria-label="Clear search"
             >
-              <X className="h-3 w-3" />
+              <X className="h-3.5 w-3.5" />
             </button>
-          ) : (
-            <kbd className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-neutral-400 bg-white px-1.5 py-0.5 rounded border border-black/[0.06] shadow-2xs pointer-events-none hidden sm:inline-block">
-              ⌘K
-            </kbd>
           )}
         </div>
       </div>
 
-      {/* Right: Role-aware status, notifications, profile */}
-      <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+      {/* Right: status, notifications, profile */}
+      <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
         {isCitizen ? (
-          <>
-            <div className="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-50 border border-black/[0.04]">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-breathing-dot" />
-              <span className="text-xs font-normal text-neutral-500">
-                {activeCitizenRequests > 0
-                  ? `${activeCitizenRequests} active request${activeCitizenRequests === 1 ? '' : 's'}`
-                  : 'Network online'}
-              </span>
-            </div>
-
-            <a
-              href="tel:108"
-              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-rose-50 text-rose-700 border border-rose-100 text-[11px] font-medium hover:bg-rose-100 transition"
-            >
-              <Phone className="h-3 w-3" />
-              <span className="hidden sm:inline">Call 108</span>
-            </a>
-          </>
+          <div className="hidden md:flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200/70">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            <span className="text-[11px] font-medium text-slate-500">
+              {activeCitizenRequests > 0
+                ? `${activeCitizenRequests} active request${activeCitizenRequests === 1 ? '' : 's'}`
+                : 'Network online'}
+            </span>
+          </div>
         ) : (
-          <>
-            <div className="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-50 border border-black/[0.04]">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-breathing-dot" />
-              <span className="text-xs font-normal text-neutral-500">
-                {hospitals.length} hubs online
-              </span>
-            </div>
+          <div className="hidden md:flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200/70">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            <span className="text-[11px] font-medium text-slate-500">
+              {hospitals.length} hospitals online
+            </span>
+          </div>
+        )}
 
-            <div className="relative" ref={notificationsRef}>
-              <button
-                onClick={() => {
-                  setShowNotifications((previous) => !previous);
-                  setShowProfileMenu(false);
-                }}
-                className="relative p-2 rounded-full text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100/80 transition cursor-pointer"
-                aria-label="View notifications"
-              >
-                <Bell className="h-4 w-4 stroke-[1.75]" />
-                {unreadNotificationsCount > 0 && (
-                  <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-neutral-950 ring-2 ring-white" />
-                )}
-              </button>
+        <a
+          href="tel:108"
+          className="hidden sm:inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-rose-50 text-rose-700 border border-rose-100 text-[11px] font-semibold hover:bg-rose-100 transition"
+        >
+          <Phone className="h-3.5 w-3.5" />
+          108
+        </a>
 
-              {showNotifications && (
-                <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-white border border-black/[0.06] shadow-editorial-float overflow-hidden z-50 animate-in fade-in duration-150">
-                  <div className="p-4 border-b border-black/[0.04] flex items-center justify-between">
-                    <div>
-                      <h3 className="text-sm font-semibold tracking-tight text-neutral-950">
-                        Notifications
-                      </h3>
-                      <p className="text-xs text-neutral-400 mt-0.5">
-                        {unreadNotificationsCount} unread alert
-                        {unreadNotificationsCount === 1 ? '' : 's'}
-                      </p>
-                    </div>
+        {!isCitizen && (
+          <div className="relative" ref={notificationsRef}>
+            <button
+              onClick={() => {
+                setShowNotifications((previous) => !previous);
+                setShowProfileMenu(false);
+              }}
+              className="relative p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer"
+              aria-label="View notifications"
+            >
+              <Bell className="h-4 w-4 stroke-[1.9]" />
+              {unreadNotificationsCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-emerald-600 text-white text-[9px] font-semibold flex items-center justify-center ring-2 ring-white">
+                  {unreadNotificationsCount > 9 ? '9+' : unreadNotificationsCount}
+                </span>
+              )}
+            </button>
 
-                    <div className="flex items-center gap-1">
-                      {unreadNotificationsCount > 0 && (
-                        <button
-                          onClick={markAllNotificationsAsRead}
-                          className="p-1.5 text-xs text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 rounded-lg transition"
-                          title="Mark all as read"
-                        >
-                          <Check className="h-3.5 w-3.5" />
-                        </button>
-                      )}
-                      {notifications.length > 0 && (
-                        <button
-                          onClick={clearAllNotifications}
-                          className="p-1.5 text-xs text-neutral-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
-                          title="Clear all"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      )}
-                    </div>
+            {showNotifications && (
+              <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-white border border-slate-200 shadow-xl shadow-slate-900/10 overflow-hidden z-50 animate-in fade-in duration-150">
+                <div className="p-4 border-b border-slate-100 flex items-center justify-between">
+                  <div>
+                    <h3 className="text-sm font-semibold tracking-tight text-slate-950">
+                      Notifications
+                    </h3>
+                    <p className="text-[11px] text-slate-400 mt-0.5">
+                      {unreadNotificationsCount} unread
+                    </p>
                   </div>
 
-                  <div className="px-4 py-2 border-b border-black/[0.03] bg-neutral-50/50 flex gap-2">
-                    <button
-                      onClick={() => setNotificationTab('all')}
-                      className={`text-xs px-2.5 py-1 rounded-full font-medium transition cursor-pointer ${
-                        notificationTab === 'all'
-                          ? 'bg-neutral-950 text-white'
-                          : 'text-neutral-500 hover:text-neutral-900'
-                      }`}
-                    >
-                      All ({notifications.length})
-                    </button>
-                    <button
-                      onClick={() => setNotificationTab('unread')}
-                      className={`text-xs px-2.5 py-1 rounded-full font-medium transition cursor-pointer ${
-                        notificationTab === 'unread'
-                          ? 'bg-neutral-950 text-white'
-                          : 'text-neutral-500 hover:text-neutral-900'
-                      }`}
-                    >
-                      Unread ({unreadNotificationsCount})
-                    </button>
-                  </div>
-
-                  <div className="max-h-80 overflow-y-auto divide-y divide-black/[0.03]">
-                    {displayedNotifications.length === 0 ? (
-                      <div className="py-12 text-center text-xs text-neutral-400 font-normal">
-                        No notifications to display
-                      </div>
-                    ) : (
-                      displayedNotifications.map((notification) => (
-                        <div
-                          key={notification.id}
-                          onClick={() => handleNotificationClick(notification)}
-                          className={`p-3.5 flex items-start gap-3 hover:bg-neutral-50/80 transition cursor-pointer ${
-                            !notification.read ? 'bg-neutral-50/40' : ''
-                          }`}
-                        >
-                          {getNotificationIcon(notification.type, notification.severity)}
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center justify-between gap-1">
-                              <span
-                                className={`text-xs ${
-                                  !notification.read
-                                    ? 'font-medium text-neutral-900'
-                                    : 'text-neutral-700'
-                                }`}
-                              >
-                                {notification.title}
-                              </span>
-                              <span className="text-[10px] text-neutral-400 shrink-0">
-                                {notification.timestamp}
-                              </span>
-                            </div>
-                            <p className="text-xs text-neutral-500 mt-0.5 line-clamp-2 leading-relaxed">
-                              {notification.message}
-                            </p>
-                          </div>
-                        </div>
-                      ))
+                  <div className="flex items-center gap-1">
+                    {unreadNotificationsCount > 0 && (
+                      <button
+                        onClick={markAllNotificationsAsRead}
+                        className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition"
+                        title="Mark all as read"
+                      >
+                        <Check className="h-4 w-4" />
+                      </button>
+                    )}
+                    {notifications.length > 0 && (
+                      <button
+                        onClick={clearAllNotifications}
+                        className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
+                        title="Clear all"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
                     )}
                   </div>
+                </div>
 
+                <div className="px-3 py-2 border-b border-slate-100 flex gap-1">
                   <button
-                    onClick={() => {
-                      setActivePage('Notifications');
-                      setShowNotifications(false);
-                    }}
-                    className="w-full py-2.5 text-[11px] font-medium text-neutral-600 hover:text-neutral-950 hover:bg-neutral-50 border-t border-black/[0.04] transition"
+                    onClick={() => setNotificationTab('all')}
+                    className={`text-[11px] px-2.5 py-1 rounded-md font-medium transition cursor-pointer ${
+                      notificationTab === 'all'
+                        ? 'bg-slate-950 text-white'
+                        : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
+                    }`}
                   >
-                    Open notification center
+                    All
+                  </button>
+                  <button
+                    onClick={() => setNotificationTab('unread')}
+                    className={`text-[11px] px-2.5 py-1 rounded-md font-medium transition cursor-pointer ${
+                      notificationTab === 'unread'
+                        ? 'bg-slate-950 text-white'
+                        : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
+                    }`}
+                  >
+                    Unread
                   </button>
                 </div>
-              )}
-            </div>
-          </>
+
+                <div className="max-h-80 overflow-y-auto divide-y divide-slate-100">
+                  {displayedNotifications.length === 0 ? (
+                    <div className="py-12 text-center text-xs text-slate-400">
+                      No notifications yet
+                    </div>
+                  ) : (
+                    displayedNotifications.map((notification) => (
+                      <div
+                        key={notification.id}
+                        onClick={() => handleNotificationClick(notification)}
+                        className={`p-3.5 flex items-start gap-3 hover:bg-slate-50 transition cursor-pointer ${
+                          !notification.read ? 'bg-emerald-50/30' : ''
+                        }`}
+                      >
+                        {getNotificationIcon(notification.type, notification.severity)}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between gap-1">
+                            <span
+                              className={`text-xs ${
+                                !notification.read
+                                  ? 'font-semibold text-slate-900'
+                                  : 'font-medium text-slate-700'
+                              }`}
+                            >
+                              {notification.title}
+                            </span>
+                            <span className="text-[10px] text-slate-400 shrink-0">
+                              {notification.timestamp}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-2 leading-relaxed">
+                            {notification.message}
+                          </p>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                <button
+                  onClick={() => {
+                    setActivePage('Notifications');
+                    setShowNotifications(false);
+                  }}
+                  className="w-full py-2.5 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-50 border-t border-slate-100 transition"
+                >
+                  Open notification center
+                </button>
+              </div>
+            )}
+          </div>
         )}
 
         {/* Profile menu */}
@@ -327,47 +317,32 @@ export function AppTopBar({ onOpenMobileSidebar }: AppTopBarProps) {
               setShowProfileMenu((previous) => !previous);
               setShowNotifications(false);
             }}
-            className="flex items-center gap-2 pl-2 sm:pl-2.5 border-l border-black/[0.05] cursor-pointer group"
+            className="flex items-center gap-2 pl-1.5 sm:pl-2 sm:border-l sm:border-slate-200 cursor-pointer group"
             aria-label="Open account menu"
           >
-            <div
-              className={`h-7 w-7 rounded-full flex items-center justify-center text-[11px] font-medium tracking-tight ${
-                isCitizen ? 'bg-neutral-900 text-white' : 'bg-emerald-600 text-white'
-              }`}
-            >
+            <div className="h-8 w-8 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-[11px] font-semibold">
               {user?.avatarInitials}
             </div>
-            <span className="text-xs font-normal text-neutral-600 hidden sm:inline max-w-[110px] truncate">
+            <span className="text-xs font-medium text-slate-700 hidden sm:inline max-w-[110px] truncate">
               {user?.name}
             </span>
-            <ChevronDown className="h-3 w-3 text-neutral-400 hidden sm:block group-hover:text-neutral-700 transition" />
+            <ChevronDown className="h-3.5 w-3.5 text-slate-400 hidden sm:block group-hover:text-slate-700 transition" />
           </button>
 
           {showProfileMenu && (
-            <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-white border border-black/[0.06] shadow-editorial-float overflow-hidden z-50 animate-in fade-in duration-150">
-              <div className="p-4 border-b border-black/[0.04]">
+            <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-white border border-slate-200 shadow-xl shadow-slate-900/10 overflow-hidden z-50 animate-in fade-in duration-150">
+              <div className="p-4 border-b border-slate-100">
                 <div className="flex items-center gap-3">
-                  <div
-                    className={`h-9 w-9 rounded-full flex items-center justify-center text-[11px] font-semibold ${
-                      isCitizen ? 'bg-neutral-900 text-white' : 'bg-emerald-600 text-white'
-                    }`}
-                  >
+                  <div className="h-9 w-9 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-[11px] font-semibold">
                     {user?.avatarInitials}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-neutral-950 truncate">
-                      {user?.name}
-                    </p>
-                    <p className="text-[10px] text-neutral-400 truncate">
+                    <p className="text-xs font-semibold text-slate-950 truncate">{user?.name}</p>
+                    <p className="text-[10px] text-slate-400 truncate">
                       {user ? ROLE_LABELS[user.role] : ''}
                     </p>
                   </div>
                 </div>
-                {user?.role === 'hospital' && user.hospitalName && (
-                  <p className="text-[10px] text-neutral-400 mt-2 leading-snug line-clamp-2">
-                    {user.title} · {user.hospitalName}
-                  </p>
-                )}
               </div>
 
               <div className="p-1.5">
@@ -377,9 +352,9 @@ export function AppTopBar({ onOpenMobileSidebar }: AppTopBarProps) {
                       setActivePage('Profile');
                       setShowProfileMenu(false);
                     }}
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs text-neutral-600 hover:text-neutral-950 hover:bg-neutral-50 transition"
+                    className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-slate-600 hover:text-slate-950 hover:bg-slate-50 transition"
                   >
-                    <UserRound className="h-3.5 w-3.5 text-neutral-400" />
+                    <UserRound className="h-3.5 w-3.5 text-slate-400" />
                     My profile
                   </button>
                 )}
@@ -390,24 +365,24 @@ export function AppTopBar({ onOpenMobileSidebar }: AppTopBarProps) {
                       setActivePage('Notifications');
                       setShowProfileMenu(false);
                     }}
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs text-neutral-600 hover:text-neutral-950 hover:bg-neutral-50 transition"
+                    className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-slate-600 hover:text-slate-950 hover:bg-slate-50 transition"
                   >
-                    <BellRing className="h-3.5 w-3.5 text-neutral-400" />
+                    <BellRing className="h-3.5 w-3.5 text-slate-400" />
                     Notification center
                   </button>
                 )}
 
                 <button
                   onClick={handleLogout}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs text-rose-600 hover:bg-rose-50 transition"
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-rose-600 hover:bg-rose-50 transition"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   Sign out
                 </button>
               </div>
 
-              <div className="px-4 py-2 border-t border-black/[0.04] bg-neutral-50/50">
-                <p className="text-[10px] text-neutral-400 truncate">{user?.email}</p>
+              <div className="px-4 py-2 border-t border-slate-100 bg-slate-50/60">
+                <p className="text-[10px] text-slate-400 truncate">{user?.email}</p>
               </div>
             </div>
           )}
