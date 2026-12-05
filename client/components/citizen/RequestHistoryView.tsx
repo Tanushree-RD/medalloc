@@ -86,17 +86,16 @@ export function RequestHistoryView({ onNavigate }: RequestHistoryViewProps) {
     <div className="space-y-8 pb-16">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-neutral-950">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-slate-950">
             Request History
           </h1>
-          <p className="text-xs sm:text-sm text-neutral-500 font-normal mt-1 max-w-2xl leading-relaxed">
-            Every request submitted from this account, with the latest hospital status and
-            allocation details. Only your own requests are shown.
+          <p className="text-sm text-slate-500 mt-1 max-w-2xl">
+            Every request from this account, with its latest status.
           </p>
         </div>
         <button
           onClick={() => onNavigate('Submit Emergency Request')}
-          className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-neutral-950 hover:bg-neutral-800 text-white text-xs font-medium transition self-start sm:self-auto"
+          className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-slate-950 hover:bg-slate-800 text-white text-xs font-medium transition self-start sm:self-auto"
         >
           <Activity className="h-3.5 w-3.5" />
           New request
@@ -116,14 +115,14 @@ export function RequestHistoryView({ onNavigate }: RequestHistoryViewProps) {
               key={stat.label}
               className="rounded-2xl bg-white border border-black/[0.04] shadow-editorial-sm p-4 flex items-center gap-3"
             >
-              <div className="h-9 w-9 rounded-full bg-neutral-100 text-neutral-600 flex items-center justify-center shrink-0">
+              <div className="h-9 w-9 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
                 <Icon className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-lg font-semibold tracking-tight text-neutral-950">
+                <p className="text-lg font-semibold tracking-tight text-slate-950">
                   {stat.value}
                 </p>
-                <p className="text-[10px] text-neutral-400">{stat.label}</p>
+                <p className="text-[10px] text-slate-400">{stat.label}</p>
               </div>
             </div>
           );
@@ -138,8 +137,8 @@ export function RequestHistoryView({ onNavigate }: RequestHistoryViewProps) {
               onClick={() => setTab(item)}
               className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition ${
                 tab === item
-                  ? 'bg-neutral-950 text-white shadow-2xs'
-                  : 'bg-white border border-black/[0.05] text-neutral-600 hover:text-neutral-950'
+                  ? 'bg-slate-950 text-white shadow-2xs'
+                  : 'bg-white border border-black/[0.05] text-slate-600 hover:text-slate-950'
               }`}
             >
               {item} ({counts[item]})
@@ -148,13 +147,13 @@ export function RequestHistoryView({ onNavigate }: RequestHistoryViewProps) {
         </div>
 
         <div className="relative w-full md:w-64">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-neutral-400 pointer-events-none" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
           <input
             type="text"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search your requests..."
-            className="w-full h-9 pl-9 pr-3 rounded-full bg-white border border-black/[0.06] text-xs text-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-950 transition"
+            className="w-full h-9 pl-9 pr-3 rounded-full bg-white border border-black/[0.06] text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-950 transition"
           />
         </div>
       </div>
@@ -162,9 +161,9 @@ export function RequestHistoryView({ onNavigate }: RequestHistoryViewProps) {
       <div className="rounded-3xl bg-white border border-black/[0.05] shadow-editorial overflow-hidden">
         {filteredRequests.length === 0 ? (
           <div className="p-12 text-center space-y-2">
-            <History className="h-6 w-6 text-neutral-300 mx-auto" />
-            <p className="text-sm font-medium text-neutral-900">No requests in this view</p>
-            <p className="text-xs text-neutral-500">
+            <History className="h-6 w-6 text-slate-300 mx-auto" />
+            <p className="text-sm font-medium text-slate-900">No requests in this view</p>
+            <p className="text-xs text-slate-500">
               Submit an emergency request or switch to another filter.
             </p>
           </div>
@@ -180,7 +179,7 @@ export function RequestHistoryView({ onNavigate }: RequestHistoryViewProps) {
               return (
                 <div
                   key={request.id}
-                  className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-neutral-50/60 transition"
+                  className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/60 transition"
                 >
                   <div className="space-y-1.5 min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
@@ -189,10 +188,10 @@ export function RequestHistoryView({ onNavigate }: RequestHistoryViewProps) {
                           request.priority
                         )}`}
                       />
-                      <span className="text-sm font-semibold tracking-tight text-neutral-950">
+                      <span className="text-sm font-semibold tracking-tight text-slate-950">
                         {request.resource}
                       </span>
-                      <span className="text-[10px] font-mono text-neutral-400">{request.id}</span>
+                      <span className="text-[10px] font-mono text-slate-400">{request.id}</span>
                       <span
                         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium ${getPriorityBadgeClass(
                           request.priority
@@ -202,13 +201,13 @@ export function RequestHistoryView({ onNavigate }: RequestHistoryViewProps) {
                       </span>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-neutral-500">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
                       <span>For {request.patientName}</span>
-                      <span className="text-neutral-300">•</span>
+                      <span className="text-slate-300">•</span>
                       <span className="truncate">
                         {request.assignedHospital || request.originHospital}
                       </span>
-                      <span className="text-neutral-300">•</span>
+                      <span className="text-slate-300">•</span>
                       <span>{request.timestamp}</span>
                     </div>
                   </div>
@@ -228,7 +227,7 @@ export function RequestHistoryView({ onNavigate }: RequestHistoryViewProps) {
                     {isActive ? (
                       <button
                         onClick={() => onNavigate('Track Request Status')}
-                        className="inline-flex items-center gap-1 h-8 px-3 rounded-full bg-neutral-100 hover:bg-neutral-950 hover:text-white text-[10px] font-medium text-neutral-700 transition"
+                        className="inline-flex items-center gap-1 h-8 px-3 rounded-full bg-slate-100 hover:bg-slate-950 hover:text-white text-[10px] font-medium text-slate-700 transition"
                       >
                         Track
                         <ArrowUpRight className="h-3 w-3" />
@@ -236,7 +235,7 @@ export function RequestHistoryView({ onNavigate }: RequestHistoryViewProps) {
                     ) : canOpenDetails ? (
                       <button
                         onClick={() => handleOpenDetails(request)}
-                        className="inline-flex items-center gap-1 h-8 px-3 rounded-full bg-neutral-100 hover:bg-neutral-950 hover:text-white text-[10px] font-medium text-neutral-700 transition"
+                        className="inline-flex items-center gap-1 h-8 px-3 rounded-full bg-slate-100 hover:bg-slate-950 hover:text-white text-[10px] font-medium text-slate-700 transition"
                       >
                         Details
                         <ArrowUpRight className="h-3 w-3" />
