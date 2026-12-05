@@ -19,11 +19,11 @@ const HELPLINES = [
     title: 'Ambulance',
     description: 'Free emergency ambulance dispatch across Mangaluru and Dakshina Kannada.',
     icon: Siren,
-    cardClass: 'bg-neutral-950 text-white',
+    cardClass: 'bg-slate-950 text-white',
     iconClass: 'bg-white/10 text-rose-300 border-white/10',
     numberClass: 'text-white',
-    descriptionClass: 'text-neutral-400',
-    buttonClass: 'bg-white text-neutral-950 hover:bg-neutral-100',
+    descriptionClass: 'text-slate-400',
+    buttonClass: 'bg-white text-slate-950 hover:bg-slate-100',
   },
   {
     number: '112',
@@ -32,8 +32,8 @@ const HELPLINES = [
     icon: Shield,
     cardClass: 'bg-white',
     iconClass: 'bg-rose-50 text-rose-600 border-rose-100',
-    numberClass: 'text-neutral-950',
-    descriptionClass: 'text-neutral-500',
+    numberClass: 'text-slate-950',
+    descriptionClass: 'text-slate-500',
     buttonClass: 'bg-rose-600 text-white hover:bg-rose-700',
   },
   {
@@ -43,8 +43,8 @@ const HELPLINES = [
     icon: HeartPulse,
     cardClass: 'bg-white',
     iconClass: 'bg-emerald-50 text-emerald-600 border-emerald-100',
-    numberClass: 'text-neutral-950',
-    descriptionClass: 'text-neutral-500',
+    numberClass: 'text-slate-950',
+    descriptionClass: 'text-slate-500',
     buttonClass: 'bg-emerald-600 text-white hover:bg-emerald-700',
   },
   {
@@ -54,8 +54,8 @@ const HELPLINES = [
     icon: Shield,
     cardClass: 'bg-white',
     iconClass: 'bg-blue-50 text-blue-600 border-blue-100',
-    numberClass: 'text-neutral-950',
-    descriptionClass: 'text-neutral-500',
+    numberClass: 'text-slate-950',
+    descriptionClass: 'text-slate-500',
     buttonClass: 'bg-blue-600 text-white hover:bg-blue-700',
   },
   {
@@ -65,8 +65,8 @@ const HELPLINES = [
     icon: Flame,
     cardClass: 'bg-white',
     iconClass: 'bg-amber-50 text-amber-600 border-amber-100',
-    numberClass: 'text-neutral-950',
-    descriptionClass: 'text-neutral-500',
+    numberClass: 'text-slate-950',
+    descriptionClass: 'text-slate-500',
     buttonClass: 'bg-amber-600 text-white hover:bg-amber-700',
   },
   {
@@ -76,8 +76,8 @@ const HELPLINES = [
     icon: Users,
     cardClass: 'bg-white',
     iconClass: 'bg-purple-50 text-purple-600 border-purple-100',
-    numberClass: 'text-neutral-950',
-    descriptionClass: 'text-neutral-500',
+    numberClass: 'text-slate-950',
+    descriptionClass: 'text-slate-500',
     buttonClass: 'bg-purple-600 text-white hover:bg-purple-700',
   },
 ];
@@ -88,12 +88,11 @@ export function EmergencyContactsView() {
   return (
     <div className="space-y-8 pb-16">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-neutral-950">
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-slate-950">
           Emergency Contacts
         </h1>
-        <p className="text-xs sm:text-sm text-neutral-500 font-normal mt-1 max-w-2xl leading-relaxed">
-          Save these numbers before you need them. In a life-threatening emergency, call 108 and
-          seek the nearest emergency department immediately.
+        <p className="text-sm text-slate-500 mt-1 max-w-2xl">
+          Key helplines for Mangaluru and Dakshina Kannada.
         </p>
       </div>
 
@@ -145,10 +144,10 @@ export function EmergencyContactsView() {
 
       <section className="space-y-4">
         <div>
-          <h2 className="text-base font-semibold tracking-tight text-neutral-950">
+          <h2 className="text-base font-semibold tracking-tight text-slate-950">
             Hospital emergency desks
           </h2>
-          <p className="text-xs text-neutral-400 mt-0.5">
+          <p className="text-xs text-slate-400 mt-0.5">
             Direct lines for the regional facilities in this network
           </p>
         </div>
@@ -157,17 +156,17 @@ export function EmergencyContactsView() {
           {hospitals.map((hospital) => (
             <div
               key={hospital.id}
-              className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-neutral-50/60 transition"
+              className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/60 transition"
             >
               <div className="flex items-start gap-3 min-w-0">
-                <div className="h-9 w-9 rounded-full bg-neutral-100 text-neutral-600 flex items-center justify-center shrink-0">
+                <div className="h-9 w-9 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
                   <Building2 className="h-4 w-4" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-neutral-900 truncate">
+                  <p className="text-xs font-semibold text-slate-900 truncate">
                     {hospital.name}
                   </p>
-                  <p className="text-[11px] text-neutral-400 mt-0.5 flex items-center gap-1">
+                  <p className="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1">
                     <MapPin className="h-3 w-3" />
                     {hospital.location}
                   </p>
@@ -175,12 +174,12 @@ export function EmergencyContactsView() {
               </div>
 
               <div className="flex items-center gap-2 self-start sm:self-auto">
-                <span className="text-[10px] text-neutral-400 hidden md:inline">
+                <span className="text-[10px] text-slate-400 hidden md:inline">
                   {hospital.contact}
                 </span>
                 <a
                   href="tel:108"
-                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-neutral-950 text-white text-[10px] font-medium hover:bg-neutral-800 transition"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-slate-950 text-white text-[10px] font-medium hover:bg-slate-800 transition"
                 >
                   <Phone className="h-3 w-3" />
                   Call

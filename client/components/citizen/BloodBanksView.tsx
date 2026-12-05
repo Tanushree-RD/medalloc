@@ -9,7 +9,7 @@ const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 function getGroupStyle(units: number): string {
   if (units === 0) return 'bg-rose-50 text-rose-700 border-rose-100';
   if (units <= 10) return 'bg-amber-50 text-amber-700 border-amber-100';
-  return 'bg-white text-neutral-900 border-black/[0.06]';
+  return 'bg-white text-slate-900 border-black/[0.06]';
 }
 
 export function BloodBanksView() {
@@ -44,15 +44,14 @@ export function BloodBanksView() {
     <div className="space-y-8 pb-16">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-neutral-950">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-slate-950">
             Available Blood Banks
           </h1>
-          <p className="text-xs sm:text-sm text-neutral-500 font-normal mt-1 max-w-2xl leading-relaxed">
-            Live blood group reserves across the hospital network. Units update automatically when
-            hospital staff allocate or restock inventory.
+          <p className="text-sm text-slate-500 mt-1 max-w-2xl">
+            Live blood group reserves across the hospital network.
           </p>
         </div>
-        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-black/[0.05] text-[11px] text-neutral-500 shadow-editorial-sm self-start sm:self-auto">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-black/[0.05] text-[11px] text-slate-500 shadow-editorial-sm self-start sm:self-auto">
           <Droplet className="h-3.5 w-3.5 text-rose-500" />
           {totalUnits} units network-wide
         </div>
@@ -62,10 +61,10 @@ export function BloodBanksView() {
       <section className="rounded-3xl bg-white border border-black/[0.05] shadow-editorial p-5 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-semibold tracking-tight text-neutral-950">
+            <h2 className="text-sm font-semibold tracking-tight text-slate-950">
               Network blood reserve
             </h2>
-            <p className="text-[11px] text-neutral-400 mt-0.5">
+            <p className="text-[11px] text-slate-400 mt-0.5">
               Total units available by blood group
             </p>
           </div>
@@ -86,7 +85,7 @@ export function BloodBanksView() {
               }
               className={`rounded-xl border px-2 py-3 text-center transition ${
                 selectedGroup === group
-                  ? 'bg-neutral-950 border-neutral-950 text-white'
+                  ? 'bg-slate-950 border-slate-950 text-white'
                   : getGroupStyle(networkTotals[group])
               }`}
             >
@@ -107,8 +106,8 @@ export function BloodBanksView() {
             onClick={() => setSelectedGroup('All')}
             className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition ${
               selectedGroup === 'All'
-                ? 'bg-neutral-950 text-white shadow-2xs'
-                : 'bg-white border border-black/[0.05] text-neutral-600 hover:text-neutral-950'
+                ? 'bg-slate-950 text-white shadow-2xs'
+                : 'bg-white border border-black/[0.05] text-slate-600 hover:text-slate-950'
             }`}
           >
             All groups
@@ -119,8 +118,8 @@ export function BloodBanksView() {
               onClick={() => setSelectedGroup(group)}
               className={`px-3 py-1.5 rounded-full text-xs font-medium transition ${
                 selectedGroup === group
-                  ? 'bg-neutral-950 text-white shadow-2xs'
-                  : 'bg-white border border-black/[0.05] text-neutral-600 hover:text-neutral-950'
+                  ? 'bg-slate-950 text-white shadow-2xs'
+                  : 'bg-white border border-black/[0.05] text-slate-600 hover:text-slate-950'
               }`}
             >
               {group}
@@ -129,13 +128,13 @@ export function BloodBanksView() {
         </div>
 
         <div className="relative w-full md:w-64">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-neutral-400 pointer-events-none" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
           <input
             type="text"
             value={localSearch}
             onChange={(event) => setLocalSearch(event.target.value)}
             placeholder="Search blood banks..."
-            className="w-full h-9 pl-9 pr-3 rounded-full bg-white border border-black/[0.06] text-xs text-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-950 transition"
+            className="w-full h-9 pl-9 pr-3 rounded-full bg-white border border-black/[0.06] text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-950 transition"
           />
         </div>
       </div>
@@ -143,9 +142,9 @@ export function BloodBanksView() {
       {/* Hospital blood banks */}
       {filteredHospitals.length === 0 ? (
         <div className="rounded-3xl bg-white border border-dashed border-black/[0.08] p-12 text-center space-y-2">
-          <Droplet className="h-6 w-6 text-neutral-300 mx-auto" />
-          <p className="text-sm font-medium text-neutral-900">No blood banks match that search</p>
-          <p className="text-xs text-neutral-500">Try another hospital or city name.</p>
+          <Droplet className="h-6 w-6 text-slate-300 mx-auto" />
+          <p className="text-sm font-medium text-slate-900">No blood banks match that search</p>
+          <p className="text-xs text-slate-500">Try another hospital or city name.</p>
         </div>
       ) : (
         <div className="grid md:grid-cols-2 gap-5">
@@ -162,10 +161,10 @@ export function BloodBanksView() {
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h2 className="text-sm font-semibold tracking-tight text-neutral-950">
+                    <h2 className="text-sm font-semibold tracking-tight text-slate-950">
                       {hospital.name}
                     </h2>
-                    <p className="text-[11px] text-neutral-400 mt-1 flex items-center gap-1">
+                    <p className="text-[11px] text-slate-400 mt-1 flex items-center gap-1">
                       <MapPin className="h-3 w-3" />
                       {hospital.location}
                     </p>
@@ -186,7 +185,7 @@ export function BloodBanksView() {
                         key={group}
                         className={`rounded-xl border px-2 py-2.5 text-center transition ${
                           isSelected
-                            ? 'border-neutral-950 ring-1 ring-neutral-950 bg-white'
+                            ? 'border-slate-950 ring-1 ring-slate-950 bg-white'
                             : getGroupStyle(units)
                         }`}
                       >
@@ -198,9 +197,9 @@ export function BloodBanksView() {
                   })}
                 </div>
 
-                <div className="flex items-center justify-between text-[10px] text-neutral-400 pt-2 border-t border-black/[0.03]">
+                <div className="flex items-center justify-between text-[10px] text-slate-400 pt-2 border-t border-black/[0.03]">
                   <span>Last synced with inventory</span>
-                  <span className="font-medium text-neutral-500">{hospital.contact}</span>
+                  <span className="font-medium text-slate-500">{hospital.contact}</span>
                 </div>
               </div>
             );
@@ -208,9 +207,9 @@ export function BloodBanksView() {
         </div>
       )}
 
-      <div className="rounded-2xl bg-neutral-50 border border-black/[0.04] p-4 flex items-start gap-3">
-        <ShieldCheck className="h-4 w-4 text-neutral-400 shrink-0 mt-0.5" />
-        <p className="text-[11px] text-neutral-500 leading-relaxed">
+      <div className="rounded-2xl bg-slate-50 border border-black/[0.04] p-4 flex items-start gap-3">
+        <ShieldCheck className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
+        <p className="text-[11px] text-slate-500 leading-relaxed">
           Blood reserves are synchronised with hospital inventory. For an active transfusion
           request, contact the hospital blood bank or call 104 / 108 for emergency coordination.
         </p>

@@ -57,15 +57,14 @@ export function NearbyHospitalsView() {
     <div className="space-y-8 pb-16">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-neutral-950">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-slate-950">
             Nearby Hospitals
           </h1>
-          <p className="text-xs sm:text-sm text-neutral-500 font-normal mt-1 max-w-2xl leading-relaxed">
-            Explore emergency facilities across Mangaluru. Compare live capacity, blood reserves,
-            specialist cover, and patient ratings before you travel.
+          <p className="text-sm text-slate-500 mt-1 max-w-2xl">
+            Compare live capacity, blood reserves, and specialist cover.
           </p>
         </div>
-        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-black/[0.05] text-[11px] text-neutral-500 shadow-editorial-sm self-start sm:self-auto">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-black/[0.05] text-[11px] text-slate-500 shadow-editorial-sm self-start sm:self-auto">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-breathing-dot" />
           {hospitals.length} hubs online
         </div>
@@ -80,8 +79,8 @@ export function NearbyHospitalsView() {
                 onClick={() => setStatusFilter(status)}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
                   statusFilter === status
-                    ? 'bg-neutral-950 text-white shadow-2xs'
-                    : 'bg-white border border-black/[0.05] text-neutral-600 hover:text-neutral-950'
+                    ? 'bg-slate-950 text-white shadow-2xs'
+                    : 'bg-white border border-black/[0.05] text-slate-600 hover:text-slate-950'
                 }`}
               >
                 {status}
@@ -91,22 +90,22 @@ export function NearbyHospitalsView() {
         </div>
 
         <div className="relative w-full md:w-64">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-neutral-400 pointer-events-none" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
           <input
             type="text"
             value={localSearch}
             onChange={(event) => setLocalSearch(event.target.value)}
             placeholder="Search hospitals or areas..."
-            className="w-full h-9 pl-9 pr-3 rounded-full bg-white border border-black/[0.06] text-xs text-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-950 transition"
+            className="w-full h-9 pl-9 pr-3 rounded-full bg-white border border-black/[0.06] text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-950 transition"
           />
         </div>
       </div>
 
       {filteredHospitals.length === 0 ? (
         <div className="rounded-3xl bg-white border border-dashed border-black/[0.08] p-12 text-center space-y-2">
-          <Building2 className="h-6 w-6 text-neutral-300 mx-auto" />
-          <p className="text-sm font-medium text-neutral-900">No hospitals match that search</p>
-          <p className="text-xs text-neutral-500">Try a different area or clear the status filter.</p>
+          <Building2 className="h-6 w-6 text-slate-300 mx-auto" />
+          <p className="text-sm font-medium text-slate-900">No hospitals match that search</p>
+          <p className="text-xs text-slate-500">Try a different area or clear the status filter.</p>
         </div>
       ) : (
         <div className="grid md:grid-cols-2 gap-5">
@@ -129,7 +128,7 @@ export function NearbyHospitalsView() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-sm font-semibold tracking-tight text-neutral-950">
+                      <h2 className="text-sm font-semibold tracking-tight text-slate-950">
                         {hospital.name}
                       </h2>
                       <span
@@ -161,28 +160,28 @@ export function NearbyHospitalsView() {
                         <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
                         {hospital.rating?.toFixed(1)}
                       </span>
-                      <span className="text-neutral-400">
+                      <span className="text-slate-400">
                         ({formatCompactCount(hospital.reviewCount ?? 0)} reviews)
                       </span>
-                      <span className="text-neutral-300">·</span>
-                      <span className="text-neutral-500">{hospital.type}</span>
+                      <span className="text-slate-300">·</span>
+                      <span className="text-slate-500">{hospital.type}</span>
                     </div>
 
-                    <p className="text-[11px] text-neutral-400 mt-1 flex items-center gap-1">
+                    <p className="text-[11px] text-slate-400 mt-1 flex items-center gap-1">
                       <MapPin className="h-3 w-3" />
                       {hospital.location}
                     </p>
                   </div>
 
                   <div className="text-right shrink-0">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-neutral-100 text-[11px] font-medium text-neutral-700">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-[11px] font-medium text-slate-700">
                       <Navigation className="h-3 w-3" />
                       {hospital.distanceKm} km
                     </span>
                   </div>
                 </div>
 
-                <p className="text-[11px] text-neutral-500 leading-relaxed">
+                <p className="text-[11px] text-slate-500 leading-relaxed">
                   {hospital.description}
                 </p>
 
@@ -191,13 +190,13 @@ export function NearbyHospitalsView() {
                     {hospital.specialties.slice(0, 4).map((specialty) => (
                       <span
                         key={specialty}
-                        className="inline-flex items-center px-2 py-0.5 rounded-full bg-neutral-100 text-[10px] font-medium text-neutral-600"
+                        className="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 text-[10px] font-medium text-slate-600"
                       >
                         {specialty}
                       </span>
                     ))}
                     {hospital.specialties.length > 4 && (
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-neutral-50 border border-black/[0.04] text-[10px] font-medium text-neutral-400">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-50 border border-black/[0.04] text-[10px] font-medium text-slate-400">
                         +{hospital.specialties.length - 4} more
                       </span>
                     )}
@@ -206,18 +205,18 @@ export function NearbyHospitalsView() {
 
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between text-[11px]">
-                    <span className="text-neutral-500 inline-flex items-center gap-1">
-                      <BedDouble className="h-3 w-3 text-neutral-400" />
+                    <span className="text-slate-500 inline-flex items-center gap-1">
+                      <BedDouble className="h-3 w-3 text-slate-400" />
                       ICU capacity
                     </span>
-                    <span className="font-medium text-neutral-800">
+                    <span className="font-medium text-slate-800">
                       {hospital.icuBeds.available} of {hospital.icuBeds.total} available
                     </span>
                   </div>
-                  <div className="h-1.5 w-full rounded-full bg-neutral-100 overflow-hidden">
+                  <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-500 ${
-                        icuPercent > 80 ? 'bg-rose-500' : 'bg-neutral-900'
+                        icuPercent > 80 ? 'bg-rose-500' : 'bg-slate-900'
                       }`}
                       style={{ width: `${icuPercent}%` }}
                     />
@@ -225,34 +224,34 @@ export function NearbyHospitalsView() {
                 </div>
 
                 <div className="grid grid-cols-3 gap-2">
-                  <div className="rounded-xl bg-neutral-50 border border-black/[0.03] px-3 py-2.5">
+                  <div className="rounded-xl bg-slate-50 border border-black/[0.03] px-3 py-2.5">
                     <Droplet className="h-3.5 w-3.5 text-rose-500 mb-1" />
-                    <p className="text-sm font-semibold text-neutral-950">{totalBlood}</p>
-                    <p className="text-[9px] text-neutral-400">Blood units</p>
+                    <p className="text-sm font-semibold text-slate-950">{totalBlood}</p>
+                    <p className="text-[9px] text-slate-400">Blood units</p>
                   </div>
-                  <div className="rounded-xl bg-neutral-50 border border-black/[0.03] px-3 py-2.5">
+                  <div className="rounded-xl bg-slate-50 border border-black/[0.03] px-3 py-2.5">
                     <UserRound className="h-3.5 w-3.5 text-blue-500 mb-1" />
-                    <p className="text-sm font-semibold text-neutral-950">
+                    <p className="text-sm font-semibold text-slate-950">
                       {hospital.doctorsAvailable}
                     </p>
-                    <p className="text-[9px] text-neutral-400">Doctors on duty</p>
+                    <p className="text-[9px] text-slate-400">Doctors on duty</p>
                   </div>
-                  <div className="rounded-xl bg-neutral-50 border border-black/[0.03] px-3 py-2.5">
+                  <div className="rounded-xl bg-slate-50 border border-black/[0.03] px-3 py-2.5">
                     <Ambulance className="h-3.5 w-3.5 text-emerald-600 mb-1" />
-                    <p className="text-sm font-semibold text-neutral-950">
+                    <p className="text-sm font-semibold text-slate-950">
                       {hospital.ambulances?.available ?? 0}
                     </p>
-                    <p className="text-[9px] text-neutral-400">Ambulances</p>
+                    <p className="text-[9px] text-slate-400">Ambulances</p>
                   </div>
                 </div>
 
                 {hospital.doctors && hospital.doctors.length > 0 && (
-                  <div className="rounded-2xl bg-neutral-50/70 border border-black/[0.03] px-3.5 py-3 space-y-2">
+                  <div className="rounded-2xl bg-slate-50/70 border border-black/[0.03] px-3.5 py-3 space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[9px] font-medium uppercase tracking-[0.14em] text-neutral-400">
+                      <span className="text-[9px] font-medium uppercase tracking-[0.14em] text-slate-400">
                         Consultant panel
                       </span>
-                      <span className="text-[9px] text-neutral-400">
+                      <span className="text-[9px] text-slate-400">
                         {hospital.doctors.length} listed
                       </span>
                     </div>
@@ -262,17 +261,17 @@ export function NearbyHospitalsView() {
                           key={doctor.id}
                           className="flex items-center justify-between gap-3 text-[11px]"
                         >
-                          <span className="font-medium text-neutral-800 truncate">
+                          <span className="font-medium text-slate-800 truncate">
                             {doctor.name}
                           </span>
-                          <span className="text-neutral-400 truncate text-right">
+                          <span className="text-slate-400 truncate text-right">
                             {doctor.specialty}
                           </span>
                         </div>
                       ))}
                     </div>
                     {hospital.doctors.length > 3 && (
-                      <p className="text-[10px] text-neutral-400">
+                      <p className="text-[10px] text-slate-400">
                         +{hospital.doctors.length - 3} more consultants on the specialist panel
                       </p>
                     )}
@@ -284,21 +283,21 @@ export function NearbyHospitalsView() {
                     href={`https://www.google.com/maps/dir/?api=1&destination=${hospital.latitude ?? ''},${hospital.longitude ?? ''}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 h-9 flex-1 rounded-full bg-neutral-950 hover:bg-neutral-800 text-white text-[11px] font-medium transition"
+                    className="inline-flex items-center justify-center gap-1.5 h-9 flex-1 rounded-full bg-slate-950 hover:bg-slate-800 text-white text-[11px] font-medium transition"
                   >
                     <Navigation className="h-3.5 w-3.5" />
                     Directions
                   </a>
                   <a
                     href="tel:108"
-                    className="inline-flex items-center justify-center gap-1.5 h-9 flex-1 rounded-full bg-white hover:bg-neutral-50 text-neutral-900 border border-black/[0.08] text-[11px] font-medium transition"
+                    className="inline-flex items-center justify-center gap-1.5 h-9 flex-1 rounded-full bg-white hover:bg-slate-50 text-slate-900 border border-black/[0.08] text-[11px] font-medium transition"
                   >
                     <Phone className="h-3.5 w-3.5" />
                     Emergency desk
                   </a>
                 </div>
 
-                <div className="flex items-center gap-1.5 text-[10px] text-neutral-400 pt-1 border-t border-black/[0.03]">
+                <div className="flex items-center gap-1.5 text-[10px] text-slate-400 pt-1 border-t border-black/[0.03]">
                   <Stethoscope className="h-3 w-3" />
                   {hospital.contact}
                 </div>
@@ -311,14 +310,14 @@ export function NearbyHospitalsView() {
       <section className="space-y-4 pt-2">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
-            <h2 className="text-base font-semibold tracking-tight text-neutral-950">
+            <h2 className="text-base font-semibold tracking-tight text-slate-950">
               Specialist directory
             </h2>
-            <p className="text-xs text-neutral-400 mt-0.5">
+            <p className="text-xs text-slate-400 mt-0.5">
               Well-known consultants across the Mangaluru network, grouped by specialty.
             </p>
           </div>
-          <span className="text-[11px] text-neutral-400 self-start sm:self-auto">
+          <span className="text-[11px] text-slate-400 self-start sm:self-auto">
             {UNIQUE_CONSULTANTS} consultants listed
           </span>
         </div>
@@ -330,10 +329,10 @@ export function NearbyHospitalsView() {
               className="rounded-3xl bg-white border border-black/[0.05] shadow-editorial-sm p-5 space-y-3"
             >
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold tracking-tight text-neutral-950">
+                <h3 className="text-sm font-semibold tracking-tight text-slate-950">
                   {entry.group}
                 </h3>
-                <span className="text-[10px] text-neutral-400">
+                <span className="text-[10px] text-slate-400">
                   {entry.doctors.length} consultants
                 </span>
               </div>
@@ -345,12 +344,12 @@ export function NearbyHospitalsView() {
                     className="flex items-start justify-between gap-3"
                   >
                     <div className="min-w-0">
-                      <p className="text-[11px] font-medium text-neutral-900 truncate">
+                      <p className="text-[11px] font-medium text-slate-900 truncate">
                         {doctor.name}
                       </p>
-                      <p className="text-[10px] text-neutral-400 truncate">{doctor.specialty}</p>
+                      <p className="text-[10px] text-slate-400 truncate">{doctor.specialty}</p>
                     </div>
-                    <span className="shrink-0 max-w-[150px] truncate text-[9px] font-medium text-neutral-500 bg-neutral-100 px-2 py-1 rounded-full">
+                    <span className="shrink-0 max-w-[150px] truncate text-[9px] font-medium text-slate-500 bg-slate-100 px-2 py-1 rounded-full">
                       {doctor.hospitalName}
                     </span>
                   </div>
