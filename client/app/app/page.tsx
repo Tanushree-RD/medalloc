@@ -52,8 +52,8 @@ function LoadingScreen({ label }: { label: string }) {
   return (
     <div className="min-h-screen bg-[#fafafc] flex items-center justify-center">
       <div className="flex flex-col items-center gap-3">
-        <div className="h-6 w-6 rounded-full border-2 border-neutral-900 border-t-transparent animate-spin" />
-        <span className="text-xs font-medium text-neutral-400">{label}</span>
+        <div className="h-6 w-6 rounded-full border-2 border-slate-900 border-t-transparent animate-spin" />
+        <span className="text-xs font-medium text-slate-400">{label}</span>
       </div>
     </div>
   );
@@ -73,9 +73,6 @@ function MedAllocAppContent() {
   } = useMedAlloc();
 
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const [selectedHospitalIdForDetails, setSelectedHospitalIdForDetails] = useState<number | null>(
-    null
-  );
 
   useEffect(() => {
     if (isHydrated && !user) {
@@ -98,13 +95,8 @@ function MedAllocAppContent() {
   const allowedPages = user.role === 'citizen' ? CITIZEN_PAGES : HOSPITAL_PAGES;
   const page = allowedPages.includes(activePage) ? activePage : 'Dashboard';
 
-  const handleSelectHospitalDetails = (hospitalId: number) => {
-    setSelectedHospitalIdForDetails(hospitalId);
-    setActivePage('Hospitals');
-  };
-
   return (
-    <div className="min-h-screen bg-[#fafafc] text-neutral-950 flex font-sans antialiased selection:bg-neutral-950 selection:text-white">
+    <div className="app-canvas min-h-screen text-slate-950 flex font-sans antialiased selection:bg-emerald-200 selection:text-emerald-950">
       <AppSidebar
         mobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
@@ -113,7 +105,7 @@ function MedAllocAppContent() {
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <AppTopBar onOpenMobileSidebar={() => setMobileSidebarOpen(true)} />
 
-        <main className="flex-1 overflow-y-auto px-5 sm:px-8 lg:px-12 py-8 sm:py-10 max-w-7xl mx-auto w-full">
+        <main className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-[1500px] mx-auto w-full">
           {user.role === 'citizen' ? (
             <>
               {page === 'Dashboard' && <CitizenDashboardView onNavigate={setActivePage} />}
@@ -138,9 +130,7 @@ function MedAllocAppContent() {
                   onNavigateToRequests={() => setActivePage('Emergency Requests')}
                   onNavigateToHospitals={() => setActivePage('Hospitals')}
                   onNavigateToInventory={() => setActivePage('Inventory')}
-                  onNavigateToHistory={() => setActivePage('Allocation History')}
                   onNavigateToQueue={() => setActivePage('Allocation Queue')}
-                  onSelectHospitalDetails={handleSelectHospitalDetails}
                 />
               )}
 
@@ -153,7 +143,7 @@ function MedAllocAppContent() {
               )}
 
               {page === 'Hospitals' && (
-                <HospitalsView initialSelectedHospitalId={selectedHospitalIdForDetails} />
+                <HospitalsView />
               )}
 
               {page === 'Inventory' && <InventoryView />}
