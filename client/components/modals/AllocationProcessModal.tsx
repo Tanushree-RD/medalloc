@@ -81,27 +81,27 @@ export function AllocationProcessModal({
   const remainingUnits = Math.max(0, availableUnits - quantity);
 
   return (
-    <div className="fixed inset-0 z-50 bg-neutral-950/30 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 bg-slate-950/30 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150">
       <div className="bg-white rounded-3xl max-w-2xl w-full border border-black/[0.06] shadow-editorial-float overflow-hidden my-8 animate-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
         {/* Modal Header */}
         <div className="p-6 sm:p-7 border-b border-black/[0.04] flex items-start justify-between shrink-0">
           <div>
-            <div className="flex items-center gap-2 text-xs font-mono text-neutral-400">
+            <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
               <span>Telemetry</span>
               <span>/</span>
-              <span className="text-neutral-700 font-medium">{data.allocationId}</span>
+              <span className="text-slate-700 font-medium">{data.allocationId}</span>
             </div>
-            <h2 className="text-xl font-semibold tracking-tight text-neutral-950 mt-1">
+            <h2 className="text-xl font-semibold tracking-tight text-slate-950 mt-1">
               Dispatch Verification Pipeline
             </h2>
-            <p className="text-xs text-neutral-500 font-normal mt-0.5">
-              Audited allocation trace for patient <strong className="text-neutral-900">{data.patientName}</strong>
+            <p className="text-xs text-slate-500 font-normal mt-0.5">
+              Audited allocation trace for patient <strong className="text-slate-900">{data.patientName}</strong>
             </p>
           </div>
 
           <button
             onClick={onClose}
-            className="p-1.5 rounded-full text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 transition cursor-pointer"
+            className="p-1.5 rounded-full text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer"
             aria-label="Close dialog"
           >
             <X className="h-4 w-4" />
@@ -120,12 +120,12 @@ export function AllocationProcessModal({
                 <div key={step.id} className="relative pl-8">
                   {/* Connecting Line */}
                   {!isLast && (
-                    <div className="absolute left-3 top-7 bottom-0 w-px bg-neutral-200" />
+                    <div className="absolute left-3 top-7 bottom-0 w-px bg-slate-200" />
                   )}
 
                   {/* Step Status Dot */}
-                  <div className="absolute left-1 top-1 h-5 w-5 rounded-full bg-neutral-100 text-neutral-950 flex items-center justify-center ring-4 ring-white">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-neutral-900" />
+                  <div className="absolute left-1 top-1 h-5 w-5 rounded-full bg-slate-100 text-slate-950 flex items-center justify-center ring-4 ring-white">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-slate-900" />
                   </div>
 
                   {/* Step Header Button */}
@@ -135,15 +135,15 @@ export function AllocationProcessModal({
                   >
                     <div className="flex items-center justify-between">
                       <div>
-                        <h3 className="text-sm font-semibold tracking-tight text-neutral-950 group-hover:text-blue-600 transition-colors">
+                        <h3 className="text-sm font-semibold tracking-tight text-slate-950 group-hover:text-blue-600 transition-colors">
                           {step.title}
                         </h3>
-                        <p className="text-xs text-neutral-400">
+                        <p className="text-xs text-slate-400">
                           {step.subtitle}
                         </p>
                       </div>
 
-                      <div className="text-neutral-400 p-1">
+                      <div className="text-slate-400 p-1">
                         {isSelected ? (
                           <ChevronUp className="h-4 w-4" />
                         ) : (
@@ -155,25 +155,25 @@ export function AllocationProcessModal({
 
                   {/* Step Details Panel (Expanded) */}
                   {isSelected && (
-                    <div className="mt-3 rounded-2xl bg-neutral-50/80 border border-black/[0.04] p-4 text-xs space-y-3 animate-in fade-in duration-150">
+                    <div className="mt-3 rounded-2xl bg-slate-50/80 border border-black/[0.04] p-4 text-xs space-y-3 animate-in fade-in duration-150">
                       {/* Step 1: Request Received Details */}
                       {step.id === 1 && (
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                           <div>
-                            <span className="text-neutral-400 block text-[11px]">Patient</span>
-                            <span className="text-neutral-900 font-medium">{data.patientName}</span>
+                            <span className="text-slate-400 block text-[11px]">Patient</span>
+                            <span className="text-slate-900 font-medium">{data.patientName}</span>
                           </div>
                           <div>
-                            <span className="text-neutral-400 block text-[11px]">Resource</span>
-                            <span className="text-neutral-900 font-medium">{data.resource}</span>
+                            <span className="text-slate-400 block text-[11px]">Resource</span>
+                            <span className="text-slate-900 font-medium">{data.resource}</span>
                           </div>
                           <div>
-                            <span className="text-neutral-400 block text-[11px]">Quantity</span>
-                            <span className="text-neutral-900 font-medium">{data.quantity} Units</span>
+                            <span className="text-slate-400 block text-[11px]">Quantity</span>
+                            <span className="text-slate-900 font-medium">{data.quantity} Units</span>
                           </div>
                           <div>
-                            <span className="text-neutral-400 block text-[11px]">Timestamp</span>
-                            <span className="text-neutral-900 font-mono">{data.timestamp}</span>
+                            <span className="text-slate-400 block text-[11px]">Timestamp</span>
+                            <span className="text-slate-900 font-mono">{data.timestamp}</span>
                           </div>
                         </div>
                       )}
@@ -181,17 +181,17 @@ export function AllocationProcessModal({
                       {/* Step 2: Prioritized Details */}
                       {step.id === 2 && (
                         <div className="space-y-2">
-                          <p className="text-neutral-600 leading-relaxed">
+                          <p className="text-slate-600 leading-relaxed">
                             Emergency request classified by clinical urgency. Min-Heap Priority Queue ranks critical trauma cases before standard transfers.
                           </p>
                           <div className="flex flex-wrap items-center gap-4 pt-1">
                             <div>
-                              <span className="text-neutral-400 block text-[11px]">Priority Tier</span>
-                              <span className="font-semibold text-neutral-900">{data.priority}</span>
+                              <span className="text-slate-400 block text-[11px]">Priority Tier</span>
+                              <span className="font-semibold text-slate-900">{data.priority}</span>
                             </div>
                             <div className="flex-1 min-w-[200px]">
-                              <span className="text-neutral-400 block text-[11px]">Clinical Reason</span>
-                              <span className="text-neutral-700 block truncate">
+                              <span className="text-slate-400 block text-[11px]">Clinical Reason</span>
+                              <span className="text-slate-700 block truncate">
                                 {data.emergencyReason || 'Critical emergency clinical triage dispatch.'}
                               </span>
                             </div>
@@ -204,26 +204,26 @@ export function AllocationProcessModal({
                         <div className="space-y-3">
                           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                             <div>
-                              <span className="text-neutral-400 block text-[11px]">Target Hub</span>
-                              <span className="text-neutral-900 font-medium">{data.assignedHospital}</span>
+                              <span className="text-slate-400 block text-[11px]">Target Hub</span>
+                              <span className="text-slate-900 font-medium">{data.assignedHospital}</span>
                             </div>
                             <div>
-                              <span className="text-neutral-400 block text-[11px]">Transit Distance</span>
-                              <span className="text-neutral-900 font-mono">{data.distanceKm} km</span>
+                              <span className="text-slate-400 block text-[11px]">Transit Distance</span>
+                              <span className="text-slate-900 font-mono">{data.distanceKm} km</span>
                             </div>
                             <div>
-                              <span className="text-neutral-400 block text-[11px]">Stock Available</span>
-                              <span className="text-neutral-900 font-mono">{availableUnits} Units</span>
+                              <span className="text-slate-400 block text-[11px]">Stock Available</span>
+                              <span className="text-slate-900 font-mono">{availableUnits} Units</span>
                             </div>
                             <div>
-                              <span className="text-neutral-400 block text-[11px]">Est. Travel Time</span>
-                              <span className="text-neutral-900 font-mono">{data.estimatedArrivalTime}</span>
+                              <span className="text-slate-400 block text-[11px]">Est. Travel Time</span>
+                              <span className="text-slate-900 font-mono">{data.estimatedArrivalTime}</span>
                             </div>
                           </div>
 
                           {/* Mini Map Route */}
                           <div className="pt-2">
-                            <span className="text-[11px] font-medium text-neutral-500 block mb-1.5 flex items-center gap-1">
+                            <span className="text-[11px] font-medium text-slate-500 block mb-1.5 flex items-center gap-1">
                               <Navigation className="h-3 w-3 stroke-[2]" />
                               <span>Computed Dijkstra Transit Path</span>
                             </span>
@@ -264,20 +264,20 @@ export function AllocationProcessModal({
                       {step.id === 4 && (
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                           <div>
-                            <span className="text-neutral-400 block text-[11px]">Matched Facility</span>
-                            <span className="text-neutral-900 font-medium">{data.assignedHospital}</span>
+                            <span className="text-slate-400 block text-[11px]">Matched Facility</span>
+                            <span className="text-slate-900 font-medium">{data.assignedHospital}</span>
                           </div>
                           <div>
-                            <span className="text-neutral-400 block text-[11px]">Resource Reserved</span>
+                            <span className="text-slate-400 block text-[11px]">Resource Reserved</span>
                             <span className="text-emerald-600 font-medium">{quantity} Units</span>
                           </div>
                           <div>
-                            <span className="text-neutral-400 block text-[11px]">Remaining Stock</span>
-                            <span className="text-neutral-900 font-mono">{remainingUnits} Units</span>
+                            <span className="text-slate-400 block text-[11px]">Remaining Stock</span>
+                            <span className="text-slate-900 font-mono">{remainingUnits} Units</span>
                           </div>
                           <div>
-                            <span className="text-neutral-400 block text-[11px]">Selection Rationale</span>
-                            <span className="text-neutral-700 block truncate">
+                            <span className="text-slate-400 block text-[11px]">Selection Rationale</span>
+                            <span className="text-slate-700 block truncate">
                               {data.reasonSelected || 'Lowest transit delay with guaranteed reserve.'}
                             </span>
                           </div>
@@ -288,20 +288,20 @@ export function AllocationProcessModal({
                       {step.id === 5 && (
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                           <div>
-                            <span className="text-neutral-400 block text-[11px]">Allocation ID</span>
-                            <span className="text-neutral-900 font-mono">{data.allocationId}</span>
+                            <span className="text-slate-400 block text-[11px]">Allocation ID</span>
+                            <span className="text-slate-900 font-mono">{data.allocationId}</span>
                           </div>
                           <div>
-                            <span className="text-neutral-400 block text-[11px]">Status</span>
+                            <span className="text-slate-400 block text-[11px]">Status</span>
                             <span className="text-emerald-600 font-medium">Allocated</span>
                           </div>
                           <div>
-                            <span className="text-neutral-400 block text-[11px]">Assigned Facility</span>
-                            <span className="text-neutral-900 truncate">{data.assignedHospital}</span>
+                            <span className="text-slate-400 block text-[11px]">Assigned Facility</span>
+                            <span className="text-slate-900 truncate">{data.assignedHospital}</span>
                           </div>
                           <div>
-                            <span className="text-neutral-400 block text-[11px]">Arrival Window</span>
-                            <span className="text-neutral-900 font-mono">{data.estimatedArrivalTime}</span>
+                            <span className="text-slate-400 block text-[11px]">Arrival Window</span>
+                            <span className="text-slate-900 font-mono">{data.estimatedArrivalTime}</span>
                           </div>
                         </div>
                       )}
@@ -316,23 +316,23 @@ export function AllocationProcessModal({
           <div className="border-t border-black/[0.04] pt-4">
             <button
               onClick={() => setTechnicalDetailsOpen(!technicalDetailsOpen)}
-              className="w-full flex items-center justify-between p-4 rounded-2xl bg-neutral-50/80 hover:bg-neutral-100/80 border border-black/[0.04] transition text-left cursor-pointer group"
+              className="w-full flex items-center justify-between p-4 rounded-2xl bg-slate-50/80 hover:bg-slate-100/80 border border-black/[0.04] transition text-left cursor-pointer group"
             >
               <div className="flex items-center gap-3">
-                <div className="h-7 w-7 rounded-full bg-neutral-200 text-neutral-800 flex items-center justify-center">
+                <div className="h-7 w-7 rounded-full bg-slate-200 text-slate-800 flex items-center justify-center">
                   <Cpu className="h-3.5 w-3.5 stroke-[1.75]" />
                 </div>
                 <div>
-                  <span className="text-xs font-semibold tracking-tight text-neutral-950 group-hover:text-neutral-900 transition">
+                  <span className="text-xs font-semibold tracking-tight text-slate-950 group-hover:text-slate-900 transition">
                     Technical Architecture (Data Structures & Algorithms)
                   </span>
-                  <span className="text-[11px] text-neutral-400 block font-normal">
+                  <span className="text-[11px] text-slate-400 block font-normal">
                     Algorithmic complexity and discrete optimization foundations
                   </span>
                 </div>
               </div>
 
-              <div className="text-neutral-400 group-hover:text-neutral-700">
+              <div className="text-slate-400 group-hover:text-slate-700">
                 {technicalDetailsOpen ? (
                   <ChevronUp className="h-4 w-4" />
                 ) : (
@@ -342,14 +342,14 @@ export function AllocationProcessModal({
             </button>
 
             {technicalDetailsOpen && (
-              <div className="mt-3 rounded-2xl bg-neutral-50/80 border border-black/[0.04] p-5 space-y-4 text-xs animate-in fade-in duration-150">
+              <div className="mt-3 rounded-2xl bg-slate-50/80 border border-black/[0.04] p-5 space-y-4 text-xs animate-in fade-in duration-150">
                 {/* 1. Priority Queue */}
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-neutral-900">1. Priority Queue (Min-Heap)</span>
-                    <span className="font-mono text-[10px] bg-neutral-200/80 px-2 py-0.5 rounded text-neutral-700 font-medium">O(log N)</span>
+                    <span className="font-semibold text-slate-900">1. Priority Queue (Min-Heap)</span>
+                    <span className="font-mono text-[10px] bg-slate-200/80 px-2 py-0.5 rounded text-slate-700 font-medium">O(log N)</span>
                   </div>
-                  <p className="text-neutral-500 leading-relaxed">
+                  <p className="text-slate-500 leading-relaxed">
                     Maintains triage acuity ranking where critical trauma cases supersede routine requests with guaranteed logarithmic insertion and extraction.
                   </p>
                 </div>
@@ -357,10 +357,10 @@ export function AllocationProcessModal({
                 {/* 2. Hash Map */}
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-neutral-900">2. Spatial Hash Map</span>
-                    <span className="font-mono text-[10px] bg-neutral-200/80 px-2 py-0.5 rounded text-neutral-700 font-medium">O(1)</span>
+                    <span className="font-semibold text-slate-900">2. Spatial Hash Map</span>
+                    <span className="font-mono text-[10px] bg-slate-200/80 px-2 py-0.5 rounded text-slate-700 font-medium">O(1)</span>
                   </div>
-                  <p className="text-neutral-500 leading-relaxed">
+                  <p className="text-slate-500 leading-relaxed">
                     Partitions geographic coordinates into spatial cells to perform constant-time facility proximity lookups.
                   </p>
                 </div>
@@ -368,10 +368,10 @@ export function AllocationProcessModal({
                 {/* 3. Dijkstra's Algorithm */}
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-neutral-900">3. Dijkstra Shortest-Path Graph</span>
-                    <span className="font-mono text-[10px] bg-neutral-200/80 px-2 py-0.5 rounded text-neutral-700 font-medium">O((V + E) log V)</span>
+                    <span className="font-semibold text-slate-900">3. Dijkstra Shortest-Path Graph</span>
+                    <span className="font-mono text-[10px] bg-slate-200/80 px-2 py-0.5 rounded text-slate-700 font-medium">O((V + E) log V)</span>
                   </div>
-                  <p className="text-neutral-500 leading-relaxed">
+                  <p className="text-slate-500 leading-relaxed">
                     Models regional road networks as a weighted directed graph, dynamically calculating minimum transit times factoring distance and traffic.
                   </p>
                 </div>
@@ -379,10 +379,10 @@ export function AllocationProcessModal({
                 {/* 4. Bipartite Matching */}
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-neutral-900">4. Bipartite Matching & Network Flow</span>
-                    <span className="font-mono text-[10px] bg-neutral-200/80 px-2 py-0.5 rounded text-neutral-700 font-medium">O(V · E)</span>
+                    <span className="font-semibold text-slate-900">4. Bipartite Matching & Network Flow</span>
+                    <span className="font-mono text-[10px] bg-slate-200/80 px-2 py-0.5 rounded text-slate-700 font-medium">O(V · E)</span>
                   </div>
-                  <p className="text-neutral-500 leading-relaxed">
+                  <p className="text-slate-500 leading-relaxed">
                     Solves multi-facility supply constraints to guarantee that scarce blood units and ICU beds are allocated to maximize patient survival.
                   </p>
                 </div>

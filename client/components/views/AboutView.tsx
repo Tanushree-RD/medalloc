@@ -82,15 +82,15 @@ export function AboutView() {
     <div className="max-w-4xl mx-auto space-y-16 pb-20">
       {/* 1. HERO MANIFESTO */}
       <section className="space-y-4 pt-4">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-100 text-xs font-medium text-neutral-600">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 text-xs font-medium text-slate-600">
           <span>MedAlloc / Platform Architecture</span>
         </div>
 
-        <h1 className="text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-neutral-950 leading-[1.15]">
+        <h1 className="text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-slate-950 leading-[1.15]">
           The real-time coordination layer for emergency healthcare.
         </h1>
 
-        <p className="text-base sm:text-lg text-neutral-500 font-normal leading-relaxed max-w-3xl pt-1">
+        <p className="text-base sm:text-lg text-slate-500 font-normal leading-relaxed max-w-3xl pt-1">
           When life-threatening trauma strikes, every second spent calling hospitals or querying siloed inventories costs lives. MedAlloc models regional healthcare resources as a dynamic, continuous network — algorithmically pairing patients with verified hospital stockpiles in sub-second time.
         </p>
       </section>
@@ -98,25 +98,25 @@ export function AboutView() {
       {/* 2. THE PROBLEM & SOLUTION (Two-column editorial comparison) */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div className="bg-white rounded-3xl p-7 border border-black/[0.04] shadow-editorial space-y-3">
-          <span className="text-xs font-medium text-neutral-400">
+          <span className="text-xs font-medium text-slate-400">
             Current Industry Paradigm
           </span>
-          <h2 className="text-lg font-semibold tracking-tight text-neutral-950">
+          <h2 className="text-lg font-semibold tracking-tight text-slate-950">
             Siloed Systems & Verbal Dispatch
           </h2>
-          <p className="text-xs text-neutral-500 leading-relaxed">
+          <p className="text-xs text-slate-500 leading-relaxed">
             Emergency medical services rely on telephone calls, manual whiteboard tracking, and disconnected hospital software. This causes critical ambulance diversions, stockouts during mass casualties, and preventable delays.
           </p>
         </div>
 
         <div className="bg-white rounded-3xl p-7 border border-black/[0.04] shadow-editorial space-y-3">
-          <span className="text-xs font-medium text-neutral-400">
+          <span className="text-xs font-medium text-slate-400">
             The MedAlloc Model
           </span>
-          <h2 className="text-lg font-semibold tracking-tight text-neutral-950">
+          <h2 className="text-lg font-semibold tracking-tight text-slate-950">
             Algorithmic Resource Routing
           </h2>
-          <p className="text-xs text-neutral-500 leading-relaxed">
+          <p className="text-xs text-slate-500 leading-relaxed">
             A unified network where blood supplies, ICU beds, and emergency pharmaceuticals are cataloged in real time. Patients are dispatched according to clinical acuity, shortest road transit, and inventory availability.
           </p>
         </div>
@@ -125,10 +125,10 @@ export function AboutView() {
       {/* 3. FOUR-PHASE OPERATIONAL LIFECYCLE */}
       <section className="space-y-6">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight text-neutral-950">
+          <h2 className="text-xl font-semibold tracking-tight text-slate-950">
             Dispatch Lifecycle
           </h2>
-          <p className="text-xs sm:text-sm text-neutral-500 font-normal mt-1">
+          <p className="text-xs sm:text-sm text-slate-500 font-normal mt-1">
             How MedAlloc executes an emergency resource reservation in milliseconds.
           </p>
         </div>
@@ -139,13 +139,13 @@ export function AboutView() {
               key={step.num}
               className="bg-white rounded-3xl p-6 border border-black/[0.04] shadow-editorial space-y-3"
             >
-              <span className="text-xs font-mono font-semibold text-neutral-400">
+              <span className="text-xs font-mono font-semibold text-slate-400">
                 {step.num}
               </span>
-              <h3 className="text-base font-semibold tracking-tight text-neutral-950">
+              <h3 className="text-base font-semibold tracking-tight text-slate-950">
                 {step.title}
               </h3>
-              <p className="text-xs text-neutral-500 leading-relaxed">
+              <p className="text-xs text-slate-500 leading-relaxed">
                 {step.desc}
               </p>
             </div>
@@ -156,10 +156,10 @@ export function AboutView() {
       {/* 4. ALGORITHMIC ARCHITECTURE */}
       <section className="space-y-6">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight text-neutral-950">
+          <h2 className="text-xl font-semibold tracking-tight text-slate-950">
             Algorithmic Architecture
           </h2>
-          <p className="text-xs sm:text-sm text-neutral-500 font-normal mt-1">
+          <p className="text-xs sm:text-sm text-slate-500 font-normal mt-1">
             Core computer science structures governing the MedAlloc allocation engine.
           </p>
         </div>
@@ -173,18 +173,18 @@ export function AboutView() {
                 className="bg-white rounded-3xl p-6 border border-black/[0.04] shadow-editorial space-y-3"
               >
                 <div className="flex items-center justify-between">
-                  <div className="h-8 w-8 rounded-full bg-neutral-100 flex items-center justify-center text-neutral-800">
+                  <div className="h-8 w-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-800">
                     <Icon className="h-4 w-4 stroke-[1.75]" />
                   </div>
-                  <span className="text-[11px] font-mono text-neutral-500 bg-neutral-100 px-2 py-0.5 rounded-full">
+                  <span className="text-[11px] font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
                     {pillar.complexity}
                   </span>
                 </div>
 
-                <h3 className="text-sm font-semibold tracking-tight text-neutral-950">
+                <h3 className="text-sm font-semibold tracking-tight text-slate-950">
                   {pillar.title}
                 </h3>
-                <p className="text-xs text-neutral-500 leading-relaxed">
+                <p className="text-xs text-slate-500 leading-relaxed">
                   {pillar.desc}
                 </p>
               </div>
@@ -196,10 +196,10 @@ export function AboutView() {
       {/* 5. NETWORK COVERAGE & DATA PROVENANCE */}
       <section className="space-y-6">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight text-neutral-950">
+          <h2 className="text-xl font-semibold tracking-tight text-slate-950">
             Mangaluru Network Coverage
           </h2>
-          <p className="text-xs sm:text-sm text-neutral-500 font-normal mt-1">
+          <p className="text-xs sm:text-sm text-slate-500 font-normal mt-1">
             Seven participating hospitals connected across Mangaluru&apos;s emergency and tertiary
             care corridor.
           </p>
@@ -211,10 +211,10 @@ export function AboutView() {
               key={entry.district}
               className="bg-white rounded-3xl p-6 border border-black/[0.04] shadow-editorial space-y-2"
             >
-              <h3 className="text-sm font-semibold tracking-tight text-neutral-950">
+              <h3 className="text-sm font-semibold tracking-tight text-slate-950">
                 {entry.district}
               </h3>
-              <p className="text-xs text-neutral-500 leading-relaxed">
+              <p className="text-xs text-slate-500 leading-relaxed">
                 {entry.facilities}
               </p>
             </div>
@@ -222,10 +222,10 @@ export function AboutView() {
         </div>
 
         <div className="bg-white rounded-3xl p-6 border border-black/[0.04] shadow-editorial space-y-2">
-          <h3 className="text-sm font-semibold tracking-tight text-neutral-950">
+          <h3 className="text-sm font-semibold tracking-tight text-slate-950">
             Data provenance
           </h3>
-          <p className="text-xs text-neutral-500 leading-relaxed">
+          <p className="text-xs text-slate-500 leading-relaxed">
             Facility profiles, specialties, consultant listings, and patient ratings reflect the
             published information of the participating Mangaluru hospitals. Bed counts, blood
             reserves, and medicine stock are maintained by hospital staff inside the MedAlloc
