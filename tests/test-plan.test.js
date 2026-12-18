@@ -145,6 +145,66 @@ test('Express REST API integration: hospitals, allocate, routing, forecast, HMS,
     const adminRes = await fetch(`${baseUrl}/api/admin/overview`).then((r) => r.json());
     assert.equal(adminRes.success, true);
     assert.equal(adminRes.data.summary.hospitals, 7);
+
+    // Register & connect a new 8th hospital
+    const regRes = await fetch(`${baseUrl}/api/hospitals`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: 'City Care Hospital Kadri',
+        location: 'Kadri, Mangaluru',
+        latitude: 12.8886,
+        longitude: 74.8559,
+        icuTotal: 25,
+        icuAvailable: 10,
+        bloodAvailability: { 'O+': 15, 'O-': 8, 'A+': 12, 'A-': 4, 'B+': 10, 'B-': 4, 'AB+': 5, 'AB-': 2 }
+      })
+    }).then((r) => r.json());
+    assert.equal(regRes.success, true);
+    assert.equal(regRes.data.id, 8);
+    assert.equal(regRes.data.name, 'City Care Hospital Kadri');
+
+    // Inter-hospital request from Indiana Hospital must allocate from a partner hospital, not Indiana itself
+    const transferRes = await fetch(`${baseUrl}/api/allocate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        patientName: 'ICU Ward Transfer',
+        resourceType: 'Blood Products',
+        bloodGroup: 'O-',
+        hospital: 'Indiana Hospital & Heart Institute',
+        requestKind: 'hospital_transfer',
+        priority: 'Critical',
+        quantity: 2
+      })
+    }).then((r) => r.json());
+    assert.equal(transferRes.success, true);
+    assert.equal(transferRes.allocationStatus, 'Allocated');
+    assert.notEqual(transferRes.assignedHospital, 'Indiana Hospital & Heart Institute');
+
+    // Pending request can be explicitly fulfilled by newly registered hospital #8
+    const pendingReqRes = await fetch(`${baseUrl}/api/requests`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        patientName: 'Partner Fulfillment Test',
+        originHospital: 'KMC Hospital (Hampankatta & Attavar)',
+        resourceType: 'ICU Bed',
+        quantity: 1,
+        priority: 'High',
+        autoAllocate: false
+      })
+    }).then((r) => r.json());
+    assert.equal(pendingReqRes.success, true);
+
+    const manualAllocRes = await fetch(`${baseUrl}/api/requests/${pendingReqRes.data.id}/allocate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ hospitalId: regRes.data.id })
+    }).then((r) => r.json());
+    assert.equal(manualAllocRes.success, true);
+    assert.equal(manualAllocRes.allocated, true);
+    assert.equal(manualAllocRes.data.assignedHospital, 'City Care Hospital Kadri');
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }

@@ -126,14 +126,8 @@ static int resolvePatientOrigin(const PatientRequest *req) {
         }
 
         // Fall back to a raw numeric node identifier
-        if (strcmp(req->hospital, "1") == 0) return 1;
-        if (strcmp(req->hospital, "2") == 0) return 2;
-        if (strcmp(req->hospital, "3") == 0) return 3;
-        if (strcmp(req->hospital, "4") == 0) return 4;
-        if (strcmp(req->hospital, "5") == 0) return 5;
-        if (strcmp(req->hospital, "6") == 0) return 6;
-        if (strcmp(req->hospital, "7") == 0) return 7;
-        if (strcmp(req->hospital, "8") == 0) return 8;
+        int parsedId = atoi(req->hospital);
+        if (parsedId > 0) return parsedId;
     }
 
     // Default to node 1 (Indiana Hospital & Heart Institute - dispatch hub)
@@ -335,6 +329,8 @@ AllocationResult allocateRequest(PatientRequest req) {
 
         for (int i = 0; i < foundCount; i++) {
             int hId = foundIds[i];
+            if (req.excludeHospitalId > 0 && hId == req.excludeHospitalId) continue;
+            if (req.targetHospitalId > 0 && hId != req.targetHospitalId) continue;
             int stock = getHospitalResourceStock(keyToTry, hId);
             if (stock < res.quantity) continue;
 

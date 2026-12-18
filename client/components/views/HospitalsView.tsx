@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import {
   Clock,
   Navigation,
+  Plus,
   Search,
   Star,
   Stethoscope,
@@ -11,8 +12,9 @@ import {
 } from 'lucide-react';
 import { useMedAlloc } from '@/context/MedAllocContext';
 import { formatCompactCount } from '@/lib/format';
-import { Hospital, HospitalStatus } from '@/lib/types';
+import { Hospital, HospitalStatus, RegisterHospitalInput } from '@/lib/types';
 import { NetworkMapCard } from '@/components/maps/NetworkMapCard';
+import { HospitalRegistrationForm } from '@/components/hospitals/HospitalRegistrationForm';
 
 export function HospitalsView() {
   const {
@@ -20,9 +22,11 @@ export function HospitalsView() {
     inventory,
     allocationHistory,
     globalSearchQuery,
+    registerHospital,
   } = useMedAlloc();
 
   const [selectedHospital, setSelectedHospital] = useState<Hospital | null>(null);
+  const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
 
   const [modalActiveTab, setModalActiveTab] = useState<
     'inventory' | 'allocations' | 'specialists'
@@ -79,6 +83,15 @@ export function HospitalsView() {
               className="w-full h-9 pl-9 pr-3 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500/40 transition"
             />
           </div>
+
+          <button
+            type="button"
+            onClick={() => setIsRegisterModalOpen(true)}
+            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-stone-900 hover:bg-stone-800 text-[#fcf9f5] text-xs font-semibold transition cursor-pointer"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>Register Hospital</span>
+          </button>
 
           <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200/70">
             {(['All', 'Available', 'Busy', 'Low Stock'] as Array<'All' | HospitalStatus>).map((status) => (
@@ -424,6 +437,39 @@ export function HospitalsView() {
                 </div>
               )}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Register & Connect New Hospital Modal */}
+      {isRegisterModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/35 backdrop-blur-sm animate-in fade-in duration-150">
+          <div className="bg-[#fcf9f5] rounded-3xl max-w-xl w-full border border-stone-900 shadow-editorial-float max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-5">
+            <div className="flex items-start justify-between gap-4 border-b border-stone-900/15 pb-4">
+              <div>
+                <h2 className="font-serif text-xl font-semibold text-stone-950">
+                  Register &amp; Connect Hospital
+                </h2>
+                <p className="text-xs text-stone-600 mt-0.5">
+                  Add a hospital&apos;s ICU beds, oxygen, ambulances, and blood bank reserves to the live network.
+                </p>
+              </div>
+              <button
+                onClick={() => setIsRegisterModalOpen(false)}
+                className="p-1.5 rounded-lg text-stone-500 hover:text-stone-900 hover:bg-stone-900/5 transition"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <HospitalRegistrationForm
+              onRegister={async (input: RegisterHospitalInput) => {
+                const created = await registerHospital(input);
+                setIsRegisterModalOpen(false);
+                return created;
+              }}
+              onCancel={() => setIsRegisterModalOpen(false)}
+            />
           </div>
         </div>
       )}

@@ -437,6 +437,115 @@ function resetStore() {
   return state;
 }
 
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const dLat = toRad((lat2 || 12.87) - (lat1 || 12.87));
+  const dLon = toRad((lon2 || 74.85) - (lon1 || 74.85));
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1 || 12.87)) * Math.cos(toRad(lat2 || 12.87)) * Math.sin(dLon / 2) ** 2;
+  return Math.max(1, Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))));
+}
+
+function buildEngineHospitalsPayload() {
+  return state.hospitals.map((h) => ({
+    id: h.id,
+    name: h.name,
+    latitude: Number(h.latitude) || 12.87,
+    longitude: Number(h.longitude) || 74.85
+  }));
+}
+
+function buildEngineRoadsPayload() {
+  const roads = [];
+  const list = state.hospitals;
+  for (let i = 0; i < list.length; i++) {
+    if (list[i].id <= 7) continue;
+    for (let j = 0; j < list.length; j++) {
+      if (i === j) continue;
+      if (list[j].id > list[i].id) continue;
+      const dist = haversineKm(list[i].latitude, list[i].longitude, list[j].latitude, list[j].longitude);
+      const tTime = Math.max(3, Math.round(dist * 2.2 + 2));
+      roads.push({ from: list[i].id, to: list[j].id, distance: dist, travelTime: tTime });
+    }
+  }
+  return roads;
+}
+
+function addRegisteredHospital(payload = {}) {
+  const nextId = state.hospitals.reduce((max, h) => Math.max(max, h.id), 0) + 1;
+  const name = String(payload.name || '').trim();
+  const location = String(payload.location || 'Mangaluru').trim();
+  const totalIcu = Math.max(1, Number(payload.icuTotal ?? payload.icuBedsTotal ?? 20));
+  const availIcu = Math.max(0, Math.min(totalIcu, Number(payload.icuAvailable ?? payload.icuBedsAvailable ?? 8)));
+  const incomingBlood = payload.bloodAvailability || {};
+
+  const bloodAvailability = {};
+  const bloodComponents = {};
+  BLOOD_GROUPS.forEach((group) => {
+    const val = Math.max(0, Number(incomingBlood[group] ?? (group === 'O+' ? 12 : group === 'A+' ? 10 : 6)));
+    bloodAvailability[group] = val;
+    bloodComponents[group] = {
+      'Whole Blood': Math.max(0, Math.round(val * 0.35)),
+      'Packed RBC': Math.max(0, Math.round(val * 0.35)),
+      Platelets: Math.max(0, Math.round(val * 0.15)),
+      Plasma: Math.max(0, val - Math.round(val * 0.35) * 2 - Math.round(val * 0.15))
+    };
+  });
+
+  const oxygen = Math.max(0, Number(payload.oxygenCylinders ?? 40));
+  const ventilators = Math.max(0, Number(payload.ventilators ?? 10));
+  const ambTotal = Math.max(1, Number(payload.ambulancesTotal ?? 4));
+  const ambAvail = Math.max(0, Math.min(ambTotal, Number(payload.ambulancesAvailable ?? 3)));
+  const doctorsAvailable = Math.max(1, Number(payload.doctorsAvailable ?? 16));
+
+  const paracetamol = Math.max(0, Number(payload.paracetamolStock ?? 240));
+  const ceftriaxone = Math.max(0, Number(payload.ceftriaxoneStock ?? 140));
+  const insulin = Math.max(0, Number(payload.insulinStock ?? 40));
+
+  const latitude = Number(payload.latitude) || 12.8745;
+  const longitude = Number(payload.longitude) || 74.8525;
+
+  const newHospital = {
+    id: nextId,
+    name,
+    shortName: payload.shortName ? String(payload.shortName).trim() : name.split(' ').slice(0, 2).join(' '),
+    type: payload.type || 'Connected Hospital',
+    location,
+    latitude,
+    longitude,
+    distanceKm: haversineKm(12.8729, 74.8492, latitude, longitude),
+    status: availIcu >= 6 ? 'Available' : availIcu >= 2 ? 'Busy' : 'Low Stock',
+    statusColor: availIcu >= 6 ? 'emerald' : availIcu >= 2 ? 'amber' : 'rose',
+    rating: 4.5,
+    reviewCount: 1,
+    open24x7: true,
+    bloodAvailability,
+    bloodComponents,
+    icuBeds: { total: totalIcu, occupied: Math.max(0, totalIcu - availIcu), available: availIcu },
+    equipment: { ventilators, oxygenCylinders: oxygen },
+    medicines: [
+      { name: 'Paracetamol (500mg IV)', stock: paracetamol, unit: 'vials' },
+      { name: 'Ceftriaxone (1g)', stock: ceftriaxone, unit: 'vials' },
+      { name: 'Medical Oxygen 50L', stock: oxygen, unit: 'cylinders' },
+      { name: 'Insulin (Regular)', stock: insulin, unit: 'vials' }
+    ],
+    ambulances: { total: ambTotal, available: ambAvail },
+    doctorsAvailable,
+    contact: payload.contact ? String(payload.contact).trim() : FACILITY_CONTACT,
+    hmsConnected: true,
+    lastHmsSync: new Date().toISOString()
+  };
+
+  state.hospitals.push(newHospital);
+  const items = buildFacilityInventory(newHospital);
+  state.inventory.push(...items);
+  persistStore();
+
+  return { hospital: newHospital, inventoryItems: items };
+}
+
 /**
  * Converts live backend hospitals/inventory into flat C-engine inventory records
  * so the C DSA binary always allocates against live stock.
@@ -660,5 +769,8 @@ module.exports = {
   persistStore,
   resetStore,
   buildEngineInventoryPayload,
+  buildEngineHospitalsPayload,
+  buildEngineRoadsPayload,
+  addRegisteredHospital,
   applyStockDeduction
 };

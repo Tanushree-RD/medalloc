@@ -32,6 +32,8 @@ export interface EmergencyRequest {
   priority: PriorityLevel;
   emergencyNotes?: string;
   emergencyReason?: string;
+  requestKind?: 'patient' | 'hospital_transfer';
+  requestingHospitalId?: number;
   assignedHospital?: string;
   distanceKm?: number;
   travelTimeMins?: number;
@@ -181,6 +183,26 @@ export interface CreateRequestInput {
   priority: PriorityLevel;
   emergencyNotes?: string;
   allowCompatible?: boolean;
+  requestKind?: 'patient' | 'hospital_transfer';
+  requestingHospitalId?: number;
+}
+
+export interface RegisterHospitalInput {
+  name: string;
+  shortName?: string;
+  type?: string;
+  location: string;
+  latitude?: number;
+  longitude?: number;
+  contact?: string;
+  icuTotal: number;
+  icuAvailable: number;
+  bloodAvailability: Record<string, number>;
+  oxygenCylinders?: number;
+  ventilators?: number;
+  ambulancesTotal?: number;
+  ambulancesAvailable?: number;
+  paracetamolStock?: number;
 }
 
 export interface AllocationResultData {
@@ -274,6 +296,8 @@ export interface AllocationPayload {
   quantity?: number;
   bloodGroup?: string;
   medicineName?: string;
+  requestKind?: 'patient' | 'hospital_transfer';
+  excludeHospitalId?: number;
 }
 
 export interface AllocationResultItem {

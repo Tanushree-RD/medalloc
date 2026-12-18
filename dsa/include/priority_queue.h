@@ -32,6 +32,8 @@ typedef struct {
     int priority; /* 4 = Critical, 3 = High, 2 = Medium, 1 = Low */
     int quantity;
     bool allowCompatible;
+    int excludeHospitalId; /* Optional: >0 skips this hospital (for inter-hospital requests) */
+    int targetHospitalId;  /* Optional: >0 forces fulfillment from this partner hospital */
 } PatientRequest;
 
 /* Public API Functions */

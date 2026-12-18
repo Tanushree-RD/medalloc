@@ -18,6 +18,7 @@ import {
   Check,
 } from 'lucide-react';
 import { useMedAlloc } from '@/context/MedAllocContext';
+import { useAuth } from '@/context/AuthContext';
 import { PriorityLevel, AllocationResultData } from '@/lib/types';
 
 interface EmergencyRequestsViewProps {
@@ -27,6 +28,7 @@ interface EmergencyRequestsViewProps {
 export function EmergencyRequestsView({
   onOpenProcessModal,
 }: EmergencyRequestsViewProps) {
+  const { user } = useAuth();
   const {
     requests,
     hospitals,
@@ -38,6 +40,7 @@ export function EmergencyRequestsView({
 
   // Mode: 'intake' | 'allocating' | 'result' | 'queue'
   const [viewMode, setViewMode] = useState<'intake' | 'allocating' | 'result' | 'queue'>('intake');
+  const [requestKind, setRequestKind] = useState<'patient' | 'hospital_transfer'>('patient');
 
   // Form State
   const [patientName, setPatientName] = useState('');
@@ -58,12 +61,16 @@ export function EmergencyRequestsView({
   const [allocationResult, setAllocationResult] = useState<AllocationResultData | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
-  // Default the requesting facility to the dispatch hub once facilities load
+  // Default the requesting facility to the logged-in hospital or dispatch hub once facilities load
   useEffect(() => {
     if (!originHospital && hospitals.length > 0) {
-      setOriginHospital(hospitals[0].name);
+      const preferred =
+        user?.hospitalName && hospitals.some((h) => h.name === user.hospitalName)
+          ? user.hospitalName
+          : hospitals[0].name;
+      setOriginHospital(preferred);
     }
-  }, [hospitals, originHospital]);
+  }, [hospitals, originHospital, user?.hospitalName]);
 
   // Queue Filters & Search
   const [searchFilter, setSearchFilter] = useState('');
@@ -111,6 +118,7 @@ export function EmergencyRequestsView({
     setViewMode('allocating');
 
     try {
+      const requestingHosp = hospitals.find((h) => h.name === originHospital);
       const result = await submitEmergencyRequest({
         patientName: patientName.trim(),
         patientAge,
@@ -122,6 +130,8 @@ export function EmergencyRequestsView({
         medicineName: resourceType === 'Pharmaceuticals' ? medicineName : undefined,
         quantity,
         priority,
+        requestKind,
+        requestingHospitalId: requestKind === 'hospital_transfer' ? requestingHosp?.id : undefined,
         emergencyNotes: emergencyNotes.trim() || `${priority} clinical priority request for ${resourceType}.`,
       });
 
@@ -285,23 +295,63 @@ export function EmergencyRequestsView({
               </div>
             )}
 
-            {/* Patient Demographics */}
+            {/* Patient or Inter-Hospital Request Type */}
             <div className="space-y-4">
-              <h2 className="text-sm font-semibold tracking-tight text-slate-950">
-                Patient details
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-black/[0.05]">
+                <div>
+                  <h2 className="text-sm font-semibold tracking-tight text-slate-950">
+                    {requestKind === 'hospital_transfer'
+                      ? 'Hospital-to-Hospital Stock Request'
+                      : 'Patient details'}
+                  </h2>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    {requestKind === 'hospital_transfer'
+                      ? 'Request supplies for your hospital — another partner hospital with available stock will be allocated.'
+                      : 'Enter emergency patient details and urgency.'}
+                  </p>
+                </div>
+
+                <div className="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200/70">
+                  <button
+                    type="button"
+                    onClick={() => setRequestKind('patient')}
+                    className={`px-3 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
+                      requestKind === 'patient'
+                        ? 'bg-white text-slate-950 shadow-sm'
+                        : 'text-slate-500 hover:text-slate-900'
+                    }`}
+                  >
+                    Patient Emergency
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRequestKind('hospital_transfer')}
+                    className={`px-3 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
+                      requestKind === 'hospital_transfer'
+                        ? 'bg-white text-slate-950 shadow-sm'
+                        : 'text-slate-500 hover:text-slate-900'
+                    }`}
+                  >
+                    Hospital Request
+                  </button>
+                </div>
+              </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="sm:col-span-2 space-y-1.5">
                   <label className="text-xs font-medium text-slate-600">
-                    Patient name
+                    {requestKind === 'hospital_transfer' ? 'Case / Transfer Reference' : 'Patient name'}
                   </label>
                   <input
                     type="text"
                     required
                     value={patientName}
                     onChange={(e) => setPatientName(e.target.value)}
-                    placeholder="e.g. Ramesh G / Trauma Code-12"
+                    placeholder={
+                      requestKind === 'hospital_transfer'
+                        ? 'e.g. ICU Blood Resupply / Ward-4 Transfer'
+                        : 'e.g. Ramesh G / Trauma Code-12'
+                    }
                     className="w-full h-10 px-3.5 rounded-xl bg-slate-50/70 border border-black/[0.06] text-xs text-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-950 transition"
                   />
                 </div>
@@ -354,7 +404,9 @@ export function EmergencyRequestsView({
 
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-slate-600">
-                    Requesting hospital
+                    {requestKind === 'hospital_transfer'
+                      ? 'Your requesting hospital (partner will fulfill)'
+                      : 'Requesting hospital'}
                   </label>
                   <select
                     value={originHospital}

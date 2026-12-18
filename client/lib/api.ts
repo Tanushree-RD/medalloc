@@ -14,6 +14,7 @@ import {
   NotificationItem,
   InventoryItem,
   Settings,
+  RegisterHospitalInput,
 } from './types';
 
 export type { AllocationPayload, AllocationResponse };
@@ -84,6 +85,15 @@ export async function getHospitals(): Promise<{ success: boolean; count: number;
   return fetchClient<{ success: boolean; count: number; data: Hospital[] }>(ENDPOINTS.HOSPITALS);
 }
 
+export async function registerHospitalApi(
+  payload: RegisterHospitalInput
+): Promise<{ success: boolean; data: Hospital }> {
+  return fetchClient<{ success: boolean; data: Hospital }>(ENDPOINTS.HOSPITALS, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
 /**
  * Fetches live hospital inventory with categorized breakdown
  */
@@ -121,6 +131,8 @@ export async function allocateRequest(payload: AllocationPayload): Promise<Alloc
     quantity: payload.quantity || 1,
     bloodGroup: payload.bloodGroup,
     medicineName: payload.medicineName,
+    requestKind: payload.requestKind,
+    excludeHospitalId: payload.excludeHospitalId,
   };
 
   return fetchClient<AllocationResponse>(ENDPOINTS.ALLOCATE, {
@@ -228,8 +240,14 @@ export async function processRequestApi(id: string): Promise<{ success: boolean;
   return fetchClient(ENDPOINTS.REQUEST_PROCESS(id), { method: 'POST' });
 }
 
-export async function allocateExistingRequestApi(id: string): Promise<{ success: boolean; allocated: boolean; data: EmergencyRequest }> {
-  return fetchClient(ENDPOINTS.REQUEST_ALLOCATE(id), { method: 'POST' });
+export async function allocateExistingRequestApi(
+  id: string,
+  fulfillingHospitalId?: number
+): Promise<{ success: boolean; allocated: boolean; data: EmergencyRequest }> {
+  return fetchClient(ENDPOINTS.REQUEST_ALLOCATE(id), {
+    method: 'POST',
+    body: fulfillingHospitalId ? JSON.stringify({ hospitalId: fulfillingHospitalId }) : undefined,
+  });
 }
 
 export async function completeRequestApi(id: string): Promise<{ success: boolean; data: EmergencyRequest }> {

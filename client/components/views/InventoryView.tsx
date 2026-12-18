@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useMedAlloc } from '@/context/MedAllocContext';
 import { InventoryCategory, InventoryItem } from '@/lib/types';
+import { BloodBankView } from '@/components/bloodbank/BloodBankView';
 
 export function InventoryView() {
   const {
@@ -20,6 +21,8 @@ export function InventoryView() {
     deleteInventoryItem,
     globalSearchQuery,
   } = useMedAlloc();
+
+  const [sectionTab, setSectionTab] = useState<'stock' | 'blood_bank'>('stock');
 
   const [searchFilter, setSearchFilter] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<'All' | InventoryCategory>('All');
@@ -94,22 +97,55 @@ export function InventoryView() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-slate-950">
-            Inventory
+            Inventory &amp; Blood Bank
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Live stock levels and threshold alerts across the network.
+            Live hospital supplies, ICU capacity, and blood bank reserves across connected hospitals.
           </p>
         </div>
 
-        {/* Add Item Trigger */}
-        <button
-          onClick={() => setIsAddModalOpen(true)}
-          className="inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm shadow-emerald-600/20 transition-all cursor-pointer self-start sm:self-auto"
-        >
-          <Plus className="h-3.5 w-3.5 stroke-[2]" />
-          <span>Add item</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200/70">
+            <button
+              type="button"
+              onClick={() => setSectionTab('stock')}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                sectionTab === 'stock'
+                  ? 'bg-white text-slate-950 shadow-sm'
+                  : 'text-slate-500 hover:text-slate-900'
+              }`}
+            >
+              Hospital Stock
+            </button>
+            <button
+              type="button"
+              onClick={() => setSectionTab('blood_bank')}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                sectionTab === 'blood_bank'
+                  ? 'bg-white text-slate-950 shadow-sm'
+                  : 'text-slate-500 hover:text-slate-900'
+              }`}
+            >
+              Blood Bank Reserves
+            </button>
+          </div>
+
+          {sectionTab === 'stock' && (
+            <button
+              onClick={() => setIsAddModalOpen(true)}
+              className="inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm shadow-emerald-600/20 transition-all cursor-pointer"
+            >
+              <Plus className="h-3.5 w-3.5 stroke-[2]" />
+              <span>Add item</span>
+            </button>
+          )}
+        </div>
       </div>
+
+      {sectionTab === 'blood_bank' ? (
+        <BloodBankView initialTab="inventory" />
+      ) : (
+        <>
 
       {/* Category Pills & Search */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -343,6 +379,8 @@ export function InventoryView() {
             </form>
           </div>
         </div>
+      )}
+        </>
       )}
     </div>
   );

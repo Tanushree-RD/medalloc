@@ -13,6 +13,7 @@ import {
   AllocationResultData,
   RequestStatus,
   InventoryStockStatus,
+  RegisterHospitalInput,
 } from '@/lib/types';
 import { storage, STORAGE_KEYS } from '@/lib/storage';
 import { useAuth } from '@/context/AuthContext';
@@ -30,6 +31,7 @@ import {
   getNotificationsApi,
   getRequests as apiGetRequests,
   processRequestApi,
+  registerHospitalApi,
   resetBackendApi,
   syncHmsFeedApi,
   updateAdminSettingsApi,
@@ -98,7 +100,8 @@ interface MedAllocContextType {
   submitEmergencyRequest: (input: CreateRequestInput) => Promise<AllocationResultData>;
   submitCitizenRequest: (input: CreateRequestInput) => EmergencyRequest;
   startProcessingRequest: (requestId: string) => void;
-  allocateRequest: (requestId: string) => AllocationResultData | null;
+  allocateRequest: (requestId: string, fulfillingHospitalId?: number) => AllocationResultData | null;
+  registerHospital: (input: RegisterHospitalInput) => Promise<Hospital>;
   updateRequestStatus: (requestId: string, status: RequestStatus) => void;
   cancelRequest: (requestId: string) => void;
   completeRequest: (requestId: string) => void;
@@ -521,6 +524,8 @@ export function MedAllocProvider({ children }: { children: React.ReactNode }) {
         quantity: Number(input.quantity) || 1,
         priority: input.priority,
         emergencyNotes: input.emergencyNotes || 'Emergency clinical triage intake dispatch.',
+        requestKind: input.requestKind || 'patient',
+        requestingHospitalId: input.requestingHospitalId,
         status: 'Pending',
         timestamp: 'Just now',
         createdAt: Date.now(),
@@ -609,6 +614,12 @@ export function MedAllocProvider({ children }: { children: React.ReactNode }) {
             hospital: input.originHospital,
             priority: input.priority,
             quantity: input.quantity,
+            requestKind: input.requestKind,
+            excludeHospitalId:
+              input.requestingHospitalId ||
+              (input.requestKind === 'hospital_transfer'
+                ? storage.getHospitals().find((h) => h.name === input.originHospital)?.id
+                : undefined),
           });
           const primary = apiRes.results?.[0];
           if (primary) {
@@ -659,6 +670,9 @@ export function MedAllocProvider({ children }: { children: React.ReactNode }) {
           reason: string;
         }
         const candidates: Candidate[] = [];
+        const excludeId =
+          input.requestingHospitalId ||
+          (input.requestKind === 'hospital_transfer' && originObj ? originObj.id : 0);
 
         if (input.resourceType === 'Blood Products') {
           const reqGroup = input.bloodGroup || 'A+';
@@ -667,6 +681,7 @@ export function MedAllocProvider({ children }: { children: React.ReactNode }) {
             : [reqGroup];
 
           currentHospitals.forEach((h) => {
+            if (excludeId > 0 && h.id === excludeId) return;
             for (let gIdx = 0; gIdx < groupsToTry.length; gIdx++) {
               const grp = groupsToTry[gIdx];
               const stock = input.bloodComponent && h.bloodComponents?.[grp]?.[input.bloodComponent] !== undefined
@@ -697,6 +712,7 @@ export function MedAllocProvider({ children }: { children: React.ReactNode }) {
           });
         } else if (input.resourceType === 'ICU Bed') {
           currentHospitals.forEach((h) => {
+            if (excludeId > 0 && h.id === excludeId) return;
             if (h.icuBeds.available >= input.quantity) {
               const { dist, mins } = getTravelMetrics(h);
               const ratio = Math.min(1, h.icuBeds.available / (h.icuBeds.total || 40));
@@ -727,6 +743,7 @@ export function MedAllocProvider({ children }: { children: React.ReactNode }) {
             ) {
               const h = currentHospitals.find((hosp) => hosp.id === inv.hospitalId);
               if (!h) return;
+              if (excludeId > 0 && h.id === excludeId) return;
               const { dist, mins } = getTravelMetrics(h);
               const cap = Math.max(inv.stock, inv.minThreshold * 4, 20);
               const ratio = Math.min(1, inv.stock / cap);
@@ -1053,13 +1070,13 @@ export function MedAllocProvider({ children }: { children: React.ReactNode }) {
   // Action: Match a processing request using Min-Cost Bipartite cost = alpha*travelTime + beta*(1-stockRatio),
   // blood compatibility, and out-of-stock queuing.
   const allocateRequest = useCallback(
-    (requestId: string): AllocationResultData | null => {
+    (requestId: string, fulfillingHospitalId?: number): AllocationResultData | null => {
       const request = requests.find((item) => item.id === requestId);
       if (!request) return null;
       if (request.status !== 'Processing' && request.status !== 'Pending') return null;
 
       if (backendConnected) {
-        allocateExistingRequestApi(requestId)
+        allocateExistingRequestApi(requestId, fulfillingHospitalId)
           .then(() => refreshFromBackend())
           .catch(() => {});
       }
@@ -1072,6 +1089,9 @@ export function MedAllocProvider({ children }: { children: React.ReactNode }) {
       const beta = settings.beta ?? 10.0;
       const allowCompat = settings.allowCompatibleBlood ?? true;
       const origin = currentHospitals.find((hospital) => hospital.name === request.originHospital) || currentHospitals[0];
+      const excludeId =
+        request.requestingHospitalId ||
+        (request.requestKind === 'hospital_transfer' && origin ? origin.id : 0);
       const quantity = Math.max(1, request.quantity);
       const category = getInventoryCategory(request.resourceType);
       const needle = getInventoryNeedle(request.resourceType, request.resourceDetail);
@@ -1109,6 +1129,8 @@ export function MedAllocProvider({ children }: { children: React.ReactNode }) {
           : [reqGroup];
 
         currentHospitals.forEach((h) => {
+          if (fulfillingHospitalId && h.id !== fulfillingHospitalId) return;
+          if (!fulfillingHospitalId && excludeId > 0 && h.id === excludeId) return;
           for (let gIdx = 0; gIdx < groups.length; gIdx++) {
             const grp = groups[gIdx];
             const stock = request.bloodComponent && h.bloodComponents?.[grp]?.[request.bloodComponent] !== undefined
@@ -1137,6 +1159,8 @@ export function MedAllocProvider({ children }: { children: React.ReactNode }) {
         });
       } else if (request.resourceType === 'ICU Bed') {
         currentHospitals.forEach((h) => {
+          if (fulfillingHospitalId && h.id !== fulfillingHospitalId) return;
+          if (!fulfillingHospitalId && excludeId > 0 && h.id === excludeId) return;
           if (h.icuBeds.available >= quantity) {
             const { dist, mins } = getTravel(h);
             const ratio = Math.min(1, h.icuBeds.available / (h.icuBeds.total || 40));
@@ -1166,6 +1190,8 @@ export function MedAllocProvider({ children }: { children: React.ReactNode }) {
           .forEach((inv) => {
             const h = currentHospitals.find((hosp) => hosp.id === inv.hospitalId);
             if (!h) return;
+            if (fulfillingHospitalId && h.id !== fulfillingHospitalId) return;
+            if (!fulfillingHospitalId && excludeId > 0 && h.id === excludeId) return;
             const { dist, mins } = getTravel(h);
             const cap = Math.max(inv.stock, inv.minThreshold * 4, 20);
             const ratio = Math.min(1, inv.stock / cap);
@@ -1468,6 +1494,142 @@ export function MedAllocProvider({ children }: { children: React.ReactNode }) {
     updateRequestStatus(requestId, 'Cancelled');
   }, [updateRequestStatus]);
 
+  const registerHospital = useCallback(
+    async (input: RegisterHospitalInput): Promise<Hospital> => {
+      if (backendConnected) {
+        try {
+          const res = await registerHospitalApi(input);
+          if (res?.data) {
+            await refreshFromBackend();
+            return res.data;
+          }
+        } catch {
+          // Fall back to local registration if backend is offline
+        }
+      }
+
+      const nextId = hospitals.reduce((max, h) => Math.max(max, h.id), 0) + 1;
+      const lat = input.latitude || 12.8745;
+      const lon = input.longitude || 74.8525;
+      const newHosp: Hospital = {
+        id: nextId,
+        name: input.name.trim(),
+        shortName: input.shortName?.trim() || input.name.trim().split(' ').slice(0, 2).join(' '),
+        type: input.type || 'Connected Hospital',
+        location: input.location.trim() || 'Mangaluru',
+        latitude: lat,
+        longitude: lon,
+        distanceKm: Math.max(1, Math.round(haversineKm(12.8729, 74.8492, lat, lon))),
+        status: input.icuAvailable >= 6 ? 'Available' : input.icuAvailable >= 2 ? 'Busy' : 'Low Stock',
+        statusColor: input.icuAvailable >= 6 ? 'emerald' : input.icuAvailable >= 2 ? 'amber' : 'rose',
+        rating: 4.5,
+        reviewCount: 1,
+        open24x7: true,
+        hmsConnected: true,
+        lastHmsSync: new Date().toISOString(),
+        bloodAvailability: {
+          'A+': input.bloodAvailability['A+'] ?? 8,
+          'A-': input.bloodAvailability['A-'] ?? 4,
+          'B+': input.bloodAvailability['B+'] ?? 8,
+          'B-': input.bloodAvailability['B-'] ?? 4,
+          'AB+': input.bloodAvailability['AB+'] ?? 5,
+          'AB-': input.bloodAvailability['AB-'] ?? 2,
+          'O+': input.bloodAvailability['O+'] ?? 10,
+          'O-': input.bloodAvailability['O-'] ?? 5,
+        },
+        icuBeds: {
+          total: Math.max(1, input.icuTotal),
+          occupied: Math.max(0, input.icuTotal - input.icuAvailable),
+          available: Math.max(0, input.icuAvailable),
+        },
+        medicines: [
+          { name: 'Paracetamol (500mg IV)', stock: input.paracetamolStock ?? 240, unit: 'vials' },
+          { name: 'Medical Oxygen 50L', stock: input.oxygenCylinders ?? 40, unit: 'cylinders' },
+        ],
+        ambulances: {
+          total: input.ambulancesTotal ?? 4,
+          available: input.ambulancesAvailable ?? 3,
+        },
+        doctorsAvailable: 16,
+        contact: input.contact || '24/7 emergency desk · 108',
+      };
+
+      const newItems: InventoryItem[] = [
+        {
+          id: `INV-${nextId}01`,
+          hospitalId: nextId,
+          hospitalName: newHosp.name,
+          category: 'Blood',
+          name: 'O- Blood',
+          stock: newHosp.bloodAvailability['O-'],
+          minThreshold: 12,
+          unit: 'units',
+          status: deriveInventoryStatus(newHosp.bloodAvailability['O-'], 12),
+          lastUpdated: 'Just now',
+        },
+        {
+          id: `INV-${nextId}02`,
+          hospitalId: nextId,
+          hospitalName: newHosp.name,
+          category: 'Blood',
+          name: 'A+ Blood',
+          stock: newHosp.bloodAvailability['A+'],
+          minThreshold: 12,
+          unit: 'units',
+          status: deriveInventoryStatus(newHosp.bloodAvailability['A+'], 12),
+          lastUpdated: 'Just now',
+        },
+        {
+          id: `INV-${nextId}03`,
+          hospitalId: nextId,
+          hospitalName: newHosp.name,
+          category: 'ICU Beds',
+          name: 'ICU Beds',
+          stock: newHosp.icuBeds.available,
+          minThreshold: 8,
+          unit: 'beds',
+          status: deriveInventoryStatus(newHosp.icuBeds.available, 8),
+          lastUpdated: 'Just now',
+        },
+        {
+          id: `INV-${nextId}04`,
+          hospitalId: nextId,
+          hospitalName: newHosp.name,
+          category: 'Medicine',
+          name: 'Paracetamol (500mg IV)',
+          stock: input.paracetamolStock ?? 240,
+          minThreshold: 36,
+          unit: 'vials',
+          status: deriveInventoryStatus(input.paracetamolStock ?? 240, 36),
+          lastUpdated: 'Just now',
+        },
+      ];
+
+      setHospitals((prev) => {
+        const updated = [...prev, newHosp];
+        storage.saveHospitals(updated);
+        return updated;
+      });
+      setInventory((prev) => {
+        const updated = [...prev, ...newItems];
+        storage.saveInventory(updated);
+        return updated;
+      });
+      addNotification({
+        type: 'info',
+        title: `New Hospital Connected · ${newHosp.shortName}`,
+        message: `${newHosp.name} (${newHosp.location}) joined the network with ${newHosp.icuBeds.available} ICU beds & blood bank stock.`,
+        timestamp: 'Just now',
+        severity: 'success',
+        audience: ['hospital', 'citizen'],
+        targetPage: 'Hospitals',
+      });
+
+      return newHosp;
+    },
+    [backendConnected, hospitals, refreshFromBackend, addNotification]
+  );
+
   const completeRequest = useCallback((requestId: string) => {
     updateRequestStatus(requestId, 'Completed');
   }, [updateRequestStatus]);
@@ -1754,6 +1916,7 @@ export function MedAllocProvider({ children }: { children: React.ReactNode }) {
       submitCitizenRequest,
       startProcessingRequest,
       allocateRequest,
+      registerHospital,
       updateRequestStatus,
       cancelRequest,
       completeRequest,
@@ -1794,6 +1957,7 @@ export function MedAllocProvider({ children }: { children: React.ReactNode }) {
       submitCitizenRequest,
       startProcessingRequest,
       allocateRequest,
+      registerHospital,
       updateRequestStatus,
       cancelRequest,
       completeRequest,

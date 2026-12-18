@@ -8,6 +8,8 @@ const {
   settings,
   DEFAULT_HOSPITAL,
   buildEngineInventoryPayload,
+  buildEngineHospitalsPayload,
+  buildEngineRoadsPayload,
   applyStockDeduction,
   persistStore
 } = require('../utils/dataStore');
@@ -22,9 +24,18 @@ function resolveResourceKey(payload) {
  * Runs a single request or batch through the C DSA Engine with live inventory & alpha/beta weights.
  */
 async function executeEngineAllocation(payload) {
+  const originName = payload.hospital || payload.originHospital || payload.patientLocation || DEFAULT_HOSPITAL;
+  const originHosp = hospitals.find((h) => h.name === originName);
+  const excludeHospitalId =
+    Number(payload.excludeHospitalId) ||
+    (payload.requestKind === 'hospital_transfer' && originHosp ? originHosp.id : 0);
+  const targetHospitalId = Number(payload.targetHospitalId) || 0;
+
   const enginePayload = {
     alpha: payload.alpha !== undefined ? payload.alpha : settings.alpha,
     beta: payload.beta !== undefined ? payload.beta : settings.beta,
+    hospitals: payload.hospitals || buildEngineHospitalsPayload(),
+    roads: payload.roads || buildEngineRoadsPayload(),
     inventory: payload.inventory || buildEngineInventoryPayload(),
     requests: Array.isArray(payload.requests)
       ? payload.requests
@@ -35,13 +46,15 @@ async function executeEngineAllocation(payload) {
             resource: resolveResourceKey(payload),
             bloodGroup: payload.bloodGroup || '',
             bloodComponent: payload.bloodComponent || 'Whole Blood',
-            hospital: payload.hospital || payload.originHospital || payload.patientLocation || DEFAULT_HOSPITAL,
+            hospital: originName,
             priority: payload.priority || 'High',
             quantity: Number(payload.quantity) || 1,
             allowCompatible:
               payload.allowCompatible !== undefined
                 ? Boolean(payload.allowCompatible)
-                : Boolean(settings.allowCompatibleBlood)
+                : Boolean(settings.allowCompatibleBlood),
+            excludeHospitalId,
+            targetHospitalId
           }
         ]
   };
@@ -118,6 +131,9 @@ async function allocateResource(req, res) {
           : `${payload.resource || payload.resourceType} (${payload.quantity || 1})`,
         quantity: Number(payload.quantity) || 1,
         priority: payload.priority || 'High',
+        emergencyNotes: payload.emergencyNotes || '',
+        requestKind: payload.requestKind || 'patient',
+        requestingHospitalId: Number(payload.excludeHospitalId) || undefined,
         assignedHospital: allocationStatus === 'Allocated' ? assignedHospital : '',
         distanceKm: distance,
         travelTimeMins: travelTime,

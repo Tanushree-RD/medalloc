@@ -338,11 +338,11 @@ export default function LandingPage() {
                 <span>01 / Choose your portal</span>
               </div>
               <h2 className="font-serif text-3xl sm:text-4xl font-medium tracking-[-0.025em] text-stone-950">
-                Four portals. One coordinated emergency network.
+                Two simple portals. One coordinated network.
               </h2>
             </div>
             <span className="self-start md:self-auto px-4 py-1.5 rounded-full border border-stone-900/75 bg-[#fcf9f5]/70 text-[10px] font-semibold uppercase tracking-[0.16em] text-stone-800">
-              Citizens · Hospitals · Blood Banks · Admin
+              Citizens · Hospital Staff &amp; Admin
             </span>
           </div>
 
@@ -361,10 +361,10 @@ export default function LandingPage() {
                 </div>
                 <div className="space-y-1.5">
                   <h3 className="font-serif text-2xl font-medium text-stone-950">
-                    Citizen & Patient Portal
+                    Citizen &amp; Patient Portal
                   </h3>
                   <p className="text-sm text-stone-600 leading-relaxed">
-                    Submit emergency requests, follow live status, inspect interactive road routes, and browse blood compatibility.
+                    Submit emergency requests, see which hospital was allocated, view directions on the map, and check live availability.
                   </p>
                 </div>
               </div>
@@ -376,92 +376,41 @@ export default function LandingPage() {
               </div>
             </button>
 
-            <button
-              type="button"
-              onClick={() => router.push('/login?role=hospital')}
-              className="group text-left rounded-3xl bg-[#fcf9f5]/85 backdrop-blur-md border border-stone-900/75 shadow-editorial hover:shadow-editorial-hover hover:-translate-y-0.5 transition-all duration-200 p-7 flex flex-col justify-between cursor-pointer"
-            >
+            <div className="rounded-3xl bg-[#fcf9f5]/85 backdrop-blur-md border border-stone-900/75 shadow-editorial hover:shadow-editorial-hover transition-all duration-200 p-7 flex flex-col justify-between">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="px-3.5 py-1 rounded-full bg-[#edb9c4] border border-stone-900/75 text-xs font-semibold text-stone-950">
-                    02 · Hospital Staff
+                    02 · Hospital Staff / Admin
                   </span>
                   <Stethoscope className="h-5 w-5 text-stone-800" />
                 </div>
                 <div className="space-y-1.5">
                   <h3 className="font-serif text-2xl font-medium text-stone-950">
-                    Hospital Operations Console
+                    Hospital Staff &amp; Admin Console
                   </h3>
                   <p className="text-sm text-stone-600 leading-relaxed">
-                    Manage prioritized triage queues, hospital allocations, live inventory, and 7-day AI shortage forecasting.
+                    Register &amp; connect your hospital with live beds, blood bank stock, and medicines, fulfill citizen requests, and request transfers from partner hospitals.
                   </p>
                 </div>
               </div>
-              <div className="pt-6 flex items-center justify-between border-t border-stone-900/15 mt-6">
-                <span className="text-sm font-semibold text-stone-950">Continue as Hospital Staff</span>
-                <span className="h-9 w-9 rounded-full bg-stone-900 text-[#fcf9f5] flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
+              <div className="pt-6 flex flex-wrap items-center justify-between gap-3 border-t border-stone-900/15 mt-6">
+                <button
+                  type="button"
+                  onClick={() => router.push('/login?role=hospital')}
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-stone-950 hover:underline cursor-pointer"
+                >
+                  <span>Sign in as Hospital</span>
                   <ArrowRight className="h-4 w-4" />
-                </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => router.push('/login?role=hospital&mode=register')}
+                  className="px-4 py-2 rounded-full bg-stone-900 hover:bg-stone-800 text-[#fcf9f5] text-xs font-semibold transition cursor-pointer"
+                >
+                  Register &amp; Connect Hospital
+                </button>
               </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => router.push('/login?role=blood_bank')}
-              className="group text-left rounded-3xl bg-[#fcf9f5]/85 backdrop-blur-md border border-stone-900/75 shadow-editorial hover:shadow-editorial-hover hover:-translate-y-0.5 transition-all duration-200 p-7 flex flex-col justify-between cursor-pointer"
-            >
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="px-3.5 py-1 rounded-full bg-[#efc19c] border border-stone-900/75 text-xs font-semibold text-stone-950">
-                    03 · Blood Bank
-                  </span>
-                  <Droplet className="h-5 w-5 text-stone-800" />
-                </div>
-                <div className="space-y-1.5">
-                  <h3 className="font-serif text-2xl font-medium text-stone-950">
-                    Blood Bank Desk
-                  </h3>
-                  <p className="text-sm text-stone-600 leading-relaxed">
-                    Manage Whole Blood, Packed RBC, Platelets, and Plasma reserves plus ABO/Rh donor compatibility matching.
-                  </p>
-                </div>
-              </div>
-              <div className="pt-6 flex items-center justify-between border-t border-stone-900/15 mt-6">
-                <span className="text-sm font-semibold text-stone-950">Continue as Blood Bank</span>
-                <span className="h-9 w-9 rounded-full bg-stone-900 text-[#fcf9f5] flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
-                  <ArrowRight className="h-4 w-4" />
-                </span>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => router.push('/login?role=admin')}
-              className="group text-left rounded-3xl bg-[#fcf9f5]/85 backdrop-blur-md border border-stone-900/75 shadow-editorial hover:shadow-editorial-hover hover:-translate-y-0.5 transition-all duration-200 p-7 flex flex-col justify-between cursor-pointer"
-            >
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="px-3.5 py-1 rounded-full bg-[#bed4a8] border border-stone-900/75 text-xs font-semibold text-stone-950">
-                    04 · Network Admin
-                  </span>
-                  <Building2 className="h-5 w-5 text-stone-800" />
-                </div>
-                <div className="space-y-1.5">
-                  <h3 className="font-serif text-2xl font-medium text-stone-950">
-                    Command & Integrations
-                  </h3>
-                  <p className="text-sm text-stone-600 leading-relaxed">
-                    Adjust matching priorities, sync hospital systems, monitor routes &amp; forecasts, and run system checks.
-                  </p>
-                </div>
-              </div>
-              <div className="pt-6 flex items-center justify-between border-t border-stone-900/15 mt-6">
-                <span className="text-sm font-semibold text-stone-950">Continue as Admin</span>
-                <span className="h-9 w-9 rounded-full bg-stone-900 text-[#fcf9f5] flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
-                  <ArrowRight className="h-4 w-4" />
-                </span>
-              </div>
-            </button>
+            </div>
           </div>
         </section>
 

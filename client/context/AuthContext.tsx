@@ -30,6 +30,7 @@ interface AuthContextType {
   isHydrated: boolean;
   login: (email: string, password: string, role: UserRole) => LoginResult;
   loginAs: (accountId: string) => LoginResult;
+  loginWithUser: (authUser: AuthUser) => void;
   logout: () => void;
   updateProfile: (
     patch: Partial<Pick<AuthUser, 'name' | 'phone' | 'city' | 'bloodGroup'>>
@@ -85,6 +86,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return { success: true };
   }, []);
 
+  const loginWithUser = useCallback((authUser: AuthUser) => {
+    saveSession(authUser);
+    setUser(authUser);
+  }, []);
+
   const logout = useCallback(() => {
     clearStoredSession();
     setUser(null);
@@ -107,8 +113,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ user, isHydrated, login, loginAs, logout, updateProfile }),
-    [user, isHydrated, login, loginAs, logout, updateProfile]
+    () => ({ user, isHydrated, login, loginAs, loginWithUser, logout, updateProfile }),
+    [user, isHydrated, login, loginAs, loginWithUser, logout, updateProfile]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

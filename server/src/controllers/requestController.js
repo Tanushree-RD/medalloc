@@ -43,6 +43,8 @@ async function createRequest(req, res) {
       quantity,
       priority,
       emergencyNotes,
+      requestKind = 'patient',
+      requestingHospitalId,
       autoAllocate = true,
       allowCompatible = true
     } = req.body;
@@ -57,6 +59,8 @@ async function createRequest(req, res) {
     const qty = Math.max(1, parseInt(quantity, 10) || 1);
     const reqId = `REQ-${100 + requests.length + 1}`;
     const originName = originHospital || DEFAULT_HOSPITAL;
+    const originObjForId = hospitals.find((h) => h.name === originName);
+    const parsedReqHospId = Number(requestingHospitalId) || (requestKind === 'hospital_transfer' && originObjForId ? originObjForId.id : 0);
     const displayResource = bloodGroup
       ? `${bloodGroup} ${bloodComponent || 'Blood'} (${qty} Unit${qty > 1 ? 's' : ''})`
       : medicineName
@@ -88,7 +92,9 @@ async function createRequest(req, res) {
           hospital: originName,
           priority: priority || 'High',
           quantity: qty,
-          allowCompatible
+          allowCompatible,
+          requestKind,
+          excludeHospitalId: parsedReqHospId
         });
 
         const primary = engineResponse?.results?.[0];
@@ -146,6 +152,8 @@ async function createRequest(req, res) {
       quantity: qty,
       priority: priority || 'High',
       emergencyNotes: emergencyNotes || '',
+      requestKind,
+      requestingHospitalId: parsedReqHospId || undefined,
       assignedHospital,
       distanceKm,
       travelTimeMins,
@@ -229,6 +237,7 @@ async function transitionRequestStatus(req, res, targetStatus) {
   }
 
   if (targetStatus === 'Allocate') {
+    const fulfillingHospitalId = Number(req.body?.hospitalId || req.body?.fulfillingHospitalId || 0);
     const engineRes = await executeEngineAllocation({
       requestId: parseInt(id.replace(/\D/g, ''), 10) || 101,
       patientName: item.patientName,
@@ -238,7 +247,10 @@ async function transitionRequestStatus(req, res, targetStatus) {
       medicineName: item.medicineName,
       hospital: item.originHospital || item.patientLocation,
       priority: item.priority,
-      quantity: item.quantity
+      quantity: item.quantity,
+      requestKind: item.requestKind,
+      excludeHospitalId: item.requestingHospitalId || 0,
+      targetHospitalId: fulfillingHospitalId
     });
 
     const primary = engineRes?.results?.[0];

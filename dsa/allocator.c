@@ -199,6 +199,16 @@ static bool parseSingleRequest(const char *jsonObj, PatientRequest *outReq, int 
         outReq->allowCompatible = compat;
     }
 
+    int exclId = 0;
+    if (extractJsonInt(jsonObj, "excludeHospitalId", &exclId)) {
+        outReq->excludeHospitalId = exclId;
+    }
+
+    int tgtId = 0;
+    if (extractJsonInt(jsonObj, "targetHospitalId", &tgtId)) {
+        outReq->targetHospitalId = tgtId;
+    }
+
     return true;
 }
 
@@ -266,7 +276,49 @@ static void loadInventoryOverrides(const char *json) {
             extractJsonBool(buf, "isBed", &isBed);
 
             if (strlen(key) > 0 && hId > 0) {
+                if (findHospitalIndex(hId) == -1) {
+                    addHospitalVertex(hId, hName, 12.87f, 74.85f);
+                }
                 setHospitalResourceRecord(key, hId, hName, stock, maxCap, isBlood, isBed);
+            }
+        }
+        cursor = objEnd + 1;
+    }
+}
+
+/**
+ * Loads optional dynamic hospital vertices `"hospitals": [ {"id":8,"name":"...","latitude":...,"longitude":...}, ... ]`.
+ */
+static void loadHospitalOverrides(const char *json) {
+    const char *hospKey = strstr(json, "\"hospitals\"");
+    if (!hospKey) return;
+    const char *arrStart = strchr(hospKey, '[');
+    const char *arrEnd = findArrayEnd(arrStart);
+    if (!arrStart || !arrEnd) return;
+
+    const char *cursor = arrStart + 1;
+    while (cursor < arrEnd) {
+        const char *objStart = strchr(cursor, '{');
+        if (!objStart || objStart > arrEnd) break;
+        const char *objEnd = strchr(objStart, '}');
+        if (!objEnd || objEnd > arrEnd) break;
+
+        size_t len = (size_t)(objEnd - objStart + 1);
+        if (len < 512) {
+            char buf[512];
+            strncpy(buf, objStart, len);
+            buf[len] = '\0';
+
+            int hId = 0;
+            char hName[64] = "Hospital";
+            double lat = 12.87, lon = 74.85;
+            extractJsonInt(buf, "id", &hId);
+            extractJsonString(buf, "name", hName, sizeof(hName));
+            extractJsonDouble(buf, "latitude", &lat);
+            extractJsonDouble(buf, "longitude", &lon);
+
+            if (hId > 0) {
+                addHospitalVertex(hId, hName, (float)lat, (float)lon);
             }
         }
         cursor = objEnd + 1;
@@ -343,6 +395,7 @@ int main(void) {
             setCostWeights(alphaVal, betaVal);
         }
         extractJsonBool(trimmed, "demo", &demoMode);
+        loadHospitalOverrides(trimmed);
         loadInventoryOverrides(trimmed);
         loadRoadOverrides(trimmed);
 

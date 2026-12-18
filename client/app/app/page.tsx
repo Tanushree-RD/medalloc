@@ -25,7 +25,6 @@ import { EmergencyContactsView } from '@/components/citizen/EmergencyContactsVie
 import { RequestHistoryView } from '@/components/citizen/RequestHistoryView';
 import { CitizenProfileView } from '@/components/citizen/CitizenProfileView';
 import { CitizenNotificationsView } from '@/components/citizen/CitizenNotificationsView';
-import { BloodBankView } from '@/components/bloodbank/BloodBankView';
 import { AdminCommandView } from '@/components/admin/AdminCommandView';
 
 const CITIZEN_PAGES: AppPage[] = [
@@ -40,27 +39,6 @@ const CITIZEN_PAGES: AppPage[] = [
   'Profile',
 ];
 
-const BLOOD_BANK_PAGES: AppPage[] = [
-  'Blood Bank Inventory',
-  'Donor Compatibility',
-  'Allocation Queue',
-  'Hospitals',
-  'Notifications',
-  'About',
-];
-
-const ADMIN_PAGES: AppPage[] = [
-  'Command Center',
-  'System & Integrations',
-  'Demand Forecasting',
-  'Allocation Queue',
-  'Hospitals',
-  'Inventory',
-  'Analytics',
-  'Notifications',
-  'About',
-];
-
 const HOSPITAL_PAGES: AppPage[] = [
   'Dashboard',
   'Emergency Requests',
@@ -71,6 +49,7 @@ const HOSPITAL_PAGES: AppPage[] = [
   'Notifications',
   'Analytics',
   'Demand Forecasting',
+  'System & Integrations',
   'About',
 ];
 
@@ -109,13 +88,7 @@ function MedAllocAppContent() {
   // Reset the workspace whenever a different account signs in.
   useEffect(() => {
     if (isHydrated && user) {
-      if (user.role === 'blood_bank') {
-        setActivePage('Blood Bank Inventory');
-      } else if (user.role === 'admin') {
-        setActivePage('Command Center');
-      } else {
-        setActivePage('Dashboard');
-      }
+      setActivePage('Dashboard');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id, isHydrated]);
@@ -124,14 +97,7 @@ function MedAllocAppContent() {
     return <LoadingScreen label="Initializing MedAlloc..." />;
   }
 
-  const allowedPages =
-    user.role === 'citizen'
-      ? CITIZEN_PAGES
-      : user.role === 'blood_bank'
-      ? BLOOD_BANK_PAGES
-      : user.role === 'admin'
-      ? ADMIN_PAGES
-      : HOSPITAL_PAGES;
+  const allowedPages = user.role === 'citizen' ? CITIZEN_PAGES : HOSPITAL_PAGES;
   const page = allowedPages.includes(activePage) ? activePage : allowedPages[0];
 
   return (
@@ -163,27 +129,6 @@ function MedAllocAppContent() {
               )}
               {page === 'Profile' && <CitizenProfileView />}
             </>
-          ) : user.role === 'blood_bank' ? (
-            <>
-              {page === 'Blood Bank Inventory' && <BloodBankView initialTab="inventory" />}
-              {page === 'Donor Compatibility' && <BloodBankView initialTab="compatibility" />}
-              {page === 'Allocation Queue' && <AllocationQueueView onNavigate={setActivePage} />}
-              {page === 'Hospitals' && <HospitalsView />}
-              {page === 'Notifications' && <NotificationsView />}
-              {page === 'About' && <AboutView />}
-            </>
-          ) : user.role === 'admin' ? (
-            <>
-              {page === 'Command Center' && <AdminCommandView initialTab="overview" />}
-              {page === 'System & Integrations' && <AdminCommandView initialTab="integrations" />}
-              {page === 'Demand Forecasting' && <HospitalAnalyticsView initialFocusForecast />}
-              {page === 'Allocation Queue' && <AllocationQueueView onNavigate={setActivePage} />}
-              {page === 'Hospitals' && <HospitalsView />}
-              {page === 'Inventory' && <InventoryView />}
-              {page === 'Analytics' && <HospitalAnalyticsView />}
-              {page === 'Notifications' && <NotificationsView />}
-              {page === 'About' && <AboutView />}
-            </>
           ) : (
             <>
               {page === 'Dashboard' && (
@@ -203,9 +148,7 @@ function MedAllocAppContent() {
                 <AllocationQueueView onNavigate={setActivePage} />
               )}
 
-              {page === 'Hospitals' && (
-                <HospitalsView />
-              )}
+              {page === 'Hospitals' && <HospitalsView />}
 
               {page === 'Inventory' && <InventoryView />}
 
@@ -216,6 +159,8 @@ function MedAllocAppContent() {
               {page === 'Analytics' && <HospitalAnalyticsView />}
 
               {page === 'Demand Forecasting' && <HospitalAnalyticsView initialFocusForecast />}
+
+              {page === 'System & Integrations' && <AdminCommandView initialTab="integrations" />}
 
               {page === 'About' && <AboutView />}
             </>

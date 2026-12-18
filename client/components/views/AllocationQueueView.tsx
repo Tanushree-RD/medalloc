@@ -38,6 +38,7 @@ const PRIORITY_ORDER: Record<PriorityLevel, number> = {
 export function AllocationQueueView({ onNavigate }: AllocationQueueViewProps) {
   const {
     requests,
+    hospitals,
     lowStockAlerts,
     startProcessingRequest,
     allocateRequest,
@@ -48,6 +49,7 @@ export function AllocationQueueView({ onNavigate }: AllocationQueueViewProps) {
 
   const [tab, setTab] = useState<QueueTab>('Active');
   const [search, setSearch] = useState('');
+  const [partnerChoice, setPartnerChoice] = useState<Record<string, number>>({});
 
   const effectiveSearch = search || globalSearchQuery;
 
@@ -109,13 +111,15 @@ export function AllocationQueueView({ onNavigate }: AllocationQueueViewProps) {
     new Map(lowStockAlerts.map((alert) => [alert.resourceName, alert])).values()
   ).slice(0, 3);
 
-  const handleAllocate = (request: EmergencyRequest) => {
-    const result = allocateRequest(request.id);
+  const handleAllocate = (request: EmergencyRequest, fulfillingHospitalId?: number) => {
+    const result = allocateRequest(request.id, fulfillingHospitalId);
     if (result) {
       openProcessModalWithData(result);
     } else {
       window.alert(
-        'The request could not be allocated. Check that the request is still awaiting resources.'
+        fulfillingHospitalId
+          ? 'The selected partner hospital does not have enough stock for this request.'
+          : 'The request could not be allocated. Check that stock is available across partner hospitals.'
       );
     }
   };
@@ -131,27 +135,46 @@ export function AllocationQueueView({ onNavigate }: AllocationQueueViewProps) {
   };
 
   const getNextAction = (request: EmergencyRequest) => {
-    if (request.status === 'Pending') {
-      return (
-        <button
-          onClick={() => startProcessingRequest(request.id)}
-          className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold transition shrink-0"
-        >
-          <Play className="h-3 w-3" />
-          Start processing
-        </button>
+    if (request.status === 'Pending' || request.status === 'Processing') {
+      const partnerHospitals = hospitals.filter(
+        (h) => !request.requestingHospitalId || h.id !== request.requestingHospitalId
       );
-    }
+      const chosenId = partnerChoice[request.id] || 0;
 
-    if (request.status === 'Processing') {
       return (
-        <button
-          onClick={() => handleAllocate(request)}
-          className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold transition shrink-0"
-        >
-          <Package className="h-3 w-3" />
-          Allocate resources
-        </button>
+        <div className="flex flex-wrap items-center gap-2 justify-end">
+          {request.status === 'Pending' && (
+            <button
+              onClick={() => startProcessingRequest(request.id)}
+              className="inline-flex items-center justify-center gap-1 h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-semibold transition shrink-0"
+            >
+              <Play className="h-3 w-3" />
+              Review
+            </button>
+          )}
+          <select
+            value={chosenId}
+            onChange={(e) =>
+              setPartnerChoice((prev) => ({ ...prev, [request.id]: Number(e.target.value) }))
+            }
+            aria-label="Choose fulfilling hospital"
+            className="h-9 px-2.5 rounded-lg border border-slate-200 bg-white text-[11px] text-slate-700 max-w-[170px]"
+          >
+            <option value={0}>Auto-match best hospital</option>
+            {partnerHospitals.map((h) => (
+              <option key={h.id} value={h.id}>
+                From {h.shortName || h.name}
+              </option>
+            ))}
+          </select>
+          <button
+            onClick={() => handleAllocate(request, chosenId > 0 ? chosenId : undefined)}
+            className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold transition shrink-0"
+          >
+            <Package className="h-3 w-3" />
+            {chosenId > 0 ? 'Allocate from Hospital' : 'Allocate resources'}
+          </button>
+        </div>
       );
     }
 
@@ -283,6 +306,11 @@ export function AllocationQueueView({ onNavigate }: AllocationQueueViewProps) {
                           {request.patientAge}y · {request.patientGender}
                         </span>
                         <span className="text-[10px] font-mono text-slate-400">{request.id}</span>
+                        {request.requestKind === 'hospital_transfer' && (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/60">
+                            Hospital Request
+                          </span>
+                        )}
                         <span
                           className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium ${getPriorityBadgeClass(
                             request.priority

@@ -21,7 +21,6 @@ import {
   Plus,
   Activity,
   Cpu,
-  ShieldCheck,
   TrendingUp,
 } from 'lucide-react';
 import { AppPage, useMedAlloc } from '@/context/MedAllocContext';
@@ -112,69 +111,9 @@ export function AppSidebar({ mobileOpen, onCloseMobile }: AppSidebarProps) {
     },
   ];
 
-  const bloodBankNavGroups: NavGroup[] = [
-    {
-      label: 'Blood Bank',
-      items: [
-        { name: 'Blood Bank Inventory', icon: Droplet },
-        { name: 'Donor Compatibility', icon: Activity },
-        {
-          name: 'Allocation Queue',
-          icon: ListChecks,
-          badge: queueCount > 0 ? queueCount : undefined,
-        },
-      ],
-    },
-    {
-      label: 'Network',
-      items: [
-        { name: 'Hospitals', icon: Building2 },
-        {
-          name: 'Notifications',
-          icon: BellRing,
-          badge: unreadNotificationsCount > 0 ? unreadNotificationsCount : undefined,
-        },
-        { name: 'About', icon: Info },
-      ],
-    },
-  ];
-
-  const adminNavGroups: NavGroup[] = [
-    {
-      label: 'Command',
-      items: [
-        { name: 'Command Center', icon: ShieldCheck },
-        { name: 'System & Integrations', icon: Cpu },
-        { name: 'Demand Forecasting', icon: TrendingUp },
-      ],
-    },
-    {
-      label: 'Operations',
-      items: [
-        {
-          name: 'Allocation Queue',
-          icon: ListChecks,
-          badge: queueCount > 0 ? queueCount : undefined,
-        },
-        { name: 'Hospitals', icon: Building2 },
-        {
-          name: 'Inventory',
-          icon: Package,
-          badge: lowStockAlerts.length > 0 ? lowStockAlerts.length : undefined,
-        },
-        { name: 'Analytics', icon: BarChart3 },
-        {
-          name: 'Notifications',
-          icon: BellRing,
-          badge: unreadNotificationsCount > 0 ? unreadNotificationsCount : undefined,
-        },
-      ],
-    },
-  ];
-
   const hospitalNavGroups: NavGroup[] = [
     {
-      label: 'Workspace',
+      label: 'Operations',
       items: [
         { name: 'Dashboard', icon: LayoutDashboard },
         {
@@ -196,7 +135,7 @@ export function AppSidebar({ mobileOpen, onCloseMobile }: AppSidebarProps) {
       ],
     },
     {
-      label: 'Records',
+      label: 'Admin & Records',
       items: [
         { name: 'Allocation History', icon: History },
         {
@@ -206,22 +145,13 @@ export function AppSidebar({ mobileOpen, onCloseMobile }: AppSidebarProps) {
         },
         { name: 'Analytics', icon: BarChart3 },
         { name: 'Demand Forecasting', icon: TrendingUp },
+        { name: 'System & Integrations', icon: Cpu },
+        { name: 'About', icon: Info },
       ],
-    },
-    {
-      label: 'System',
-      items: [{ name: 'About', icon: Info }],
     },
   ];
 
-  const navGroups =
-    role === 'citizen'
-      ? citizenNavGroups
-      : role === 'blood_bank'
-      ? bloodBankNavGroups
-      : role === 'admin'
-      ? adminNavGroups
-      : hospitalNavGroups;
+  const navGroups = role === 'citizen' ? citizenNavGroups : hospitalNavGroups;
 
   const handleLogout = () => {
     logout();
@@ -261,14 +191,8 @@ export function AppSidebar({ mobileOpen, onCloseMobile }: AppSidebarProps) {
                   MedAlloc
                 </span>
                 <span className="text-[11px] font-medium text-slate-400 block tracking-normal mt-0.5">
-                  {role === 'citizen'
-                    ? 'Citizen portal'
-                    : role === 'blood_bank'
-                    ? 'Blood bank desk'
-                    : role === 'admin'
-                    ? 'Command center'
-                    : 'Hospital console'}{' '}
-                  · {backendConnected ? 'API Live' : 'Local'}
+                  {role === 'citizen' ? 'Citizen portal' : 'Hospital & Admin'} ·{' '}
+                  {backendConnected ? 'API Live' : 'Local'}
                 </span>
               </div>
             </div>
