@@ -19,6 +19,7 @@ import { useMedAlloc } from '@/context/MedAllocContext';
 import { DOCTOR_DIRECTORY, MANGALORE_DOCTORS } from '@/lib/doctors';
 import { formatCompactCount } from '@/lib/format';
 import { HospitalStatus } from '@/lib/types';
+import { NetworkMapCard } from '@/components/maps/NetworkMapCard';
 
 const UNIQUE_CONSULTANTS = new Set(MANGALORE_DOCTORS.map((doctor) => doctor.name)).size;
 
@@ -69,6 +70,8 @@ export function NearbyHospitalsView() {
           {hospitals.length} hubs online
         </div>
       </div>
+
+      {hospitals.length > 0 && <NetworkMapCard hospitals={hospitals} />}
 
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5">

@@ -12,6 +12,7 @@ import {
 import { useMedAlloc } from '@/context/MedAllocContext';
 import { formatCompactCount } from '@/lib/format';
 import { Hospital, HospitalStatus } from '@/lib/types';
+import { NetworkMapCard } from '@/components/maps/NetworkMapCard';
 
 export function HospitalsView() {
   const {
@@ -96,6 +97,9 @@ export function HospitalsView() {
           </div>
         </div>
       </div>
+
+      {/* Interactive Network Map */}
+      {hospitals.length > 0 && <NetworkMapCard hospitals={hospitals} />}
 
       {/* Hospitals Card Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
