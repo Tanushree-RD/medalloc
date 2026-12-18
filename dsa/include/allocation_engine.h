@@ -32,12 +32,19 @@
  */
 typedef struct {
     int requestId;
+    int hospitalId;
     char patientName[64];
     char assignedHospital[64];
     char allocatedResource[64];
+    char matchedResource[64];
+    int quantity;
     int distance;
+    int travelTime;
+    double stockRatio;
+    double cost;
     char priority[32];
     char allocationStatus[32];
+    char reason[160];
     char timestamp[64];
 } AllocationResult;
 
@@ -52,6 +59,8 @@ typedef struct {
  * - Engine internal state and execution logs
  */
 void initializeAllocationEngine(void);
+void setCostWeights(double alpha, double beta);
+void resetEngineKeepingGraphAndInventory(void);
 
 /**
  * Orchestrates the full emergency allocation workflow for a batch of patient requests.

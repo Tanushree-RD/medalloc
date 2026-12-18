@@ -13,6 +13,7 @@
     "build:engine": "node scripts/build-engine.js",
     "run:engine": "node scripts/run-engine.js",
     "install:all": "npm install && npm install --prefix server && npm install --prefix client",
+    "test": "node --test tests/test-plan.test.js",
     "start": "npm run dev"
   },
   "devDependencies": {

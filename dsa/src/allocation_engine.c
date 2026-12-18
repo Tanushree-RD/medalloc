@@ -37,6 +37,13 @@ static int g_failedCount = 0;
 static char g_logs[MAX_LOG_MESSAGES][LOG_LINE_LENGTH];
 static int g_logCount = 0;
 static bool g_engineInitialized = false;
+static double g_alpha = 1.0;
+static double g_beta = 10.0;
+
+void setCostWeights(double alpha, double beta) {
+    if (alpha >= 0.0) g_alpha = alpha;
+    if (beta >= 0.0) g_beta = beta;
+}
 
 /**
  * Generates an ISO-8601 or formatted timestamp string.
@@ -88,14 +95,13 @@ static const char *resolveHospitalName(int hospitalId) {
     }
 
     switch (hospitalId) {
-        case 1: return "Bangalore Medical College & Victoria Hospital";
-        case 2: return "Bowring & Lady Bowring Hospital";
-        case 3: return "St. John's Medical College Hospital";
-        case 4: return "JSS Medical College Hospital";
-        case 5: return "Kasturba Medical College Hospital";
-        case 6: return "Karnataka Institute of Medical Sciences";
-        case 7: return "Belagavi Institute of Medical Sciences";
-        case 8: return "Gulbarga Institute of Medical Sciences";
+        case 1: return "Indiana Hospital & Heart Institute";
+        case 2: return "KMC Hospital (Hampankatta & Attavar)";
+        case 3: return "A.J. Hospital & Research Centre";
+        case 4: return "Father Muller Hospital";
+        case 5: return "Yenepoya Speciality Hospital";
+        case 6: return "Justice K.S. Hegde Charitable Hospital";
+        case 7: return "Unity Hospital";
         default: return "Unknown Facility";
     }
 }
@@ -130,22 +136,98 @@ static int resolvePatientOrigin(const PatientRequest *req) {
         if (strcmp(req->hospital, "8") == 0) return 8;
     }
 
-    // Default to node 1 (Bangalore Medical College & Victoria Hospital - dispatch hub)
+    // Default to node 1 (Indiana Hospital & Heart Institute - dispatch hub)
     return 1;
+}
+
+/**
+ * Checks whether a key is a blood group identifier.
+ */
+static bool isBloodGroupKey(const char *key) {
+    if (!key) return false;
+    const char *groups[] = {"A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"};
+    for (int i = 0; i < 8; i++) {
+        if (strcasecmp(key, groups[i]) == 0) return true;
+    }
+    return false;
+}
+
+/**
+ * Returns clinically compatible donor blood groups for RBC/Whole Blood in priority order
+ * (exact match first, then compatible substitutes ending with O- universal donor).
+ */
+static int getCompatibleBloodGroups(const char *requested, const char *outGroups[], int maxGroups) {
+    if (!requested || maxGroups <= 0) return 0;
+
+    static const char *compABPos[] = {"AB+", "A+", "B+", "O+", "AB-", "A-", "B-", "O-"};
+    static const char *compABNeg[] = {"AB-", "A-", "B-", "O-"};
+    static const char *compAPos[]  = {"A+", "A-", "O+", "O-"};
+    static const char *compANeg[]  = {"A-", "O-"};
+    static const char *compBPos[]  = {"B+", "B-", "O+", "O-"};
+    static const char *compBNeg[]  = {"B-", "O-"};
+    static const char *compOPos[]  = {"O+", "O-"};
+    static const char *compONeg[]  = {"O-"};
+
+    const char **src = NULL;
+    int len = 0;
+
+    if (strcasecmp(requested, "AB+") == 0) { src = compABPos; len = 8; }
+    else if (strcasecmp(requested, "AB-") == 0) { src = compABNeg; len = 4; }
+    else if (strcasecmp(requested, "A+") == 0)  { src = compAPos; len = 4; }
+    else if (strcasecmp(requested, "A-") == 0)  { src = compANeg; len = 2; }
+    else if (strcasecmp(requested, "B+") == 0)  { src = compBPos; len = 4; }
+    else if (strcasecmp(requested, "B-") == 0)  { src = compBNeg; len = 2; }
+    else if (strcasecmp(requested, "O+") == 0)  { src = compOPos; len = 2; }
+    else if (strcasecmp(requested, "O-") == 0)  { src = compONeg; len = 1; }
+
+    int count = (len < maxGroups) ? len : maxGroups;
+    for (int i = 0; i < count; i++) {
+        outGroups[i] = src[i];
+    }
+    return count;
 }
 
 /**
  * Normalizes resource names to match inventory search keys.
  */
 static void normalizeKey(const char *input, char *output, size_t maxLen) {
-    if (strcasecmp(input, "Blood") == 0 || strcasecmp(input, "A+ Blood") == 0) {
+    if (strcasecmp(input, "Blood") == 0 || strcasecmp(input, "Blood Products") == 0 ||
+        strcasecmp(input, "A+ Blood") == 0) {
         strncpy(output, "A+", maxLen - 1);
+    } else if (strcasecmp(input, "O- Blood") == 0) {
+        strncpy(output, "O-", maxLen - 1);
+    } else if (strcasecmp(input, "O+ Blood") == 0) {
+        strncpy(output, "O+", maxLen - 1);
+    } else if (strcasecmp(input, "B+ Blood") == 0) {
+        strncpy(output, "B+", maxLen - 1);
+    } else if (strcasecmp(input, "B- Blood") == 0) {
+        strncpy(output, "B-", maxLen - 1);
+    } else if (strcasecmp(input, "A- Blood") == 0) {
+        strncpy(output, "A-", maxLen - 1);
+    } else if (strcasecmp(input, "AB+ Blood") == 0) {
+        strncpy(output, "AB+", maxLen - 1);
+    } else if (strcasecmp(input, "AB- Blood") == 0) {
+        strncpy(output, "AB-", maxLen - 1);
     } else if (strcasecmp(input, "ICU Bed") == 0 || strcasecmp(input, "ICU Beds") == 0) {
         strncpy(output, "ICU_BEDS", maxLen - 1);
+    } else if (strcasecmp(input, "Medical Oxygen") == 0 || strcasecmp(input, "Oxygen") == 0) {
+        strncpy(output, "Medical Oxygen 50L", maxLen - 1);
     } else {
         strncpy(output, input, maxLen - 1);
     }
     output[maxLen - 1] = '\0';
+}
+
+void resetEngineKeepingGraphAndInventory(void) {
+    initQueue();
+    initMatching();
+
+    g_resultCount = 0;
+    g_processedCount = 0;
+    g_successfulCount = 0;
+    g_failedCount = 0;
+    g_logCount = 0;
+    g_engineInitialized = true;
 }
 
 /**
@@ -204,134 +286,173 @@ AllocationResult allocateRequest(PatientRequest req) {
     memset(&res, 0, sizeof(res));
 
     res.requestId = req.requestId;
+    res.hospitalId = 0;
+    res.quantity = req.quantity > 0 ? req.quantity : 1;
     strncpy(res.patientName, req.patientName, sizeof(res.patientName) - 1);
     strncpy(res.allocatedResource, req.resourceType, sizeof(res.allocatedResource) - 1);
+    strncpy(res.matchedResource, req.resourceType, sizeof(res.matchedResource) - 1);
     strncpy(res.priority, priorityToString(req.priority), sizeof(res.priority) - 1);
     getCurrentTimestamp(res.timestamp, sizeof(res.timestamp));
 
     appendLog("[Triage Process] Processing Request #%d for '%s' (Resource: '%s', Priority: %s, Qty: %d)",
-              req.requestId, req.patientName, req.resourceType, res.priority, req.quantity);
+              req.requestId, req.patientName, req.resourceType, res.priority, res.quantity);
 
     // =========================================================================
-    // STEP 1: Search available resources using Hash Map
+    // STEP 1: Search available resources using Hash Map (with Blood Compatibility)
     // =========================================================================
     char normKey[64];
-    normalizeKey(req.resourceType, normKey, sizeof(normKey));
-
-    int candidateHospitalIds[MAX_HOSPITALS];
-    int candidateCount = getHospitalsWithResource(normKey, candidateHospitalIds, MAX_HOSPITALS);
-
-    // Also check direct resource key if normalized key returned no candidates
-    if (candidateCount == 0 && strcasecmp(normKey, req.resourceType) != 0) {
-        candidateCount = getHospitalsWithResource(req.resourceType, candidateHospitalIds, MAX_HOSPITALS);
+    if (strlen(req.bloodGroup) > 0 && isBloodGroupKey(req.bloodGroup)) {
+        strncpy(normKey, req.bloodGroup, sizeof(normKey) - 1);
+        normKey[sizeof(normKey) - 1] = '\0';
+    } else {
+        normalizeKey(req.resourceType, normKey, sizeof(normKey));
     }
 
-    // Filter candidate hospitals to only those having sufficient available stock
-    int eligibleHospitals[MAX_HOSPITALS];
+    const char *searchKeys[8];
+    int numSearchKeys = 0;
+    if (isBloodGroupKey(normKey) && req.allowCompatible) {
+        numSearchKeys = getCompatibleBloodGroups(normKey, searchKeys, 8);
+    } else {
+        searchKeys[0] = normKey;
+        numSearchKeys = 1;
+    }
+
+    typedef struct {
+        int hospitalId;
+        char matchedKey[64];
+        int stock;
+        int capacity;
+        bool isExact;
+    } CandidateOption;
+
+    CandidateOption candidates[MAX_HOSPITALS];
     int eligibleCount = 0;
 
-    for (int i = 0; i < candidateCount; i++) {
-        int hId = candidateHospitalIds[i];
-        int stock = getHospitalResourceStock(normKey, hId);
-        if (stock == 0) {
-            stock = getHospitalResourceStock(req.resourceType, hId);
-        }
+    for (int k = 0; k < numSearchKeys; k++) {
+        const char *keyToTry = searchKeys[k];
+        int foundIds[MAX_HOSPITALS];
+        int foundCount = getHospitalsWithResource(keyToTry, foundIds, MAX_HOSPITALS);
 
-        if (stock >= req.quantity) {
-            eligibleHospitals[eligibleCount++] = hId;
+        for (int i = 0; i < foundCount; i++) {
+            int hId = foundIds[i];
+            int stock = getHospitalResourceStock(keyToTry, hId);
+            if (stock < res.quantity) continue;
+
+            bool alreadyListed = false;
+            for (int c = 0; c < eligibleCount; c++) {
+                if (candidates[c].hospitalId == hId) {
+                    alreadyListed = true;
+                    break;
+                }
+            }
+            if (alreadyListed) continue;
+
+            int cap = getHospitalResourceCapacity(keyToTry, hId);
+            if (cap <= 0) cap = stock;
+
+            candidates[eligibleCount].hospitalId = hId;
+            strncpy(candidates[eligibleCount].matchedKey, keyToTry, sizeof(candidates[eligibleCount].matchedKey) - 1);
+            candidates[eligibleCount].matchedKey[sizeof(candidates[eligibleCount].matchedKey) - 1] = '\0';
+            candidates[eligibleCount].stock = stock;
+            candidates[eligibleCount].capacity = cap;
+            candidates[eligibleCount].isExact = (k == 0);
+            eligibleCount++;
+            if (eligibleCount >= MAX_HOSPITALS) break;
         }
+        if (eligibleCount >= MAX_HOSPITALS) break;
     }
 
     appendLog("[Hash Map Search] Resource '%s' found at %d facility(ies) with sufficient stock (>= %d units).",
-              req.resourceType, eligibleCount, req.quantity);
+              normKey, eligibleCount, res.quantity);
 
-    // Handle case where no eligible hospital exists
+    // Handle out-of-stock case: Hold in queue (Slide 12: "Stock >= quantity? No -> Next facility or wait in queue")
     if (eligibleCount == 0) {
         strncpy(res.assignedHospital, "None", sizeof(res.assignedHospital) - 1);
         res.distance = 0;
-        strncpy(res.allocationStatus, "Failed", sizeof(res.allocationStatus) - 1);
+        res.travelTime = 0;
+        res.stockRatio = 0.0;
+        res.cost = 0.0;
+        strncpy(res.allocationStatus, "Queued", sizeof(res.allocationStatus) - 1);
+        snprintf(res.reason, sizeof(res.reason),
+                 "Insufficient stock across network for %s (%d units); held in priority queue.",
+                 normKey, res.quantity);
         g_failedCount++;
 
-        appendLog("[Allocation FAILED] No eligible hospital has '%s' with sufficient stock for patient '%s'.",
-                  req.resourceType, req.patientName);
+        appendLog("[Out of Stock -> Queued] No eligible hospital has '%s' (>= %d) for patient '%s'.",
+                  normKey, res.quantity, req.patientName);
         return res;
     }
 
     // =========================================================================
-    // STEP 2: Find nearest eligible hospitals using Dijkstra
+    // STEP 2: Compute shortest travel times & distances using Dijkstra
     // =========================================================================
     int originNode = resolvePatientOrigin(&req);
     Graph *graph = getGraph();
     dijkstra(graph, originNode);
 
-    // Sort eligible hospitals by shortest distance from patient origin (nearest first)
-    for (int i = 0; i < eligibleCount - 1; i++) {
-        for (int j = i + 1; j < eligibleCount; j++) {
-            int distI = getShortestDistance(eligibleHospitals[i]);
-            int distJ = getShortestDistance(eligibleHospitals[j]);
-            if (distJ < distI) {
-                int temp = eligibleHospitals[i];
-                eligibleHospitals[i] = eligibleHospitals[j];
-                eligibleHospitals[j] = temp;
-            }
-        }
-    }
-
-    int nearestDist = getShortestDistance(eligibleHospitals[0]);
-    appendLog("[Dijkstra Routing] Origin: Hospital #%d (%s). Nearest eligible facility: '%s' (%d km).",
-              originNode, resolveHospitalName(originNode), resolveHospitalName(eligibleHospitals[0]), nearestDist);
-
     // =========================================================================
-    // STEP 3: Build temporary Bipartite Graph for pending request
+    // STEP 3: Build Weighted Bipartite Graph (Cost = alpha * travelTime + beta * (1 - stockRatio))
     // =========================================================================
     initMatching();
+    addPatient(req.requestId, req.patientName, req.resourceType, req.priority, res.quantity);
 
-    // Left Set: Patient
-    addPatient(req.requestId, req.patientName, req.resourceType, req.priority, req.quantity);
-
-    // Right Set: Eligible Hospitals (ordered by proximity)
     for (int i = 0; i < eligibleCount; i++) {
-        int hId = eligibleHospitals[i];
-        int stock = getHospitalResourceStock(normKey, hId);
-        if (stock == 0) {
-            stock = getHospitalResourceStock(req.resourceType, hId);
-        }
+        int hId = candidates[i].hospitalId;
+        int distKm = getShortestDistance(hId);
+        int tTime = getShortestTravelTime(hId);
+        if (distKm >= INF) distKm = 999;
+        if (tTime >= INF) tTime = 999;
 
-        addHospital(hId, resolveHospitalName(hId), req.resourceType, stock);
-        addEdge(req.requestId, hId);
+        double stockRatio = (double)candidates[i].stock / (double)candidates[i].capacity;
+        if (stockRatio > 1.0) stockRatio = 1.0;
+        if (stockRatio < 0.0) stockRatio = 0.0;
+
+        double compatPenalty = candidates[i].isExact ? 0.0 : 2.5;
+        double cost = (g_alpha * (double)tTime) + (g_beta * (1.0 - stockRatio)) + compatPenalty;
+
+        addHospital(hId, resolveHospitalName(hId), candidates[i].matchedKey, candidates[i].stock);
+        addWeightedEdge(req.requestId, hId, cost, tTime, distKm, stockRatio, candidates[i].matchedKey);
     }
 
-    appendLog("[Bipartite Model] Created bipartite graph with 1 Patient and %d eligible Hospital edge(s).", eligibleCount);
-
     // =========================================================================
-    // STEP 4: Compute Maximum Bipartite Matching (Kuhn's Augmenting Path)
+    // STEP 4: Compute Min-Cost Bipartite Matching
     // =========================================================================
-    int matchedCount = maximumMatching();
+    int matchedCount = minCostBipartiteMatching();
 
     if (matchedCount > 0) {
         AllocationMatch matchPairs[1];
         getMatches(matchPairs, 1);
 
         int matchedHospitalId = matchPairs[0].hospitalId;
+        res.hospitalId = matchedHospitalId;
         strncpy(res.assignedHospital, matchPairs[0].hospitalName, sizeof(res.assignedHospital) - 1);
-        res.distance = getShortestDistance(matchedHospitalId);
+        strncpy(res.matchedResource, matchPairs[0].resourceName, sizeof(res.matchedResource) - 1);
+        res.distance = matchPairs[0].distance;
+        res.travelTime = matchPairs[0].travelTime;
+        res.stockRatio = matchPairs[0].stockRatio;
+        res.cost = matchPairs[0].cost;
         strncpy(res.allocationStatus, "Allocated", sizeof(res.allocationStatus) - 1);
+        snprintf(res.reason, sizeof(res.reason),
+                 "Min-cost match (cost=%.2f, travel=%d mins, stockRatio=%.0f%%, matched=%s).",
+                 res.cost, res.travelTime, res.stockRatio * 100.0, res.matchedResource);
         g_successfulCount++;
 
-        appendLog("[Bipartite Match] Augmenting path found: '%s' -> '%s' (Distance: %d km).",
-                  req.patientName, res.assignedHospital, res.distance);
+        appendLog("[Min-Cost Bipartite Match] '%s' -> '%s' (Time: %d mins, Dist: %d km, StockRatio: %.2f, Cost: %.2f, Resource: %s).",
+                  req.patientName, res.assignedHospital, res.travelTime, res.distance, res.stockRatio, res.cost, res.matchedResource);
 
         // =====================================================================
         // STEP 5: Update hospital inventory immediately after allocation
         // =====================================================================
-        updateInventory(matchedHospitalId, req.resourceType, req.quantity);
+        updateInventory(matchedHospitalId, res.matchedResource, res.quantity);
     } else {
         strncpy(res.assignedHospital, "None", sizeof(res.assignedHospital) - 1);
         res.distance = 0;
-        strncpy(res.allocationStatus, "Failed", sizeof(res.allocationStatus) - 1);
+        res.travelTime = 0;
+        res.stockRatio = 0.0;
+        res.cost = 0.0;
+        strncpy(res.allocationStatus, "Queued", sizeof(res.allocationStatus) - 1);
+        snprintf(res.reason, sizeof(res.reason), "No augmenting path available; queued for retry.");
         g_failedCount++;
-
-        appendLog("[Bipartite Failed] No augmenting path could be established for '%s'.", req.patientName);
     }
 
     return res;
@@ -341,7 +462,11 @@ AllocationResult allocateRequest(PatientRequest req) {
  * Orchestrates the full emergency allocation workflow for a batch of requests.
  */
 void processRequests(const PatientRequest requests[], int count) {
-    initializeAllocationEngine();
+    if (!g_engineInitialized) {
+        initializeAllocationEngine();
+    } else {
+        resetEngineKeepingGraphAndInventory();
+    }
 
     appendLog("====================================================================");
     appendLog("STARTING EMERGENCY ALLOCATION BATCH: %d REQUEST(S)", count);

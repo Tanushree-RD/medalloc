@@ -9,6 +9,11 @@ import {
   AllocationResponse,
   AnalyticsResponse,
   ApiError,
+  RouteMetrics,
+  ForecastResponseData,
+  NotificationItem,
+  InventoryItem,
+  Settings,
 } from './types';
 
 export type { AllocationPayload, AllocationResponse };
@@ -136,4 +141,109 @@ export async function allocate(data: AllocationPayload): Promise<AllocationRespo
  */
 export async function getAnalytics(): Promise<AnalyticsResponse> {
   return fetchClient<AnalyticsResponse>(ENDPOINTS.ANALYTICS);
+}
+
+export async function checkBackendHealth(): Promise<boolean> {
+  try {
+    await fetchClient<{ status?: string }>(ENDPOINTS.HEALTH, {}, 1800);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function getRoute(originId: number, destinationId: number): Promise<RouteMetrics & { success: boolean }> {
+  return fetchClient<RouteMetrics & { success: boolean }>(
+    ENDPOINTS.ROUTING_ROUTE(originId, destinationId),
+    {},
+    5000
+  );
+}
+
+export async function getForecast(refresh = false): Promise<{
+  success: boolean;
+  status: { groqConfigured: boolean; model: string; provider: string };
+  data: ForecastResponseData;
+}> {
+  return fetchClient(refresh ? ENDPOINTS.FORECAST_REFRESH : ENDPOINTS.FORECAST, {
+    method: refresh ? 'POST' : 'GET',
+  }, 10000);
+}
+
+export async function syncHmsFeedApi(updates?: unknown[]): Promise<{
+  success: boolean;
+  lastHmsSync: string;
+  syncedCount: number;
+  facilities: string[];
+}> {
+  return fetchClient(ENDPOINTS.HMS_SYNC, {
+    method: 'POST',
+    body: JSON.stringify({ updates: updates || [] }),
+  });
+}
+
+export async function getAdminOverviewApi(): Promise<{
+  success: boolean;
+  data: {
+    settings: Partial<Settings>;
+    integrations: {
+      cEngineBuilt: boolean;
+      routing: { googleMapsConfigured: boolean; provider: string; cachedRoutes: number };
+      forecasting: { groqConfigured: boolean; model: string; provider: string };
+      hmsConnectedCount: number;
+    };
+    summary: Record<string, number>;
+    notifications: NotificationItem[];
+  };
+}> {
+  return fetchClient(ENDPOINTS.ADMIN_OVERVIEW, {}, 3000);
+}
+
+export async function updateAdminSettingsApi(payload: Partial<Settings>): Promise<{ success: boolean }> {
+  return fetchClient(ENDPOINTS.ADMIN_SETTINGS, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateInventoryStockApi(id: string, stock: number): Promise<{ success: boolean; data: InventoryItem }> {
+  return fetchClient(ENDPOINTS.INVENTORY_ITEM(id), {
+    method: 'PATCH',
+    body: JSON.stringify({ stock }),
+  });
+}
+
+export async function updateBloodComponentsApi(
+  hospitalId: number,
+  bloodGroup: string,
+  components: Record<string, number>
+): Promise<{ success: boolean; data: Hospital }> {
+  return fetchClient(ENDPOINTS.BLOOD_COMPONENTS(hospitalId), {
+    method: 'POST',
+    body: JSON.stringify({ bloodGroup, components }),
+  });
+}
+
+export async function processRequestApi(id: string): Promise<{ success: boolean; data: EmergencyRequest }> {
+  return fetchClient(ENDPOINTS.REQUEST_PROCESS(id), { method: 'POST' });
+}
+
+export async function allocateExistingRequestApi(id: string): Promise<{ success: boolean; allocated: boolean; data: EmergencyRequest }> {
+  return fetchClient(ENDPOINTS.REQUEST_ALLOCATE(id), { method: 'POST' });
+}
+
+export async function completeRequestApi(id: string): Promise<{ success: boolean; data: EmergencyRequest }> {
+  return fetchClient(ENDPOINTS.REQUEST_COMPLETE(id), { method: 'POST' });
+}
+
+export async function cancelRequestApi(id: string): Promise<{ success: boolean; data: EmergencyRequest }> {
+  return fetchClient(ENDPOINTS.REQUEST_CANCEL(id), { method: 'POST' });
+}
+
+export async function getNotificationsApi(): Promise<{ success: boolean; data: NotificationItem[] }> {
+  return fetchClient(ENDPOINTS.NOTIFICATIONS, {}, 2500);
+}
+
+export async function resetBackendApi(): Promise<{ success: boolean }> {
+  return fetchClient(ENDPOINTS.ADMIN_RESET, { method: 'POST' });
 }

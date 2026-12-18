@@ -23,11 +23,15 @@
  */
 typedef struct {
     int requestId;
+    int arrivalSeq;
     char patientName[64];
     char resourceType[64];
+    char bloodGroup[16];
+    char bloodComponent[32];
     char hospital[64];
     int priority; /* 4 = Critical, 3 = High, 2 = Medium, 1 = Low */
     int quantity;
+    bool allowCompatible;
 } PatientRequest;
 
 /* Public API Functions */

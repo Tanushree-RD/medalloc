@@ -23,6 +23,9 @@ export interface EmergencyRequest {
   citizenId?: string; // owner of the request (citizen portal)
   citizenName?: string;
   resourceType: string;
+  bloodGroup?: string;
+  bloodComponent?: string;
+  medicineName?: string;
   resourceDetail: string; // e.g. "A+", "Paracetamol 500mg IV", "Adult ICU Bed"
   resource: string; // Formatted summary e.g. "A+ Blood (2 Units)"
   quantity: number;
@@ -31,6 +34,12 @@ export interface EmergencyRequest {
   emergencyReason?: string;
   assignedHospital?: string;
   distanceKm?: number;
+  travelTimeMins?: number;
+  costScore?: number;
+  stockRatio?: number;
+  matchedResource?: string;
+  reasonSelected?: string;
+  routeSource?: string;
   estimatedArrivalTime?: string;
   estimatedResponseTime?: string;
   allocationId?: string;
@@ -68,6 +77,9 @@ export interface Hospital {
   specialties?: string[];
   doctors?: Doctor[];
   bloodAvailability: Record<string, number>; // e.g. { 'A+': 12, 'O+': 25, 'B+': 14, ... }
+  bloodComponents?: Record<string, Record<string, number>>;
+  hmsConnected?: boolean;
+  lastHmsSync?: string;
   icuBeds: {
     total: number;
     occupied: number;
@@ -107,6 +119,9 @@ export interface AllocationHistoryItem {
   quantity: number;
   priority: PriorityLevel;
   distance: number;
+  travelTimeMins?: number;
+  costScore?: number;
+  stockRatio?: number;
   estimatedArrivalTime: string;
   timestamp: string;
   createdAt: number;
@@ -123,15 +138,9 @@ export interface NotificationItem {
   createdAt: number;
   read: boolean;
   severity: 'info' | 'success' | 'warning' | 'critical';
-  targetPage?:
-    | 'Dashboard'
-    | 'Emergency Requests'
-    | 'Allocation Queue'
-    | 'Hospitals'
-    | 'Inventory'
-    | 'Allocation History'
-    | 'Notifications'
-    | 'Analytics';
+  audience?: string[];
+  citizenId?: string;
+  targetPage?: string;
 }
 
 export interface LowStockAlert {
@@ -152,6 +161,10 @@ export interface Settings {
   autoOpenProcessModal: boolean;
   enableSoundEffects: boolean;
   enableAutoAlerts: boolean;
+  alpha: number;
+  beta: number;
+  allowCompatibleBlood: boolean;
+  hmsAutoSync: boolean;
 }
 
 export interface CreateRequestInput {
@@ -162,10 +175,12 @@ export interface CreateRequestInput {
   originHospital: string;
   resourceType: string;
   bloodGroup?: string;
+  bloodComponent?: string;
   medicineName?: string;
   quantity: number;
   priority: PriorityLevel;
   emergencyNotes?: string;
+  allowCompatible?: boolean;
 }
 
 export interface AllocationResultData {
@@ -173,10 +188,17 @@ export interface AllocationResultData {
   allocationId: string;
   patientName: string;
   resource: string;
+  matchedResource?: string;
   quantity: number;
   priority: PriorityLevel;
   assignedHospital: string;
   distanceKm: number;
+  travelTimeMins?: number;
+  costScore?: number;
+  stockRatio?: number;
+  routeSource?: string;
+  alpha?: number;
+  beta?: number;
   estimatedArrivalTime: string;
   timestamp: string;
   availableUnits: number;
@@ -185,6 +207,47 @@ export interface AllocationResultData {
   reasonSelected: string;
   emergencyReason: string;
   status: RequestStatus;
+  allocationStatus?: AllocationStatus;
+}
+
+export interface RouteMetrics {
+  distanceKm: number;
+  travelTimeMins: number;
+  source: string;
+  polyline: Array<[number, number]>;
+  steps: string[];
+  origin?: { id: number; name: string; latitude: number; longitude: number };
+  destination?: { id: number; name: string; latitude: number; longitude: number };
+}
+
+export interface ForecastItem {
+  id: string;
+  hospitalId: number;
+  hospitalName: string;
+  category: string;
+  resourceName: string;
+  currentStock: number;
+  minThreshold: number;
+  unit: string;
+  projectedDailyBurn: number;
+  hoursToThreshold: number;
+  daysRemaining: number;
+  riskLevel: 'Critical' | 'Elevated' | 'Stable';
+}
+
+export interface ForecastResponseData {
+  provider: string;
+  groqConfigured: boolean;
+  executiveSummary: string;
+  recommendations: string[];
+  atRiskItems: ForecastItem[];
+  projectedSeries: Array<{
+    day: string;
+    projectedDemand: number;
+    projectedBloodReserve: number;
+    projectedIcuFree: number;
+  }>;
+  generatedAt: string;
 }
 
 // -------------------------------------------------------------

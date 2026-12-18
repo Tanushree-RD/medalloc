@@ -2,6 +2,7 @@
 
 import React, { useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import {
@@ -20,6 +21,7 @@ import {
   UserRound,
 } from 'lucide-react';
 import { INITIAL_HOSPITALS } from '@/lib/initialData';
+import { LiveResourceSearch } from '@/components/landing/LiveResourceSearch';
 
 const QUEUE_PREVIEW = [
   {
@@ -129,9 +131,13 @@ export default function LandingPage() {
       <header className="sticky top-0 z-40 border-b border-black/[0.04] bg-[#fafafc]/80 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-6 lg:px-8 h-18 flex items-center justify-between gap-6">
           <Link href="/" className="flex items-center gap-3 shrink-0">
-            <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-sm shadow-emerald-600/20">
-              <span className="text-base font-semibold tracking-tighter">M</span>
-            </div>
+            <Image
+              src="/medalloc-logo.png"
+              alt="MedAlloc logo"
+              width={44}
+              height={40}
+              className="h-10 w-auto rounded-xl bg-white p-1 border border-black/[0.06] shadow-xs object-contain"
+            />
             <div>
               <span className="font-semibold text-sm tracking-tight text-slate-950 block leading-tight">
                 MedAlloc
@@ -143,6 +149,7 @@ export default function LandingPage() {
           </Link>
 
           <nav className="hidden md:flex items-center gap-7 text-xs font-medium text-slate-500">
+            <a href="#live-search" className="hover:text-slate-950 transition-colors">Live search</a>
             <a href="#roles" className="hover:text-slate-950 transition-colors">Portals</a>
             <a href="#workflow" className="hover:text-slate-950 transition-colors">How it works</a>
             <a href="#network" className="hover:text-slate-950 transition-colors">Network</a>
@@ -310,6 +317,9 @@ export default function LandingPage() {
           </div>
         </section>
 
+        {/* Live Search as the Home Screen */}
+        <LiveResourceSearch />
+
         {/* Network stats */}
         <section id="network" className="border-y border-black/[0.04] bg-white/60">
           <div className="max-w-7xl mx-auto px-6 lg:px-8 py-10 grid grid-cols-2 lg:grid-cols-4 gap-8">
@@ -337,11 +347,10 @@ export default function LandingPage() {
               Choose your portal
             </p>
             <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-0.035em] text-slate-950">
-              Two roles. One coordinated emergency network.
+              Four portals. One coordinated emergency network.
             </h2>
             <p className="text-sm sm:text-base text-slate-500 leading-relaxed">
-              MedAlloc keeps citizen services and hospital operations intentionally separate, so
-              each person sees only the tools they need.
+              Dedicated workspaces for Citizens, Hospital Staff, Blood Banks, and Regional Health Admins.
             </p>
           </div>
 
@@ -431,6 +440,64 @@ export default function LandingPage() {
                 </span>
               </div>
             </button>
+
+            <button
+              type="button"
+              onClick={() => router.push('/login?role=blood_bank')}
+              className="group text-left rounded-[2rem] bg-white border border-black/[0.06] shadow-editorial hover:shadow-editorial-hover hover:-translate-y-0.5 transition-all duration-200 p-7 sm:p-8 flex flex-col justify-between cursor-pointer"
+            >
+              <div className="space-y-4">
+                <div className="flex items-start justify-between">
+                  <div className="h-12 w-12 rounded-2xl bg-rose-600 text-white flex items-center justify-center">
+                    <Droplet className="h-5 w-5 stroke-[1.75]" />
+                  </div>
+                  <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-slate-400">
+                    For blood banks
+                  </span>
+                </div>
+                <div className="space-y-1.5">
+                  <h3 className="text-xl font-semibold tracking-tight text-slate-950">Blood Bank Desk</h3>
+                  <p className="text-sm text-slate-500 leading-relaxed">
+                    Manage Whole Blood, Packed RBC, Platelets, and Plasma reserves plus ABO/Rh donor compatibility matching.
+                  </p>
+                </div>
+              </div>
+              <div className="pt-6 flex items-center justify-between border-t border-black/[0.04] mt-6">
+                <span className="text-sm font-medium text-slate-950">Continue as Blood Bank</span>
+                <span className="h-9 w-9 rounded-full bg-rose-600 text-white flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
+                  <ArrowRight className="h-4 w-4" />
+                </span>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => router.push('/login?role=admin')}
+              className="group text-left rounded-[2rem] bg-white border border-black/[0.06] shadow-editorial hover:shadow-editorial-hover hover:-translate-y-0.5 transition-all duration-200 p-7 sm:p-8 flex flex-col justify-between cursor-pointer"
+            >
+              <div className="space-y-4">
+                <div className="flex items-start justify-between">
+                  <div className="h-12 w-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center">
+                    <Building2 className="h-5 w-5 stroke-[1.75]" />
+                  </div>
+                  <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-slate-400">
+                    For health departments
+                  </span>
+                </div>
+                <div className="space-y-1.5">
+                  <h3 className="text-xl font-semibold tracking-tight text-slate-950">Network Admin</h3>
+                  <p className="text-sm text-slate-500 leading-relaxed">
+                    Tune Min-Cost weights (α/β), trigger HMS live sync, monitor Google Maps & Groq AI, and run verification tests.
+                  </p>
+                </div>
+              </div>
+              <div className="pt-6 flex items-center justify-between border-t border-black/[0.04] mt-6">
+                <span className="text-sm font-medium text-slate-950">Continue as Admin</span>
+                <span className="h-9 w-9 rounded-full bg-blue-600 text-white flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
+                  <ArrowRight className="h-4 w-4" />
+                </span>
+              </div>
+            </button>
           </div>
         </section>
 
@@ -476,10 +543,14 @@ export default function LandingPage() {
 
       <footer className="border-t border-black/[0.04] bg-white/50">
         <div className="max-w-7xl mx-auto px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-          <div className="flex items-center gap-2">
-            <div className="h-6 w-6 rounded-md bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-[10px] font-semibold">
-              M
-            </div>
+          <div className="flex items-center gap-2.5">
+            <Image
+              src="/medalloc-logo.png"
+              alt="MedAlloc logo"
+              width={32}
+              height={28}
+              className="h-7 w-auto rounded-md bg-white p-0.5 border border-black/[0.06] object-contain"
+            />
             <span>MedAlloc · Emergency resource coordination</span>
           </div>
           <div className="flex items-center gap-5">

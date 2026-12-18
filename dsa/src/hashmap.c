@@ -196,6 +196,12 @@ int getHospitalResourceStock(const char *key, int hospitalId) {
             entry = searchHospitalResource("A+", hospitalId);
         } else if (strcasecmp(key, "ICU Bed") == 0 || strcasecmp(key, "ICU Beds") == 0) {
             entry = searchHospitalResource("ICU_BEDS", hospitalId);
+        } else if (strcasecmp(key, "Medical Oxygen") == 0 || strcasecmp(key, "Oxygen") == 0) {
+            entry = searchHospitalResource("Medical Oxygen 50L", hospitalId);
+        } else if (strcasecmp(key, "Paracetamol") == 0) {
+            entry = searchHospitalResource("Paracetamol (500mg IV)", hospitalId);
+        } else if (strcasecmp(key, "Ceftriaxone") == 0) {
+            entry = searchHospitalResource("Ceftriaxone (1g)", hospitalId);
         }
     }
     if (!entry) return 0;
@@ -204,6 +210,40 @@ int getHospitalResourceStock(const char *key, int hospitalId) {
     if (entry->medicineStock > 0) return entry->medicineStock;
     if (entry->availableBeds > 0) return entry->availableBeds;
     return 0;
+}
+
+int getHospitalResourceCapacity(const char *key, int hospitalId) {
+    ResourceEntry *entry = searchHospitalResource(key, hospitalId);
+    if (!entry) {
+        if (strcasecmp(key, "A+ Blood") == 0 || strcasecmp(key, "Blood") == 0) {
+            entry = searchHospitalResource("A+", hospitalId);
+        } else if (strcasecmp(key, "ICU Bed") == 0 || strcasecmp(key, "ICU Beds") == 0) {
+            entry = searchHospitalResource("ICU_BEDS", hospitalId);
+        }
+    }
+    if (!entry) return 0;
+    if (entry->maxCapacity > 0) return entry->maxCapacity;
+    int stock = getHospitalResourceStock(key, hospitalId);
+    return (stock > 0) ? stock : 1;
+}
+
+void setHospitalResourceRecord(const char *key, int hospitalId, const char *hospitalName,
+                               int stock, int maxCapacity, bool isBlood, bool isBed) {
+    ResourceEntry entry = {0};
+    strncpy(entry.key, key, sizeof(entry.key) - 1);
+    entry.hospitalId = hospitalId;
+    strncpy(entry.hospitalName, hospitalName, sizeof(entry.hospitalName) - 1);
+    entry.maxCapacity = (maxCapacity > 0) ? maxCapacity : (stock > 0 ? stock : 1);
+    if (isBlood) {
+        strncpy(entry.bloodGroup, key, sizeof(entry.bloodGroup) - 1);
+        entry.bloodUnits = stock;
+    } else if (isBed) {
+        entry.availableBeds = stock;
+    } else {
+        strncpy(entry.medicineName, key, sizeof(entry.medicineName) - 1);
+        entry.medicineStock = stock;
+    }
+    insert(entry);
 }
 
 /**
@@ -357,18 +397,20 @@ static void insertBlood(int hospitalId, const char *hospitalName, const char *gr
     strncpy(entry.hospitalName, hospitalName, sizeof(entry.hospitalName) - 1);
     strncpy(entry.bloodGroup, group, sizeof(entry.bloodGroup) - 1);
     entry.bloodUnits = units;
+    entry.maxCapacity = (units > 40) ? units : 40;
     insert(entry);
 }
 
 /**
  * Inserts an ICU bed availability record for a facility.
  */
-static void insertBeds(int hospitalId, const char *hospitalName, int beds) {
+static void insertBeds(int hospitalId, const char *hospitalName, int beds, int totalBeds) {
     ResourceEntry entry = {0};
     strncpy(entry.key, "ICU_BEDS", sizeof(entry.key) - 1);
     entry.hospitalId = hospitalId;
     strncpy(entry.hospitalName, hospitalName, sizeof(entry.hospitalName) - 1);
     entry.availableBeds = beds;
+    entry.maxCapacity = (totalBeds > 0) ? totalBeds : (beds > 0 ? beds : 1);
     insert(entry);
 
     /* User facing alias for the same bed pool */
@@ -377,6 +419,7 @@ static void insertBeds(int hospitalId, const char *hospitalName, int beds) {
     alias.hospitalId = hospitalId;
     strncpy(alias.hospitalName, hospitalName, sizeof(alias.hospitalName) - 1);
     alias.availableBeds = beds;
+    alias.maxCapacity = entry.maxCapacity;
     insert(alias);
 }
 
@@ -384,158 +427,73 @@ static void insertBeds(int hospitalId, const char *hospitalName, int beds) {
  * Inserts a stocked equipment / medicine record for a facility.
  */
 static void insertStock(int hospitalId, const char *hospitalName, const char *key,
-                        const char *label, int units) {
+                        const char *label, int units, int maxCap) {
     ResourceEntry entry = {0};
     strncpy(entry.key, key, sizeof(entry.key) - 1);
     entry.hospitalId = hospitalId;
     strncpy(entry.hospitalName, hospitalName, sizeof(entry.hospitalName) - 1);
     strncpy(entry.medicineName, label, sizeof(entry.medicineName) - 1);
     entry.medicineStock = units;
+    entry.maxCapacity = (maxCap > units) ? maxCap : (units > 0 ? units : 1);
     insert(entry);
 }
 
 /**
- * Populates the hash map with the baseline inventory of the 8 Karnataka
- * facilities participating in the MedAlloc network.
+ * Populates the hash map with the baseline inventory of the 7 Mangaluru
+ * facilities participating in the MedAlloc network (matching client/lib/initialData.ts).
  */
 void populateSampleInventory(void) {
     initHashMap();
 
-    /* 1. Bangalore Medical College & Victoria Hospital (dispatch hub) */
-    insertBlood(1, "Bangalore Medical College & Victoria Hospital", "A+", 46);
-    insertBlood(1, "Bangalore Medical College & Victoria Hospital", "O-", 18);
-    insertBlood(1, "Bangalore Medical College & Victoria Hospital", "AB+", 22);
-    insertBeds(1, "Bangalore Medical College & Victoria Hospital", 16);
-    insertStock(1, "Bangalore Medical College & Victoria Hospital", "Paracetamol",
-                "Paracetamol (500mg IV)", 640);
-    insertStock(1, "Bangalore Medical College & Victoria Hospital", "Oxygen Cylinder",
-                "Medical Oxygen 50L", 120);
-    insertStock(1, "Bangalore Medical College & Victoria Hospital", "Medical Oxygen 50L",
-                "Medical Oxygen 50L", 120);
-    insertStock(1, "Bangalore Medical College & Victoria Hospital", "Ventilator",
-                "Mechanical Ventilator", 42);
-
-    /* 2. Bowring & Lady Bowring Hospital */
-    insertBlood(2, "Bowring & Lady Bowring Hospital", "A+", 28);
-    insertBlood(2, "Bowring & Lady Bowring Hospital", "O-", 11);
-    insertBeds(2, "Bowring & Lady Bowring Hospital", 8);
-    insertStock(2, "Bowring & Lady Bowring Hospital", "Paracetamol",
-                "Paracetamol (500mg IV)", 420);
-    insertStock(2, "Bowring & Lady Bowring Hospital", "Oxygen Cylinder",
-                "Medical Oxygen 50L", 75);
-    insertStock(2, "Bowring & Lady Bowring Hospital", "Medical Oxygen 50L",
-                "Medical Oxygen 50L", 75);
-    insertStock(2, "Bowring & Lady Bowring Hospital", "Ventilator",
-                "Mechanical Ventilator", 18);
-
-    /* 3. St. John's Medical College Hospital */
-    insertBlood(3, "St. John's Medical College Hospital", "A+", 34);
-    insertBlood(3, "St. John's Medical College Hospital", "O-", 14);
-    insertBlood(3, "St. John's Medical College Hospital", "AB+", 18);
-    insertBeds(3, "St. John's Medical College Hospital", 12);
-    insertStock(3, "St. John's Medical College Hospital", "Paracetamol",
-                "Paracetamol (500mg IV)", 480);
-    insertStock(3, "St. John's Medical College Hospital", "Oxygen Cylinder",
-                "Medical Oxygen 50L", 90);
-    insertStock(3, "St. John's Medical College Hospital", "Medical Oxygen 50L",
-                "Medical Oxygen 50L", 90);
-    insertStock(3, "St. John's Medical College Hospital", "Ventilator",
-                "Mechanical Ventilator", 26);
-
-    /* 4. JSS Medical College Hospital, Mysuru */
-    insertBlood(4, "JSS Medical College Hospital", "A+", 30);
-    insertBlood(4, "JSS Medical College Hospital", "O-", 12);
-    insertBeds(4, "JSS Medical College Hospital", 14);
-    insertStock(4, "JSS Medical College Hospital", "Paracetamol",
-                "Paracetamol (500mg IV)", 360);
-    insertStock(4, "JSS Medical College Hospital", "Oxygen Cylinder",
-                "Medical Oxygen 50L", 85);
-    insertStock(4, "JSS Medical College Hospital", "Medical Oxygen 50L",
-                "Medical Oxygen 50L", 85);
-    insertStock(4, "JSS Medical College Hospital", "Ventilator",
-                "Mechanical Ventilator", 24);
-
-    /* 5. Kasturba Medical College Hospital, Mangaluru */
-    insertBlood(5, "Kasturba Medical College Hospital", "A+", 26);
-    insertBlood(5, "Kasturba Medical College Hospital", "O-", 10);
-    insertBeds(5, "Kasturba Medical College Hospital", 8);
-    insertStock(5, "Kasturba Medical College Hospital", "Paracetamol",
-                "Paracetamol (500mg IV)", 300);
-    insertStock(5, "Kasturba Medical College Hospital", "Oxygen Cylinder",
-                "Medical Oxygen 50L", 60);
-    insertStock(5, "Kasturba Medical College Hospital", "Medical Oxygen 50L",
-                "Medical Oxygen 50L", 60);
-    insertStock(5, "Kasturba Medical College Hospital", "Ventilator",
-                "Mechanical Ventilator", 20);
-
-    /* 6. Karnataka Institute of Medical Sciences, Hubballi */
-    insertBlood(6, "Karnataka Institute of Medical Sciences", "A+", 24);
-    insertBlood(6, "Karnataka Institute of Medical Sciences", "O-", 9);
-    insertBeds(6, "Karnataka Institute of Medical Sciences", 6);
-    insertStock(6, "Karnataka Institute of Medical Sciences", "Paracetamol",
-                "Paracetamol (500mg IV)", 280);
-    insertStock(6, "Karnataka Institute of Medical Sciences", "Oxygen Cylinder",
-                "Medical Oxygen 50L", 55);
-    insertStock(6, "Karnataka Institute of Medical Sciences", "Medical Oxygen 50L",
-                "Medical Oxygen 50L", 55);
-    insertStock(6, "Karnataka Institute of Medical Sciences", "Ventilator",
-                "Mechanical Ventilator", 18);
-
-    /* 7. Belagavi Institute of Medical Sciences */
-    insertBlood(7, "Belagavi Institute of Medical Sciences", "A+", 22);
-    insertBlood(7, "Belagavi Institute of Medical Sciences", "O-", 8);
-    insertBeds(7, "Belagavi Institute of Medical Sciences", 6);
-    insertStock(7, "Belagavi Institute of Medical Sciences", "Paracetamol",
-                "Paracetamol (500mg IV)", 240);
-    insertStock(7, "Belagavi Institute of Medical Sciences", "Oxygen Cylinder",
-                "Medical Oxygen 50L", 45);
-    insertStock(7, "Belagavi Institute of Medical Sciences", "Medical Oxygen 50L",
-                "Medical Oxygen 50L", 45);
-    insertStock(7, "Belagavi Institute of Medical Sciences", "Ventilator",
-                "Mechanical Ventilator", 15);
-
-    /* 8. Gulbarga Institute of Medical Sciences, Kalaburagi */
-    insertBlood(8, "Gulbarga Institute of Medical Sciences", "A+", 20);
-    insertBlood(8, "Gulbarga Institute of Medical Sciences", "O-", 6);
-    insertBeds(8, "Gulbarga Institute of Medical Sciences", 4);
-    insertStock(8, "Gulbarga Institute of Medical Sciences", "Paracetamol",
-                "Paracetamol (500mg IV)", 210);
-    insertStock(8, "Gulbarga Institute of Medical Sciences", "Oxygen Cylinder",
-                "Medical Oxygen 50L", 40);
-    insertStock(8, "Gulbarga Institute of Medical Sciences", "Medical Oxygen 50L",
-                "Medical Oxygen 50L", 40);
-    insertStock(8, "Gulbarga Institute of Medical Sciences", "Ventilator",
-                "Mechanical Ventilator", 12);
-
-    /* Direct user-facing aliases for generic blood requests */
-    static const int aliasHospitals[] = {1, 2, 3, 4, 5, 6, 7, 8};
-    static const int aliasUnits[] = {46, 28, 34, 30, 26, 24, 22, 20};
-    static const char *aliasNames[] = {
-        "Bangalore Medical College & Victoria Hospital",
-        "Bowring & Lady Bowring Hospital",
-        "St. John's Medical College Hospital",
-        "JSS Medical College Hospital",
-        "Kasturba Medical College Hospital",
-        "Karnataka Institute of Medical Sciences",
-        "Belagavi Institute of Medical Sciences",
-        "Gulbarga Institute of Medical Sciences"
+    static const int hIds[7] = {1, 2, 3, 4, 5, 6, 7};
+    static const char *hNames[7] = {
+        "Indiana Hospital & Heart Institute",
+        "KMC Hospital (Hampankatta & Attavar)",
+        "A.J. Hospital & Research Centre",
+        "Father Muller Hospital",
+        "Yenepoya Speciality Hospital",
+        "Justice K.S. Hegde Charitable Hospital",
+        "Unity Hospital"
     };
+    static const char *bGroups[8] = {"A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"};
+    static const int bloodStock[7][8] = {
+        {34, 12, 28, 10, 16, 5, 38, 14}, /* Indiana */
+        {30, 10, 26,  9, 14, 4, 34, 12}, /* KMC */
+        {28,  9, 24,  8, 13, 4, 30, 11}, /* A.J. */
+        {24,  8, 22,  7, 12, 3, 28, 10}, /* Father Muller */
+        {20,  7, 18,  6, 10, 3, 24,  8}, /* Yenepoya */
+        {26,  8, 22,  7, 12, 4, 30, 10}, /* K.S. Hegde */
+        {18,  6, 16,  5,  9, 2, 22,  7}  /* Unity */
+    };
+    static const int icuAvail[7] = {12, 11, 9, 6, 6, 11, 5};
+    static const int icuTotal[7] = {64, 72, 56, 48, 36, 60, 32};
+    static const int paraStock[7] = {520, 480, 440, 380, 320, 420, 300};
+    static const int ceftStock[7] = {310, 290, 260, 220, 180, 240, 170};
+    static const int oxyStock[7]  = {88, 80, 72, 64, 54, 70, 48};
+    static const int ventStock[7] = {26, 24, 20, 16, 14, 18, 12};
+    static const int ambStock[7]  = {5, 6, 4, 3, 3, 5, 2};
 
-    for (int i = 0; i < (int)(sizeof(aliasHospitals) / sizeof(aliasHospitals[0])); i++) {
-        ResourceEntry generic = {0};
-        strncpy(generic.key, "Blood", sizeof(generic.key) - 1);
-        generic.hospitalId = aliasHospitals[i];
-        strncpy(generic.hospitalName, aliasNames[i], sizeof(generic.hospitalName) - 1);
-        strncpy(generic.bloodGroup, "A+", sizeof(generic.bloodGroup) - 1);
-        generic.bloodUnits = aliasUnits[i];
-        insert(generic);
+    for (int i = 0; i < 7; i++) {
+        int id = hIds[i];
+        const char *name = hNames[i];
 
-        ResourceEntry labelled = {0};
-        strncpy(labelled.key, "A+ Blood", sizeof(labelled.key) - 1);
-        labelled.hospitalId = aliasHospitals[i];
-        strncpy(labelled.hospitalName, aliasNames[i], sizeof(labelled.hospitalName) - 1);
-        strncpy(labelled.bloodGroup, "A+", sizeof(labelled.bloodGroup) - 1);
-        labelled.bloodUnits = aliasUnits[i];
-        insert(labelled);
+        for (int g = 0; g < 8; g++) {
+            insertBlood(id, name, bGroups[g], bloodStock[i][g]);
+        }
+        insertBeds(id, name, icuAvail[i], icuTotal[i]);
+        insertStock(id, name, "Paracetamol", "Paracetamol (500mg IV)", paraStock[i], 600);
+        insertStock(id, name, "Paracetamol (500mg IV)", "Paracetamol (500mg IV)", paraStock[i], 600);
+        insertStock(id, name, "Ceftriaxone", "Ceftriaxone (1g)", ceftStock[i], 350);
+        insertStock(id, name, "Ceftriaxone (1g)", "Ceftriaxone (1g)", ceftStock[i], 350);
+        insertStock(id, name, "Insulin", "Insulin (Regular)", 40 + (6 - i) * 5, 100);
+        insertStock(id, name, "Oxygen Cylinder", "Medical Oxygen 50L", oxyStock[i], 100);
+        insertStock(id, name, "Medical Oxygen 50L", "Medical Oxygen 50L", oxyStock[i], 100);
+        insertStock(id, name, "Medical Oxygen", "Medical Oxygen 50L", oxyStock[i], 100);
+        insertStock(id, name, "Ventilator", "Mechanical Ventilator", ventStock[i], 30);
+        insertStock(id, name, "Ambulance", "ALS Rapid Response", ambStock[i], 10);
+
+        /* Direct aliases for generic blood requests */
+        insertBlood(id, name, "Blood", bloodStock[i][0]);
+        insertBlood(id, name, "A+ Blood", bloodStock[i][0]);
     }
 }

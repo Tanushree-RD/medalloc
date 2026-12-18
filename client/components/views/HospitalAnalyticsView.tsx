@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Bar,
   BarChart,
   CartesianGrid,
   Cell,
+  Line,
+  LineChart,
   Pie,
   PieChart,
   ResponsiveContainer,
@@ -24,9 +26,13 @@ import {
   Droplet,
   Package,
   PieChart as PieIcon,
+  RefreshCw,
+  Sparkles,
   TrendingUp,
 } from 'lucide-react';
 import { useMedAlloc } from '@/context/MedAllocContext';
+import { getForecast } from '@/lib/api';
+import { ForecastResponseData } from '@/lib/types';
 
 const STATUS_COLORS: Record<string, string> = {
   Submitted: '#a3a3a3',
@@ -38,8 +44,88 @@ const STATUS_COLORS: Record<string, string> = {
 
 const RESOURCE_COLORS = ['#171717', '#10b981', '#3b82f6', '#f59e0b', '#a3a3a3', '#f43f5e'];
 
-export function HospitalAnalyticsView() {
-  const { requests, hospitals, inventory, allocationHistory, lowStockAlerts } = useMedAlloc();
+export function HospitalAnalyticsView({
+  initialFocusForecast = false,
+}: {
+  initialFocusForecast?: boolean;
+}) {
+  const { requests, hospitals, inventory, allocationHistory, lowStockAlerts, backendConnected } =
+    useMedAlloc();
+  const [forecast, setForecast] = useState<ForecastResponseData | null>(null);
+  const [forecastLoading, setForecastLoading] = useState(false);
+
+  const loadForecast = async (refresh = false) => {
+    setForecastLoading(true);
+    try {
+      if (backendConnected) {
+        const res = await getForecast(refresh);
+        setForecast(res.data);
+      } else {
+        // Local burn-rate fallback
+        const sortedRisks = [...inventory]
+          .map((item) => {
+            const dailyBurn = item.category === 'Blood' ? 4 : item.category === 'ICU Beds' ? 2 : 18;
+            const hoursToThreshold = Math.max(4, Math.round((item.stock / dailyBurn) * 24));
+            return {
+              id: item.id,
+              hospitalId: item.hospitalId,
+              hospitalName: item.hospitalName,
+              category: item.category,
+              resourceName: item.name,
+              currentStock: item.stock,
+              minThreshold: item.minThreshold,
+              unit: item.unit,
+              projectedDailyBurn: dailyBurn,
+              hoursToThreshold,
+              daysRemaining: Math.round((hoursToThreshold / 24) * 10) / 10,
+              riskLevel: (item.stock <= Math.floor(item.minThreshold / 2)
+                ? 'Critical'
+                : item.stock <= item.minThreshold
+                ? 'Elevated'
+                : 'Stable') as 'Critical' | 'Elevated' | 'Stable',
+            };
+          })
+          .sort((a, b) => a.hoursToThreshold - b.hoursToThreshold)
+          .slice(0, 6);
+
+        const totalBlood = hospitals.reduce(
+          (sum, h) => sum + Object.values(h.bloodAvailability || {}).reduce((a, b) => a + b, 0),
+          0
+        );
+        const totalIcu = hospitals.reduce((sum, h) => sum + h.icuBeds.available, 0);
+
+        setForecast({
+          provider: 'Local Burn-Rate Forecaster',
+          groqConfigured: false,
+          executiveSummary: `${sortedRisks.filter((r) => r.riskLevel !== 'Stable').length} lines face elevated stockout risk over the next 72 hours.`,
+          recommendations: [
+            'Prioritize O- and A+ replenishment at Unity Hospital and Father Muller Hospital.',
+            'Route non-critical ICU admissions away from facilities with < 7 beds available.',
+            'Connect Express backend with GROQ_API_KEY for live LLM supply-chain forecasting.',
+          ],
+          atRiskItems: sortedRisks,
+          projectedSeries: ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7'].map(
+            (day, i) => ({
+              day,
+              projectedDemand: 18 + i * 4,
+              projectedBloodReserve: Math.max(0, totalBlood - i * 16),
+              projectedIcuFree: Math.max(0, totalIcu - i * 2),
+            })
+          ),
+          generatedAt: new Date().toISOString(),
+        });
+      }
+    } catch {
+      // ignore
+    } finally {
+      setForecastLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadForecast(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [backendConnected]);
 
   const metrics = useMemo(() => {
     const totalRequests = requests.length;
@@ -540,6 +626,114 @@ export function HospitalAnalyticsView() {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* Demand & Shortage Forecasting (Slide 16 LATER + Groq AI) */}
+      <section
+        id="forecasting"
+        className={`rounded-2xl bg-white border shadow-editorial-sm p-5 sm:p-6 space-y-5 ${
+          initialFocusForecast ? 'border-emerald-300 ring-2 ring-emerald-500/15' : 'border-black/[0.04]'
+        }`}
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-violet-700">
+              <Sparkles className="h-3.5 w-3.5" />
+              Demand & Shortage Forecasting · {forecast?.provider || 'Loading...'}
+            </div>
+            <h2 className="text-base sm:text-lg font-semibold tracking-tight text-slate-950 mt-1">
+              7-Day Reserve Projection & Stockout Risk
+            </h2>
+          </div>
+
+          <button
+            onClick={() => loadForecast(true)}
+            disabled={forecastLoading}
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-slate-950 hover:bg-slate-800 text-white text-xs font-semibold self-start sm:self-auto"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${forecastLoading ? 'animate-spin' : ''}`} />
+            {forecastLoading ? 'Forecasting...' : 'Refresh Forecast'}
+          </button>
+        </div>
+
+        {forecast && (
+          <>
+            <div className="rounded-xl bg-slate-50 border border-slate-200/70 p-4 space-y-2">
+              <p className="text-xs font-medium text-slate-900">{forecast.executiveSummary}</p>
+              <ul className="space-y-1 text-[11px] text-slate-600 list-disc list-inside">
+                {forecast.recommendations.map((rec, idx) => (
+                  <li key={idx}>{rec}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="grid lg:grid-cols-2 gap-6 items-start">
+              <div className="h-60">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={forecast.projectedSeries}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                    <XAxis dataKey="day" tick={{ fontSize: 11 }} />
+                    <YAxis tick={{ fontSize: 11 }} />
+                    <Tooltip />
+                    <Line
+                      type="monotone"
+                      dataKey="projectedBloodReserve"
+                      name="Projected Blood Reserve"
+                      stroke="#e11d48"
+                      strokeWidth={2}
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="projectedDemand"
+                      name="Projected Demand"
+                      stroke="#2563eb"
+                      strokeWidth={2}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+
+              <div className="overflow-x-auto border border-slate-100 rounded-xl">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500">
+                    <tr>
+                      <th className="px-3 py-2.5">Facility</th>
+                      <th className="px-3 py-2.5">Resource</th>
+                      <th className="px-3 py-2.5">Stock</th>
+                      <th className="px-3 py-2.5">Runway</th>
+                      <th className="px-3 py-2.5">Risk</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {forecast.atRiskItems.slice(0, 5).map((item) => (
+                      <tr key={item.id}>
+                        <td className="px-3 py-2 font-medium text-slate-800 truncate max-w-[140px]">
+                          {item.hospitalName}
+                        </td>
+                        <td className="px-3 py-2 text-slate-600">{item.resourceName}</td>
+                        <td className="px-3 py-2 font-mono">{item.currentStock}</td>
+                        <td className="px-3 py-2 font-mono">{item.daysRemaining}d</td>
+                        <td className="px-3 py-2">
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                              item.riskLevel === 'Critical'
+                                ? 'bg-rose-50 text-rose-700'
+                                : item.riskLevel === 'Elevated'
+                                ? 'bg-amber-50 text-amber-700'
+                                : 'bg-emerald-50 text-emerald-700'
+                            }`}
+                          >
+                            {item.riskLevel}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </>
+        )}
       </section>
     </div>
   );

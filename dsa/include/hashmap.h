@@ -26,6 +26,7 @@ typedef struct {
     char medicineName[64];   /* Emergency medication name */
     int medicineStock;       /* Units of medicine in inventory */
     int availableBeds;       /* Number of available ICU/general beds */
+    int maxCapacity;         /* Baseline capacity used to compute stock ratio */
 } ResourceEntry;
 
 /**
@@ -126,6 +127,8 @@ ResourceEntry *searchHospitalResource(const char *key, int hospitalId);
  * @return Available units in stock, or 0 if not found
  */
 int getHospitalResourceStock(const char *key, int hospitalId);
+int getHospitalResourceCapacity(const char *key, int hospitalId);
+void setHospitalResourceRecord(const char *key, int hospitalId, const char *hospitalName, int stock, int maxCapacity, bool isBlood, bool isBed);
 
 /**
  * Decrements the stock quantity for a resource at a hospital.

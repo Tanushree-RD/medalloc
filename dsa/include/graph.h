@@ -32,6 +32,7 @@ typedef struct {
 typedef struct EdgeNode {
     int targetHospitalId;       /* ID of connected destination hospital */
     int distance;               /* Road travel distance in kilometers */
+    int travelTime;             /* Estimated road travel time in minutes */
     struct EdgeNode *next;      /* Next adjacent edge in adjacency list */
 } EdgeNode;
 
@@ -71,6 +72,7 @@ void addHospitalVertex(int id, const char *name, float latitude, float longitude
  * @param distance Road distance in kilometers
  */
 void addRoad(int source, int destination, int distance);
+void addRoadWithTime(int source, int destination, int distance, int travelTime);
 
 /**
  * Prints the hospital network and adjacency list connections to stderr.

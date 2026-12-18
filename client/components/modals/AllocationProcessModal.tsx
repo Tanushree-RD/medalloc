@@ -262,24 +262,35 @@ export function AllocationProcessModal({
 
                       {/* Step 4: Best Hospital Matched Details */}
                       {step.id === 4 && (
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                          <div>
-                            <span className="text-slate-400 block text-[11px]">Matched Facility</span>
-                            <span className="text-slate-900 font-medium">{data.assignedHospital}</span>
+                        <div className="space-y-3">
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div>
+                              <span className="text-slate-400 block text-[11px]">Matched Facility</span>
+                              <span className="text-slate-900 font-medium">{data.assignedHospital}</span>
+                            </div>
+                            <div>
+                              <span className="text-slate-400 block text-[11px]">Resource Reserved</span>
+                              <span className="text-emerald-600 font-medium">
+                                {'matchedResource' in data && data.matchedResource
+                                  ? `${data.matchedResource} (${quantity})`
+                                  : `${quantity} Units`}
+                              </span>
+                            </div>
+                            <div>
+                              <span className="text-slate-400 block text-[11px]">Remaining Stock</span>
+                              <span className="text-slate-900 font-mono">{remainingUnits} Units</span>
+                            </div>
+                            <div>
+                              <span className="text-slate-400 block text-[11px]">Min-Cost Score</span>
+                              <span className="text-slate-900 font-mono">
+                                {'costScore' in data && data.costScore !== undefined
+                                  ? data.costScore.toFixed(2)
+                                  : 'Optimal'}
+                              </span>
+                            </div>
                           </div>
-                          <div>
-                            <span className="text-slate-400 block text-[11px]">Resource Reserved</span>
-                            <span className="text-emerald-600 font-medium">{quantity} Units</span>
-                          </div>
-                          <div>
-                            <span className="text-slate-400 block text-[11px]">Remaining Stock</span>
-                            <span className="text-slate-900 font-mono">{remainingUnits} Units</span>
-                          </div>
-                          <div>
-                            <span className="text-slate-400 block text-[11px]">Selection Rationale</span>
-                            <span className="text-slate-700 block truncate">
-                              {data.reasonSelected || 'Lowest transit delay with guaranteed reserve.'}
-                            </span>
+                          <div className="rounded-xl bg-white border border-black/[0.05] px-3 py-2 text-[11px] font-mono text-slate-600">
+                            cost = α·travelTime + β·(1 − stockRatio) · {data.reasonSelected || 'Lowest cost pairing selected.'}
                           </div>
                         </div>
                       )}
@@ -379,11 +390,11 @@ export function AllocationProcessModal({
                 {/* 4. Bipartite Matching */}
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-slate-900">4. Bipartite Matching & Network Flow</span>
-                    <span className="font-mono text-[10px] bg-slate-200/80 px-2 py-0.5 rounded text-slate-700 font-medium">O(V · E)</span>
+                    <span className="font-semibold text-slate-900">4. Min-Cost Bipartite Matching</span>
+                    <span className="font-mono text-[10px] bg-slate-200/80 px-2 py-0.5 rounded text-slate-700 font-medium">Polynomial</span>
                   </div>
                   <p className="text-slate-500 leading-relaxed">
-                    Solves multi-facility supply constraints to guarantee that scarce blood units and ICU beds are allocated to maximize patient survival.
+                    Minimizes cost = α · travelTime + β · (1 − stockRatio) across competing requests and facilities.
                   </p>
                 </div>
               </div>

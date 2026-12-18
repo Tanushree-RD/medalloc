@@ -1,12 +1,20 @@
 const express = require('express');
-const { getRequests, createRequest } = require('../controllers/requestController');
+const {
+  getRequests,
+  createRequest,
+  processRequest,
+  allocateExistingRequest,
+  completeRequest,
+  cancelRequest
+} = require('../controllers/requestController');
 
 const router = express.Router();
 
-// GET /api/requests
 router.get('/', getRequests);
-
-// POST /api/requests
 router.post('/', createRequest);
+router.post('/:id/process', processRequest);
+router.post('/:id/allocate', allocateExistingRequest);
+router.post('/:id/complete', completeRequest);
+router.post('/:id/cancel', cancelRequest);
 
 module.exports = router;

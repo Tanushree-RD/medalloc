@@ -26,6 +26,9 @@ static int compareRequests(const PatientRequest *a, const PatientRequest *b) {
     if (a->priority != b->priority) {
         return a->priority - b->priority;
     }
+    if (a->arrivalSeq != b->arrivalSeq && a->arrivalSeq > 0 && b->arrivalSeq > 0) {
+        return b->arrivalSeq - a->arrivalSeq;
+    }
     // Tie-breaker: earlier request ID gets higher precedence
     return b->requestId - a->requestId;
 }
@@ -151,7 +154,7 @@ void enqueue(PatientRequest request) {
 PatientRequest dequeue(void) {
     if (isEmpty()) {
         fprintf(stderr, "[PriorityQueue Warning] Dequeue called on empty queue\n");
-        PatientRequest empty = { 0, "", "", "", 0, 0 };
+        PatientRequest empty = {0};
         return empty;
     }
 
@@ -174,7 +177,7 @@ PatientRequest dequeue(void) {
  */
 PatientRequest peek(void) {
     if (isEmpty()) {
-        PatientRequest empty = { 0, "", "", "", 0, 0 };
+        PatientRequest empty = {0};
         return empty;
     }
     return g_queue.data[0];

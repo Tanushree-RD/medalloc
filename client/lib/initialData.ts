@@ -297,6 +297,25 @@ export const MANGALORE_FACILITIES: FacilitySeed[] = [
   },
 ];
 
+function buildBloodComponents(
+  bloodAvailability: Record<string, number>
+): Record<string, Record<string, number>> {
+  const result: Record<string, Record<string, number>> = {};
+  Object.entries(bloodAvailability).forEach(([group, total]) => {
+    const whole = Math.max(1, Math.round(total * 0.35));
+    const prbc = Math.max(1, Math.round(total * 0.35));
+    const platelets = Math.max(0, Math.round(total * 0.15));
+    const plasma = Math.max(0, total - whole - prbc - platelets);
+    result[group] = {
+      'Whole Blood': whole,
+      'Packed RBC': prbc,
+      Platelets: platelets,
+      Plasma: plasma,
+    };
+  });
+  return result;
+}
+
 export const INITIAL_HOSPITALS: Hospital[] = MANGALORE_FACILITIES.map((facility) => ({
   id: facility.id,
   name: facility.name,
@@ -316,6 +335,9 @@ export const INITIAL_HOSPITALS: Hospital[] = MANGALORE_FACILITIES.map((facility)
   doctors: getDoctorsForHospital(facility.id),
   contact: FACILITY_CONTACT,
   bloodAvailability: facility.bloodAvailability,
+  bloodComponents: buildBloodComponents(facility.bloodAvailability),
+  hmsConnected: true,
+  lastHmsSync: new Date().toISOString(),
   icuBeds: facility.icuBeds,
   medicines: facility.medicines,
   ambulances: facility.ambulances,
@@ -734,4 +756,8 @@ export const INITIAL_SETTINGS: Settings = {
   autoOpenProcessModal: true,
   enableSoundEffects: false,
   enableAutoAlerts: true,
+  alpha: 1.0,
+  beta: 10.0,
+  allowCompatibleBlood: true,
+  hmsAutoSync: true,
 };

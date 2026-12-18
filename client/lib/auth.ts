@@ -5,7 +5,7 @@
  * session is persisted to browser storage so a refresh keeps the user signed in.
  */
 
-export type UserRole = 'citizen' | 'hospital';
+export type UserRole = 'citizen' | 'hospital' | 'blood_bank' | 'admin';
 
 export interface AuthUser {
   id: string;
@@ -30,11 +30,15 @@ export const AUTH_STORAGE_KEY = 'medalloc_auth_session_v2';
 export const ACCESS_KEYS: Record<UserRole, string> = {
   citizen: 'citizen2026',
   hospital: 'hospital2026',
+  blood_bank: 'bloodbank2026',
+  admin: 'admin2026',
 };
 
 export const ROLE_LABELS: Record<UserRole, string> = {
   citizen: 'Citizen / Patient',
   hospital: 'Hospital Staff',
+  blood_bank: 'Blood Bank',
+  admin: 'Network Admin',
 };
 
 export const PORTAL_ACCOUNTS: PortalAccount[] = [
@@ -101,6 +105,32 @@ export const PORTAL_ACCOUNTS: PortalAccount[] = [
     title: 'Triage Coordinator',
     hospitalId: 2,
     hospitalName: 'KMC Hospital (Hampankatta & Attavar)',
+  },
+  {
+    id: 'bb-001',
+    role: 'blood_bank',
+    name: 'Dr. Kavya Hegde',
+    email: 'bloodbank@medalloc.health',
+    password: ACCESS_KEYS.blood_bank,
+    phone: '+91 824 242 3344',
+    city: 'Hampankatta, Mangaluru',
+    bloodGroup: 'O-',
+    avatarInitials: 'KH',
+    title: 'Blood Bank Officer',
+    hospitalId: 1,
+    hospitalName: 'Mangaluru Central Blood Bank Network',
+  },
+  {
+    id: 'adm-001',
+    role: 'admin',
+    name: 'Arjun Kulkarni',
+    email: 'admin@medalloc.health',
+    password: ACCESS_KEYS.admin,
+    phone: '+91 824 222 1000',
+    city: 'Mangaluru',
+    bloodGroup: 'B+',
+    avatarInitials: 'AK',
+    title: 'Regional Health Command Admin',
   },
 ];
 
@@ -170,7 +200,7 @@ export function getStoredSession(): AuthUser | null {
     const raw = window.localStorage.getItem(AUTH_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as AuthUser;
-    if (!parsed?.id || (parsed.role !== 'citizen' && parsed.role !== 'hospital')) {
+    if (!parsed?.id || !['citizen', 'hospital', 'blood_bank', 'admin'].includes(parsed.role)) {
       return null;
     }
     return parsed;

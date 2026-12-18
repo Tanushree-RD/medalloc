@@ -26,7 +26,7 @@ import {
  * Increment this whenever the default initial dataset schema or contents change
  * so that browsers holding older cached data automatically upgrade.
  */
-export const DATASET_VERSION = '2026.12-mangalore-v3';
+export const DATASET_VERSION = '2026.12-mangalore-v4';
 
 export const STORAGE_KEYS = {
   VERSION: 'medalloc_dataset_version',

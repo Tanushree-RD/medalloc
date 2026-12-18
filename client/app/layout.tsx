@@ -16,6 +16,9 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "MedAlloc — Healthcare Resource Allocation Platform",
   description: "Modern regional healthcare resource allocation platform for emergency medical triage",
+  icons: {
+    icon: "/medalloc-logo.png",
+  },
 };
 
 export default function RootLayout({

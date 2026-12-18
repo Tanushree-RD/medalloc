@@ -25,6 +25,7 @@ typedef struct {
 
 /* Dijkstra algorithm state variables */
 static int g_dist[MAX_NODES];
+static int g_time[MAX_NODES];
 static bool g_visited[MAX_NODES];
 static int g_parent[MAX_NODES];
 static int g_currentSource = -1;
@@ -150,12 +151,14 @@ void dijkstra(Graph *graph, int source) {
     // Step 1: Initialize distance, visited, and parent tracking arrays
     for (int i = 0; i < MAX_NODES; i++) {
         g_dist[i] = INF;
+        g_time[i] = INF;
         g_visited[i] = false;
         g_parent[i] = -1;
     }
 
-    // Step 2: Set source distance to 0
+    // Step 2: Set source distance & time to 0
     g_dist[source] = 0;
+    g_time[source] = 0;
 
     // Step 3: Initialize Min Priority Queue
     MinHeap heap;
@@ -191,13 +194,15 @@ void dijkstra(Graph *graph, int source) {
         EdgeNode *edge = graph->adjList[uIndex];
         while (edge != NULL) {
             int v = edge->targetHospitalId;
-            int weight = edge->distance;
+            int timeWeight = (edge->travelTime > 0) ? edge->travelTime : edge->distance;
+            int distWeight = edge->distance;
 
-            // Relaxation condition
-            if (!g_visited[v] && g_dist[u] != INF && (g_dist[u] + weight < g_dist[v])) {
-                g_dist[v] = g_dist[u] + weight;
+            // Relaxation condition optimizes shortest travel time
+            if (!g_visited[v] && g_time[u] != INF && (g_time[u] + timeWeight < g_time[v])) {
+                g_time[v] = g_time[u] + timeWeight;
+                g_dist[v] = g_dist[u] + distWeight;
                 g_parent[v] = u;
-                minHeapInsert(&heap, v, g_dist[v]);
+                minHeapInsert(&heap, v, g_time[v]);
             }
             edge = edge->next;
         }
@@ -215,6 +220,13 @@ int getShortestDistance(int destination) {
         return INF;
     }
     return g_dist[destination];
+}
+
+int getShortestTravelTime(int destination) {
+    if (destination <= 0 || destination >= MAX_NODES) {
+        return INF;
+    }
+    return g_time[destination];
 }
 
 /**

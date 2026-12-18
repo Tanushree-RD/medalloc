@@ -68,6 +68,7 @@ export function SubmitEmergencyRequestView({ onNavigate }: SubmitEmergencyReques
   const [originHospital, setOriginHospital] = useState('');
   const [resourceType, setResourceType] = useState<ResourceType>('Blood Products');
   const [bloodGroup, setBloodGroup] = useState(user?.bloodGroup || 'A+');
+  const [bloodComponent, setBloodComponent] = useState<string>('Whole Blood');
   const [medicineName, setMedicineName] = useState('Paracetamol (500mg IV)');
   const [quantity, setQuantity] = useState(2);
   const [priority, setPriority] = useState<PriorityLevel>('Critical');
@@ -126,6 +127,7 @@ export function SubmitEmergencyRequestView({ onNavigate }: SubmitEmergencyReques
         originHospital,
         resourceType,
         bloodGroup: resourceType === 'Blood Products' ? bloodGroup : undefined,
+        bloodComponent: resourceType === 'Blood Products' ? bloodComponent : undefined,
         medicineName: resourceType === 'Pharmaceuticals' ? medicineName : undefined,
         quantity,
         priority,
@@ -400,23 +402,45 @@ export function SubmitEmergencyRequestView({ onNavigate }: SubmitEmergencyReques
             </div>
 
             {resourceType === 'Blood Products' && (
-              <div className="space-y-2">
-                <span className="text-[11px] font-medium text-slate-600">Blood group</span>
-                <div className="flex flex-wrap gap-1.5">
-                  {BLOOD_GROUPS.map((group) => (
-                    <button
-                      key={group}
-                      type="button"
-                      onClick={() => setBloodGroup(group)}
-                      className={`h-8 px-3 rounded-full text-xs font-medium border transition ${
-                        bloodGroup === group
-                          ? 'bg-slate-950 text-white border-slate-950'
-                          : 'bg-white text-slate-600 border-black/[0.08] hover:border-black/[0.18]'
-                      }`}
-                    >
-                      {group}
-                    </button>
-                  ))}
+              <div className="space-y-3">
+                <div className="space-y-2">
+                  <span className="text-[11px] font-medium text-slate-600">Blood group</span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {BLOOD_GROUPS.map((group) => (
+                      <button
+                        key={group}
+                        type="button"
+                        onClick={() => setBloodGroup(group)}
+                        className={`h-8 px-3 rounded-full text-xs font-medium border transition ${
+                          bloodGroup === group
+                            ? 'bg-slate-950 text-white border-slate-950'
+                            : 'bg-white text-slate-600 border-black/[0.08] hover:border-black/[0.18]'
+                        }`}
+                      >
+                        {group}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <span className="text-[11px] font-medium text-slate-600">Blood component</span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {['Whole Blood', 'Packed RBC', 'Platelets', 'Plasma'].map((comp) => (
+                      <button
+                        key={comp}
+                        type="button"
+                        onClick={() => setBloodComponent(comp)}
+                        className={`h-7 px-3 rounded-lg text-[11px] font-medium border transition ${
+                          bloodComponent === comp
+                            ? 'bg-rose-600 text-white border-rose-600'
+                            : 'bg-white text-slate-600 border-black/[0.08] hover:border-black/[0.18]'
+                        }`}
+                      >
+                        {comp}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
             )}

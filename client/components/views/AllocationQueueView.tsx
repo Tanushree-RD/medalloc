@@ -26,7 +26,7 @@ interface AllocationQueueViewProps {
   onNavigate: (page: AppPage) => void;
 }
 
-type QueueTab = 'Active' | 'Pending' | 'Processing' | 'Allocated' | 'Completed' | 'All';
+type QueueTab = 'Active' | 'Pending' | 'Processing' | 'Queued' | 'Allocated' | 'Completed' | 'All';
 
 const PRIORITY_ORDER: Record<PriorityLevel, number> = {
   Critical: 0,
@@ -66,6 +66,9 @@ export function AllocationQueueView({ onNavigate }: AllocationQueueViewProps) {
         request.status === 'Allocated'
       );
     }
+    if (tab === 'Queued') {
+      return request.allocationStatus === 'Queued';
+    }
     return request.status === tab;
   };
 
@@ -90,6 +93,7 @@ export function AllocationQueueView({ onNavigate }: AllocationQueueViewProps) {
     ).length,
     Pending: requests.filter((request) => request.status === 'Pending').length,
     Processing: requests.filter((request) => request.status === 'Processing').length,
+    Queued: requests.filter((request) => request.allocationStatus === 'Queued').length,
     Allocated: requests.filter((request) => request.status === 'Allocated').length,
     Completed: requests.filter((request) => request.status === 'Completed').length,
     All: requests.length,
@@ -219,7 +223,7 @@ export function AllocationQueueView({ onNavigate }: AllocationQueueViewProps) {
           {/* Filters */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-1.5">
-              {(['Active', 'Pending', 'Processing', 'Allocated', 'Completed', 'All'] as QueueTab[]).map(
+              {(['Active', 'Pending', 'Processing', 'Queued', 'Allocated', 'Completed', 'All'] as QueueTab[]).map(
                 (item) => (
                   <button
                     key={item}
@@ -320,12 +324,18 @@ export function AllocationQueueView({ onNavigate }: AllocationQueueViewProps) {
                       </div>
 
                       {request.assignedHospital && (
-                        <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-medium text-blue-700">
+                        <div className="inline-flex flex-wrap items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-medium text-blue-700">
                           <CheckCircle2 className="h-3 w-3" />
-                          {request.assignedHospital}
-                          {request.estimatedArrivalTime
-                            ? ` · ETA ${request.estimatedArrivalTime}`
-                            : ''}
+                          <span>{request.assignedHospital}</span>
+                          {request.estimatedArrivalTime ? <span>· ETA {request.estimatedArrivalTime}</span> : null}
+                          {request.costScore !== undefined ? (
+                            <span className="font-mono text-blue-800">· cost {request.costScore.toFixed(2)}</span>
+                          ) : null}
+                        </div>
+                      )}
+                      {request.allocationStatus === 'Queued' && (
+                        <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-medium text-amber-800">
+                          Out of stock across network — held in priority queue
                         </div>
                       )}
                     </div>

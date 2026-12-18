@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { AppPage, useMedAlloc } from '@/context/MedAllocContext';
 import { EmergencyRequest } from '@/lib/types';
+import { RouteMapCard } from '@/components/maps/RouteMapCard';
 import {
   STATUS_LABELS,
   getPriorityBadgeClass,
@@ -32,6 +33,9 @@ function RequestCard({
   request: EmergencyRequest;
   onCancel: (requestId: string) => void;
 }) {
+  const { hospitals } = useMedAlloc();
+  const originHosp = hospitals.find((h) => h.name === request.originHospital) || hospitals[0];
+  const destHosp = hospitals.find((h) => h.name === request.assignedHospital);
   const isActive =
     request.status === 'Pending' ||
     request.status === 'Processing' ||
@@ -88,7 +92,9 @@ function RequestCard({
           </p>
           <p className="text-xs font-medium text-slate-900 mt-1">
             {request.status === 'Pending'
-              ? 'Waiting for hospital review'
+              ? request.allocationStatus === 'Queued'
+                ? 'Queued — awaiting stock'
+                : 'Waiting for hospital review'
               : request.status === 'Processing'
               ? 'Resources being verified'
               : request.status === 'Allocated'
@@ -119,12 +125,22 @@ function RequestCard({
       </div>
 
       {request.status === 'Allocated' && request.assignedHospital && (
-        <div className="rounded-xl border border-blue-100 bg-blue-50/60 px-3.5 py-3 flex items-start gap-2.5">
-          <Building2 className="h-4 w-4 text-blue-600 shrink-0 mt-0.5" />
-          <p className="text-[11px] text-blue-800 leading-relaxed">
-            Your resources are reserved at <strong>{request.assignedHospital}</strong>. Please
-            proceed to the facility or await the hospital team&apos;s handover instructions.
-          </p>
+        <div className="space-y-3">
+          <div className="rounded-xl border border-blue-100 bg-blue-50/60 px-3.5 py-3 flex items-start gap-2.5">
+            <Building2 className="h-4 w-4 text-blue-600 shrink-0 mt-0.5" />
+            <p className="text-[11px] text-blue-800 leading-relaxed">
+              Your resources are reserved at <strong>{request.assignedHospital}</strong>. Please
+              proceed to the facility or await the hospital team&apos;s handover instructions.
+            </p>
+          </div>
+          {destHosp && (
+            <RouteMapCard
+              originHospital={originHosp}
+              destinationHospital={destHosp}
+              fallbackDistanceKm={request.distanceKm ?? 0}
+              fallbackEtaMins={request.travelTimeMins}
+            />
+          )}
         </div>
       )}
     </div>

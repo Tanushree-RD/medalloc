@@ -90,7 +90,7 @@ void addHospitalVertex(int id, const char *name, float latitude, float longitude
 /**
  * Helper function to create a new directed EdgeNode.
  */
-static EdgeNode* createEdgeNode(int targetId, int distance) {
+static EdgeNode* createEdgeNode(int targetId, int distance, int travelTime) {
     EdgeNode *newNode = (EdgeNode *)malloc(sizeof(EdgeNode));
     if (!newNode) {
         fprintf(stderr, "[Graph Error] Memory allocation failed for EdgeNode\n");
@@ -98,23 +98,12 @@ static EdgeNode* createEdgeNode(int targetId, int distance) {
     }
     newNode->targetHospitalId = targetId;
     newNode->distance = distance;
+    newNode->travelTime = travelTime;
     newNode->next = NULL;
     return newNode;
 }
 
-/**
- * Adds an undirected roadway connection between two hospitals.
- * In an adjacency list:
- * - Edge (source -> destination, distance) is prepended to source's list.
- * - Edge (destination -> source, distance) is prepended to destination's list.
- * 
- * This enables bidirectional traversal which Dijkstra will utilize.
- * 
- * @param source Origin hospital ID
- * @param destination Destination hospital ID
- * @param distance Travel distance in kilometers
- */
-void addRoad(int source, int destination, int distance) {
+void addRoadWithTime(int source, int destination, int distance, int travelTime) {
     if (!g_graphInitialized) {
         initGraph();
     }
@@ -127,17 +116,21 @@ void addRoad(int source, int destination, int distance) {
         return;
     }
 
-    // Add forward edge: source -> destination
-    EdgeNode *edge1 = createEdgeNode(destination, distance);
+    EdgeNode *edge1 = createEdgeNode(destination, distance, travelTime);
     edge1->next = g_graph.adjList[srcIndex];
     g_graph.adjList[srcIndex] = edge1;
 
-    // Add reverse edge: destination -> source (undirected road)
-    EdgeNode *edge2 = createEdgeNode(source, distance);
+    EdgeNode *edge2 = createEdgeNode(source, distance, travelTime);
     edge2->next = g_graph.adjList[dstIndex];
     g_graph.adjList[dstIndex] = edge2;
 
     g_graph.numEdges++;
+}
+
+void addRoad(int source, int destination, int distance) {
+    int estimatedMins = (distance <= 0) ? 2 : (int)(distance * 2.2 + 0.5);
+    if (estimatedMins < 2) estimatedMins = 2;
+    addRoadWithTime(source, destination, distance, estimatedMins);
 }
 
 /**
@@ -216,35 +209,28 @@ void freeGraph(void) {
 void populateSampleHospitalNetwork(void) {
     initGraph();
 
-    // 1. Add the Karnataka facilities (Vertices)
-    addHospitalVertex(1, "Bangalore Medical College & Victoria Hospital", 12.9580f, 77.5590f); // Bengaluru hub
-    addHospitalVertex(2, "Bowring & Lady Bowring Hospital",            12.9591f, 77.5628f); // Bengaluru
-    addHospitalVertex(3, "St. John's Medical College Hospital",        12.9296f, 77.6207f); // Bengaluru
-    addHospitalVertex(4, "JSS Medical College Hospital",               12.2963f, 76.6543f); // Mysuru
-    addHospitalVertex(5, "Kasturba Medical College Hospital",          12.9140f, 74.8560f); // Mangaluru
-    addHospitalVertex(6, "Karnataka Institute of Medical Sciences",    15.3647f, 75.1240f); // Hubballi
-    addHospitalVertex(7, "Belagavi Institute of Medical Sciences",     15.8497f, 74.4977f); // Belagavi
-    addHospitalVertex(8, "Gulbarga Institute of Medical Sciences",     17.3287f, 76.8346f); // Kalaburagi
+    // 1. Add the 7 Mangaluru facilities (Vertices matching client/lib/initialData.ts)
+    addHospitalVertex(1, "Indiana Hospital & Heart Institute",      12.8692f, 74.8555f); // Pumpwell
+    addHospitalVertex(2, "KMC Hospital (Hampankatta & Attavar)",    12.8707f, 74.8428f); // Hampankatta
+    addHospitalVertex(3, "A.J. Hospital & Research Centre",         12.8894f, 74.8560f); // Kuntikana
+    addHospitalVertex(4, "Father Muller Hospital",                  12.8656f, 74.8437f); // Kankanady
+    addHospitalVertex(5, "Yenepoya Speciality Hospital",            12.8537f, 74.8408f); // Kodailbail
+    addHospitalVertex(6, "Justice K.S. Hegde Charitable Hospital",  12.8157f, 74.8835f); // Deralakatte
+    addHospitalVertex(7, "Unity Hospital",                          12.8665f, 74.8442f); // Kankanady
 
-    // 2. Add Weighted Roadway Connections (Edges in km)
-    addRoad(1, 2, 2);   // Bengaluru hub <-> Bowring (2 km)
-    addRoad(1, 3, 6);   // Bengaluru hub <-> St. John's (6 km)
-    addRoad(1, 4, 145); // Bengaluru <-> Mysuru via NH-44 (145 km)
-    addRoad(1, 5, 350); // Bengaluru <-> Mangaluru via NH-75 (350 km)
-    addRoad(1, 6, 495); // Bengaluru <-> Hubballi via NH-48 (495 km)
-    addRoad(1, 7, 505); // Bengaluru <-> Belagavi via NH-48 (505 km)
-    addRoad(1, 8, 270); // Bengaluru <-> Kalaburagi via NH-44 (270 km)
-    addRoad(2, 3, 7);   // Bowring <-> St. John's (7 km)
-
-    addRoad(4, 5, 215); // Mysuru <-> Mangaluru (215 km)
-    addRoad(4, 6, 360); // Mysuru <-> Hubballi (360 km)
-    addRoad(4, 7, 400); // Mysuru <-> Belagavi (400 km)
-    addRoad(4, 8, 300); // Mysuru <-> Kalaburagi (300 km)
-
-    addRoad(5, 6, 230); // Mangaluru <-> Hubballi (230 km)
-    addRoad(5, 7, 300); // Mangaluru <-> Belagavi (300 km)
-
-    addRoad(6, 7, 155); // Hubballi <-> Belagavi (155 km)
-    addRoad(6, 8, 255); // Hubballi <-> Kalaburagi (255 km)
-    addRoad(7, 8, 250); // Belagavi <-> Kalaburagi (250 km)
+    // 2. Add Weighted Roadway Connections (distance in km, travelTime in minutes)
+    addRoadWithTime(1, 4, 2, 6);   // Indiana (Pumpwell) <-> Father Muller (Kankanady)
+    addRoadWithTime(1, 7, 2, 6);   // Indiana (Pumpwell) <-> Unity (Kankanady)
+    addRoadWithTime(1, 3, 4, 10);  // Indiana (Pumpwell) <-> A.J. Hospital (Kuntikana) via NH-66
+    addRoadWithTime(1, 6, 9, 20);  // Indiana (Pumpwell) <-> K.S. Hegde (Deralakatte)
+    addRoadWithTime(2, 4, 2, 7);   // KMC (Hampankatta) <-> Father Muller (Kankanady)
+    addRoadWithTime(2, 5, 3, 8);   // KMC <-> Yenepoya (Kodailbail)
+    addRoadWithTime(2, 7, 2, 6);   // KMC <-> Unity (Kankanady)
+    addRoadWithTime(2, 3, 4, 11);  // KMC <-> A.J. Hospital (Kuntikana)
+    addRoadWithTime(3, 5, 5, 13);  // A.J. Hospital <-> Yenepoya
+    addRoadWithTime(4, 7, 1, 3);   // Father Muller <-> Unity (Kankanady corridor)
+    addRoadWithTime(4, 5, 2, 6);   // Father Muller <-> Yenepoya
+    addRoadWithTime(4, 6, 10, 22); // Father Muller <-> K.S. Hegde (Deralakatte)
+    addRoadWithTime(5, 6, 11, 24); // Yenepoya <-> K.S. Hegde
+    addRoadWithTime(6, 7, 10, 22); // K.S. Hegde <-> Unity
 }

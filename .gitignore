@@ -19,7 +19,7 @@ dsa/build/allocator
 !dsa/include/.gitkeep
 !dsa/src/.gitkeep
 
-# Environment variables
+# Environment variables & runtime store
 .env
 .env.local
 .env.development.local
@@ -27,6 +27,7 @@ dsa/build/allocator
 .env.production.local
 server/.env
 !server/.env.example
+server/data/
 
 # Debug and Logs
 npm-debug.log*

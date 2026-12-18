@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import {
@@ -9,11 +10,13 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
+  Droplet,
   Eye,
   EyeOff,
   HeartPulse,
   Lock,
   Mail,
+  Shield,
   ShieldCheck,
   Stethoscope,
   UserRound,
@@ -34,14 +37,26 @@ const ROLE_CARDS: Array<{
   {
     role: 'citizen',
     title: 'Citizen',
-    description: 'Submit and track your own emergency requests.',
+    description: 'Submit and track emergency requests.',
     icon: UserRound,
   },
   {
     role: 'hospital',
     title: 'Hospital Staff',
-    description: 'Manage requests, resources, and network inventory.',
+    description: 'Triage queue & hospital stock.',
     icon: Stethoscope,
+  },
+  {
+    role: 'blood_bank',
+    title: 'Blood Bank',
+    description: 'Blood components & compatibility.',
+    icon: Droplet,
+  },
+  {
+    role: 'admin',
+    title: 'Network Admin',
+    description: 'Weights, HMS sync & forecasting.',
+    icon: Shield,
   },
 ];
 
@@ -76,7 +91,7 @@ export default function LoginPage() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const requestedRole = new URLSearchParams(window.location.search).get('role');
-    if (requestedRole === 'citizen' || requestedRole === 'hospital') {
+    if (requestedRole === 'citizen' || requestedRole === 'hospital' || requestedRole === 'blood_bank' || requestedRole === 'admin') {
       setRole(requestedRole);
     }
   }, []);
@@ -136,9 +151,13 @@ export default function LoginPage() {
 
           <div className="relative">
             <Link href="/" className="inline-flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center">
-                <span className="text-lg font-semibold tracking-tighter">M</span>
-              </div>
+              <Image
+                src="/medalloc-logo.png"
+                alt="MedAlloc logo"
+                width={48}
+                height={44}
+                className="h-11 w-auto rounded-xl bg-white p-1 shadow-sm object-contain"
+              />
               <div>
                 <span className="font-semibold text-sm tracking-tight block leading-tight">
                   MedAlloc
@@ -232,9 +251,13 @@ export default function LoginPage() {
             </Link>
 
             <div className="lg:hidden flex items-center gap-2">
-              <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-sm font-semibold">
-                M
-              </div>
+              <Image
+                src="/medalloc-logo.png"
+                alt="MedAlloc logo"
+                width={36}
+                height={32}
+                className="h-8 w-auto rounded-lg bg-white p-0.5 border border-black/[0.06] object-contain"
+              />
               <span className="text-sm font-semibold tracking-tight">MedAlloc</span>
             </div>
 

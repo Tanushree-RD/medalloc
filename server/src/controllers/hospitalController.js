@@ -1,8 +1,5 @@
 const { hospitals } = require('../utils/dataStore');
 
-/**
- * Controller to fetch all connected hospitals
- */
 function getHospitals(req, res) {
   try {
     return res.status(200).json({
@@ -19,13 +16,10 @@ function getHospitals(req, res) {
   }
 }
 
-/**
- * Controller to fetch a single hospital by ID
- */
 function getHospitalById(req, res) {
   try {
     const id = parseInt(req.params.id, 10);
-    const hospital = hospitals.find(h => h.id === id);
+    const hospital = hospitals.find((h) => h.id === id);
 
     if (!hospital) {
       return res.status(404).json({

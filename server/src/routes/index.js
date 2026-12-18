@@ -6,28 +6,42 @@ const hospitalRoutes = require('./hospitalRoutes');
 const inventoryRoutes = require('./inventoryRoutes');
 const requestRoutes = require('./requestRoutes');
 const analyticsRoutes = require('./analyticsRoutes');
+const { getRoute, getMatrix } = require('../controllers/routingController');
+const { getHmsStatus, syncHmsFeed } = require('../controllers/hmsController');
+const {
+  getAdminOverview,
+  updateAdminSettings,
+  resetNetworkData,
+  getNotifications,
+  markAllNotificationsRead,
+  streamEvents
+} = require('../controllers/adminController');
 
 const router = express.Router();
 
-// Mount health check: GET /api/health
 router.use('/health', healthRoutes);
-
-// Mount dashboard: GET /api/dashboard/stats
 router.use('/dashboard', dashboardRoutes);
-
-// Mount hospitals: GET /api/hospitals
 router.use('/hospitals', hospitalRoutes);
-
-// Mount inventory: GET /api/inventory
 router.use('/inventory', inventoryRoutes);
-
-// Mount requests: GET /api/requests, POST /api/requests
 router.use('/requests', requestRoutes);
-
-// Mount analytics: GET /api/analytics
 router.use('/analytics', analyticsRoutes);
 
-// Mount allocator endpoints: POST /api/allocate
+// Routing (Google Maps / OSRM / road graph)
+router.get('/routing/route', getRoute);
+router.get('/routing/matrix', getMatrix);
+
+// HMS live integration feed
+router.get('/hms/status', getHmsStatus);
+router.post('/hms/sync', syncHmsFeed);
+
+// Admin, Notifications & Real-time SSE events
+router.get('/admin/overview', getAdminOverview);
+router.put('/admin/settings', updateAdminSettings);
+router.post('/admin/reset', resetNetworkData);
+router.get('/notifications', getNotifications);
+router.post('/notifications/read-all', markAllNotificationsRead);
+router.get('/events', streamEvents);
+
 router.use('/', allocatorRoutes);
 
 module.exports = router;

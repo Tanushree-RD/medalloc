@@ -49,6 +49,10 @@ typedef struct {
     char resourceName[64];
     int patientId;
     int hospitalId;
+    double cost;
+    int travelTime;
+    int distance;
+    double stockRatio;
 } AllocationMatch;
 
 /* Core Bipartite Matching API */
@@ -86,6 +90,8 @@ void addHospital(int hospitalId, const char *hospitalName, const char *available
  * @param hospitalId ID of the hospital
  */
 void addEdge(int patientId, int hospitalId);
+void addWeightedEdge(int patientId, int hospitalId, double cost, int travelTime, int distance, double stockRatio, const char *matchedResource);
+int minCostBipartiteMatching(void);
 
 /**
  * Searches for an augmenting path using Depth-First Search (Kuhn's Algorithm).

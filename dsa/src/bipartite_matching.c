@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <float.h>
 #include "../include/bipartite_matching.h"
 
 /**
@@ -26,6 +27,11 @@ static BipartiteHospital g_hospitals[MAX_MATCH_HOSPITALS];
 static int g_hospitalCount = 0;
 
 static bool g_adj[MAX_PATIENTS][MAX_MATCH_HOSPITALS];
+static double g_edgeCost[MAX_PATIENTS][MAX_MATCH_HOSPITALS];
+static int g_edgeTravelTime[MAX_PATIENTS][MAX_MATCH_HOSPITALS];
+static int g_edgeDistance[MAX_PATIENTS][MAX_MATCH_HOSPITALS];
+static double g_edgeStockRatio[MAX_PATIENTS][MAX_MATCH_HOSPITALS];
+static char g_edgeResource[MAX_PATIENTS][MAX_MATCH_HOSPITALS][64];
 
 /* Matching state arrays */
 static int g_matchHospital[MAX_MATCH_HOSPITALS]; /* Hospital v matched to Patient u (-1 if free) */
@@ -43,6 +49,11 @@ void initMatching(void) {
         g_matchPatient[i] = -1;
         for (int j = 0; j < MAX_MATCH_HOSPITALS; j++) {
             g_adj[i][j] = false;
+            g_edgeCost[i][j] = DBL_MAX;
+            g_edgeTravelTime[i][j] = 0;
+            g_edgeDistance[i][j] = 0;
+            g_edgeStockRatio[i][j] = 0.0;
+            g_edgeResource[i][j][0] = '\0';
         }
     }
 
@@ -139,6 +150,11 @@ void addHospital(int hospitalId, const char *hospitalName, const char *available
  * Creates an edge between a patient and a hospital if resource requirements are satisfied.
  */
 void addEdge(int patientId, int hospitalId) {
+    addWeightedEdge(patientId, hospitalId, 0.0, 0, 0, 1.0, "");
+}
+
+void addWeightedEdge(int patientId, int hospitalId, double cost, int travelTime,
+                     int distance, double stockRatio, const char *matchedResource) {
     int u = findPatientIdx(patientId);
     int v = findHospitalIdx(hospitalId);
 
@@ -148,6 +164,17 @@ void addEdge(int patientId, int hospitalId) {
     }
 
     g_adj[u][v] = true;
+    g_edgeCost[u][v] = cost;
+    g_edgeTravelTime[u][v] = travelTime;
+    g_edgeDistance[u][v] = distance;
+    g_edgeStockRatio[u][v] = stockRatio;
+    if (matchedResource && strlen(matchedResource) > 0) {
+        strncpy(g_edgeResource[u][v], matchedResource, sizeof(g_edgeResource[u][v]) - 1);
+        g_edgeResource[u][v][sizeof(g_edgeResource[u][v]) - 1] = '\0';
+    } else {
+        strncpy(g_edgeResource[u][v], g_patients[u].requiredResource, sizeof(g_edgeResource[u][v]) - 1);
+        g_edgeResource[u][v][sizeof(g_edgeResource[u][v]) - 1] = '\0';
+    }
 }
 
 /**
@@ -245,6 +272,109 @@ int maximumMatching(void) {
 }
 
 /**
+ * Min-Cost Bipartite Matching via Successive Shortest Augmenting Path (SPFA).
+ * Finds an assignment of requests (Left Set U) to hospitals (Right Set V)
+ * minimizing sum of edge costs: cost = alpha * travelTime + beta * (1 - stockRatio).
+ */
+int minCostBipartiteMatching(void) {
+    for (int j = 0; j < g_hospitalCount; j++) {
+        g_matchHospital[j] = -1;
+    }
+    for (int i = 0; i < g_patientCount; i++) {
+        g_matchPatient[i] = -1;
+    }
+
+    if (g_patientCount == 0 || g_hospitalCount == 0) {
+        return 0;
+    }
+
+    /* Residual bipartite augmenting path search per patient in priority order:
+     * Nodes: 0..U-1 = patients, U..U+V-1 = hospitals.
+     * Forward edge u -> v (unmatched) has weight +g_edgeCost[u][v].
+     * Backward edge v -> u (currently matched) has weight -g_edgeCost[u][v].
+     */
+    int totalNodes = g_patientCount + g_hospitalCount;
+    double dist[MAX_PATIENTS + MAX_MATCH_HOSPITALS];
+    int parent[MAX_PATIENTS + MAX_MATCH_HOSPITALS];
+    bool inQueue[MAX_PATIENTS + MAX_MATCH_HOSPITALS];
+    int queue[(MAX_PATIENTS + MAX_MATCH_HOSPITALS) * 8];
+    int totalMatches = 0;
+
+    for (int startU = 0; startU < g_patientCount; startU++) {
+        for (int i = 0; i < totalNodes; i++) {
+            dist[i] = 1e18;
+            parent[i] = -1;
+            inQueue[i] = false;
+        }
+
+        int head = 0, tail = 0;
+        dist[startU] = 0.0;
+        queue[tail++] = startU;
+        inQueue[startU] = true;
+
+        int bestFreeHosp = -1;
+        double bestCost = 1e18;
+
+        while (head < tail) {
+            int curr = queue[head++];
+            inQueue[curr] = false;
+
+            if (curr < g_patientCount) {
+                int u = curr;
+                for (int v = 0; v < g_hospitalCount; v++) {
+                    if (!g_adj[u][v] || g_matchPatient[u] == v) continue;
+                    int vNode = g_patientCount + v;
+                    double newDist = dist[u] + g_edgeCost[u][v];
+                    if (newDist + 1e-9 < dist[vNode]) {
+                        dist[vNode] = newDist;
+                        parent[vNode] = u;
+                        if (g_matchHospital[v] == -1 && newDist + 1e-9 < bestCost) {
+                            bestCost = newDist;
+                            bestFreeHosp = vNode;
+                        }
+                        if (!inQueue[vNode] && tail < (int)(sizeof(queue) / sizeof(queue[0]))) {
+                            queue[tail++] = vNode;
+                            inQueue[vNode] = true;
+                        }
+                    }
+                }
+            } else {
+                int v = curr - g_patientCount;
+                int matchedU = g_matchHospital[v];
+                if (matchedU >= 0) {
+                    double newDist = dist[curr] - g_edgeCost[matchedU][v];
+                    if (newDist + 1e-9 < dist[matchedU]) {
+                        dist[matchedU] = newDist;
+                        parent[matchedU] = curr;
+                        if (!inQueue[matchedU] && tail < (int)(sizeof(queue) / sizeof(queue[0]))) {
+                            queue[tail++] = matchedU;
+                            inQueue[matchedU] = true;
+                        }
+                    }
+                }
+            }
+        }
+
+        if (bestFreeHosp != -1) {
+            int curr = bestFreeHosp;
+            while (curr != -1) {
+                int p = parent[curr];
+                if (p == -1) break;
+                if (curr >= g_patientCount && p < g_patientCount) {
+                    int v = curr - g_patientCount;
+                    g_matchHospital[v] = p;
+                    g_matchPatient[p] = v;
+                }
+                curr = p;
+            }
+            totalMatches++;
+        }
+    }
+
+    return totalMatches;
+}
+
+/**
  * Retrieves the list of computed matches for JSON output.
  */
 int getMatches(AllocationMatch outMatches[], int maxMatches) {
@@ -259,11 +389,17 @@ int getMatches(AllocationMatch outMatches[], int maxMatches) {
             strncpy(outMatches[count].hospitalName, g_hospitals[v].hospitalName, sizeof(outMatches[count].hospitalName) - 1);
             outMatches[count].hospitalName[sizeof(outMatches[count].hospitalName) - 1] = '\0';
 
-            strncpy(outMatches[count].resourceName, g_patients[u].requiredResource, sizeof(outMatches[count].resourceName) - 1);
+            strncpy(outMatches[count].resourceName,
+                    strlen(g_edgeResource[u][v]) > 0 ? g_edgeResource[u][v] : g_patients[u].requiredResource,
+                    sizeof(outMatches[count].resourceName) - 1);
             outMatches[count].resourceName[sizeof(outMatches[count].resourceName) - 1] = '\0';
 
             outMatches[count].patientId = g_patients[u].requestId;
             outMatches[count].hospitalId = g_hospitals[v].hospitalId;
+            outMatches[count].cost = g_edgeCost[u][v];
+            outMatches[count].travelTime = g_edgeTravelTime[u][v];
+            outMatches[count].distance = g_edgeDistance[u][v];
+            outMatches[count].stockRatio = g_edgeStockRatio[u][v];
 
             count++;
         }

@@ -34,6 +34,7 @@ void dijkstra(Graph *graph, int source);
  * @return Shortest distance in km, or INF if unreachable
  */
 int getShortestDistance(int destination);
+int getShortestTravelTime(int destination);
 
 /**
  * Prints the reconstructed shortest path and total distance to stderr.

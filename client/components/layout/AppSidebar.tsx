@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
   LayoutDashboard,
@@ -19,6 +20,9 @@ import {
   Droplet,
   Plus,
   Activity,
+  Cpu,
+  ShieldCheck,
+  TrendingUp,
 } from 'lucide-react';
 import { AppPage, useMedAlloc } from '@/context/MedAllocContext';
 import { useAuth } from '@/context/AuthContext';
@@ -50,9 +54,10 @@ export function AppSidebar({ mobileOpen, onCloseMobile }: AppSidebarProps) {
     myRequests,
     lowStockAlerts,
     unreadNotificationsCount,
+    backendConnected,
   } = useMedAlloc();
 
-  const isCitizen = user?.role === 'citizen';
+  const role = user?.role || 'citizen';
 
   const activeHospitalRequests = requests.filter(
     (request) =>
@@ -96,8 +101,73 @@ export function AppSidebar({ mobileOpen, onCloseMobile }: AppSidebarProps) {
     {
       label: 'Account',
       items: [
+        {
+          name: 'Citizen Notifications',
+          icon: BellRing,
+          badge: unreadNotificationsCount > 0 ? unreadNotificationsCount : undefined,
+        },
         { name: 'Request History', icon: History },
         { name: 'Profile', icon: UserRound },
+      ],
+    },
+  ];
+
+  const bloodBankNavGroups: NavGroup[] = [
+    {
+      label: 'Blood Bank',
+      items: [
+        { name: 'Blood Bank Inventory', icon: Droplet },
+        { name: 'Donor Compatibility', icon: Activity },
+        {
+          name: 'Allocation Queue',
+          icon: ListChecks,
+          badge: queueCount > 0 ? queueCount : undefined,
+        },
+      ],
+    },
+    {
+      label: 'Network',
+      items: [
+        { name: 'Hospitals', icon: Building2 },
+        {
+          name: 'Notifications',
+          icon: BellRing,
+          badge: unreadNotificationsCount > 0 ? unreadNotificationsCount : undefined,
+        },
+        { name: 'About', icon: Info },
+      ],
+    },
+  ];
+
+  const adminNavGroups: NavGroup[] = [
+    {
+      label: 'Command',
+      items: [
+        { name: 'Command Center', icon: ShieldCheck },
+        { name: 'System & Integrations', icon: Cpu },
+        { name: 'Demand Forecasting', icon: TrendingUp },
+      ],
+    },
+    {
+      label: 'Operations',
+      items: [
+        {
+          name: 'Allocation Queue',
+          icon: ListChecks,
+          badge: queueCount > 0 ? queueCount : undefined,
+        },
+        { name: 'Hospitals', icon: Building2 },
+        {
+          name: 'Inventory',
+          icon: Package,
+          badge: lowStockAlerts.length > 0 ? lowStockAlerts.length : undefined,
+        },
+        { name: 'Analytics', icon: BarChart3 },
+        {
+          name: 'Notifications',
+          icon: BellRing,
+          badge: unreadNotificationsCount > 0 ? unreadNotificationsCount : undefined,
+        },
       ],
     },
   ];
@@ -135,6 +205,7 @@ export function AppSidebar({ mobileOpen, onCloseMobile }: AppSidebarProps) {
           badge: unreadNotificationsCount > 0 ? unreadNotificationsCount : undefined,
         },
         { name: 'Analytics', icon: BarChart3 },
+        { name: 'Demand Forecasting', icon: TrendingUp },
       ],
     },
     {
@@ -143,7 +214,14 @@ export function AppSidebar({ mobileOpen, onCloseMobile }: AppSidebarProps) {
     },
   ];
 
-  const navGroups = isCitizen ? citizenNavGroups : hospitalNavGroups;
+  const navGroups =
+    role === 'citizen'
+      ? citizenNavGroups
+      : role === 'blood_bank'
+      ? bloodBankNavGroups
+      : role === 'admin'
+      ? adminNavGroups
+      : hospitalNavGroups;
 
   const handleLogout = () => {
     logout();
@@ -171,15 +249,26 @@ export function AppSidebar({ mobileOpen, onCloseMobile }: AppSidebarProps) {
           {/* Brand */}
           <div className="h-16 px-5 flex items-center justify-between border-b border-slate-100 shrink-0">
             <div className="flex items-center gap-3">
-              <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-sm shadow-emerald-600/20">
-                <span className="text-base font-semibold tracking-tighter">M</span>
-              </div>
+              <Image
+                src="/medalloc-logo.png"
+                alt="MedAlloc logo"
+                width={40}
+                height={36}
+                className="h-9 w-auto rounded-xl bg-white p-0.5 border border-black/[0.06] shadow-xs object-contain"
+              />
               <div>
                 <span className="font-semibold text-sm tracking-tight text-slate-950 block leading-tight">
                   MedAlloc
                 </span>
                 <span className="text-[11px] font-medium text-slate-400 block tracking-normal mt-0.5">
-                  {isCitizen ? 'Citizen portal' : 'Hospital console'}
+                  {role === 'citizen'
+                    ? 'Citizen portal'
+                    : role === 'blood_bank'
+                    ? 'Blood bank desk'
+                    : role === 'admin'
+                    ? 'Command center'
+                    : 'Hospital console'}{' '}
+                  · {backendConnected ? 'API Live' : 'Local'}
                 </span>
               </div>
             </div>
