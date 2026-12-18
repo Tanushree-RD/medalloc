@@ -328,9 +328,6 @@ export function AllocationQueueView({ onNavigate }: AllocationQueueViewProps) {
                           <CheckCircle2 className="h-3 w-3" />
                           <span>{request.assignedHospital}</span>
                           {request.estimatedArrivalTime ? <span>· ETA {request.estimatedArrivalTime}</span> : null}
-                          {request.costScore !== undefined ? (
-                            <span className="font-mono text-blue-800">· cost {request.costScore.toFixed(2)}</span>
-                          ) : null}
                         </div>
                       )}
                       {request.allocationStatus === 'Queued' && (

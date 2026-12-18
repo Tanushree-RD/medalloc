@@ -68,9 +68,17 @@ export function RouteMapCard({
       ? 'Google Maps Live Traffic'
       : route?.source === 'osrm-live'
       ? 'OSRM Road Routing'
-      : 'Dijkstra Network Graph';
+      : 'Estimated Road Route';
 
-  const gmapsExternalUrl = `https://www.google.com/maps/dir/?api=1&origin=${origin.latitude},${origin.longitude}&destination=${destinationHospital.latitude},${destinationHospital.longitude}&travelmode=driving`;
+  const formatPlaceQuery = (h: Hospital) =>
+    `${h.name.replace(/\s*\(.*?\)\s*/g, ' ').trim()}, ${h.location}, Karnataka`;
+
+  const gmapsExternalUrl =
+    origin.id === destinationHospital.id
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(formatPlaceQuery(destinationHospital))}`
+      : `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(
+          formatPlaceQuery(origin)
+        )}&destination=${encodeURIComponent(formatPlaceQuery(destinationHospital))}&travelmode=driving`;
 
   // Normalize polyline coordinates into SVG space (420 x 150)
   const rawPoints =
@@ -138,7 +146,9 @@ export function RouteMapCard({
             loading="lazy"
             src={`https://www.google.com/maps/embed/v1/directions?key=${encodeURIComponent(
               googleMapsPublicKey
-            )}&origin=${origin.latitude},${origin.longitude}&destination=${destinationHospital.latitude},${destinationHospital.longitude}&mode=driving`}
+            )}&origin=${encodeURIComponent(formatPlaceQuery(origin))}&destination=${encodeURIComponent(
+              formatPlaceQuery(destinationHospital)
+            )}&mode=driving`}
           />
         </div>
       ) : (

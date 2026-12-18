@@ -283,7 +283,9 @@ export function NearbyHospitalsView() {
 
                 <div className="flex items-center gap-2 pt-1">
                   <a
-                    href={`https://www.google.com/maps/dir/?api=1&destination=${hospital.latitude ?? ''},${hospital.longitude ?? ''}`}
+                    href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+                      `${hospital.name.replace(/\s*\(.*?\)\s*/g, ' ').trim()}, ${hospital.location}, Karnataka`
+                    )}`}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center justify-center gap-1.5 h-9 flex-1 rounded-full bg-slate-950 hover:bg-slate-800 text-white text-[11px] font-medium transition"

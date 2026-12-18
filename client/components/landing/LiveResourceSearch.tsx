@@ -255,9 +255,9 @@ export function LiveResourceSearch() {
               </div>
 
               <div className="flex items-center justify-between pt-2 border-t border-stone-900/15">
-                <span className="text-[10px] font-mono text-stone-600 flex items-center gap-1">
+                <span className="text-[10px] font-medium text-stone-600 flex items-center gap-1">
                   <ShieldCheck className="h-3 w-3 text-stone-800" />
-                  Cost {item.minCostScore}
+                  {item.meetsQty ? 'In stock · Ready' : 'Limited stock'}
                 </span>
                 <Link
                   href="/login?role=citizen"

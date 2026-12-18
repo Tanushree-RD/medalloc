@@ -78,30 +78,30 @@ const WORKFLOW = [
   {
     step: '01',
     title: 'Request',
-    pill: 'Hash Map · O(1)',
+    pill: 'Step 1 · Intake',
     pillClass: 'bg-[#b7cbe3]',
     description: 'Enter resource, quantity, blood group, and clinical urgency.',
   },
   {
     step: '02',
     title: 'Prioritize',
-    pill: 'Priority Heap · O(log n)',
+    pill: 'Step 2 · Urgency',
     pillClass: 'bg-[#edb9c4]',
-    description: 'Most urgent request is served first; ties break by arrival time.',
+    description: 'Most urgent request is served first; earlier arrivals break ties.',
   },
   {
     step: '03',
     title: 'Locate',
-    pill: 'Dijkstra · O((V+E) log V)',
+    pill: 'Step 3 · Nearest Hub',
     pillClass: 'bg-[#efc19c]',
     description: 'Shortest road travel time to facilities holding verified stock.',
   },
   {
     step: '04',
     title: 'Match & Allocate',
-    pill: 'Bipartite · Min-cost',
+    pill: 'Step 4 · Handover',
     pillClass: 'bg-[#bed4a8]',
-    description: 'Optimal pairing by travel time and stock ratio, then live stock update.',
+    description: 'Best available facility selected, with live stock updated immediately.',
   },
 ];
 
@@ -159,7 +159,7 @@ export default function LandingPage() {
           <nav className="hidden md:flex items-center gap-7 text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-600">
             <a href="#live-search" className="hover:text-stone-950 transition-colors">Live Search</a>
             <a href="#roles" className="hover:text-stone-950 transition-colors">Portals</a>
-            <a href="#workflow" className="hover:text-stone-950 transition-colors">DSA Pipeline</a>
+            <a href="#workflow" className="hover:text-stone-950 transition-colors">How It Works</a>
             <a href="#network" className="hover:text-stone-950 transition-colors">Network</a>
           </nav>
 
@@ -210,9 +210,9 @@ export default function LandingPage() {
               </h1>
 
               <p className="text-sm sm:text-base text-stone-600 leading-relaxed max-w-xl">
-                A DSA-driven dynamic system for prioritized allocation of blood, ICU capacity, and
-                emergency medicines — powered by Priority Queue, Hash Map, Dijkstra routing, and
-                Min-Cost Bipartite Matching.
+                Real-time emergency coordination for blood units, ICU capacity, and critical
+                medicines across 7 Mangaluru hospitals — matching every patient with the nearest
+                verified stock.
               </p>
             </div>
 
@@ -264,7 +264,7 @@ export default function LandingPage() {
                   </p>
                 </div>
                 <span className="text-[10px] font-mono font-semibold text-stone-900 bg-[#c7bfe3]/75 border border-stone-900/60 px-2.5 py-1 rounded-full">
-                  MIN-COST
+                  LIVE QUEUE
                 </span>
               </div>
 
@@ -296,7 +296,7 @@ export default function LandingPage() {
               </div>
 
               <div className="pt-3 border-t border-stone-900/15 flex items-center justify-between text-[11px] text-stone-600">
-                <span className="font-mono">cost = α·travelTime + β·(1−stockRatio)</span>
+                <span>Priority-ordered hospital matching</span>
                 <span className="inline-flex items-center gap-1 font-medium text-stone-900">
                   <Siren className="h-3.5 w-3.5" />
                   Live
@@ -393,7 +393,7 @@ export default function LandingPage() {
                     Hospital Operations Console
                   </h3>
                   <p className="text-sm text-stone-600 leading-relaxed">
-                    Manage prioritized triage queues, Min-Cost allocations, live inventory, and 7-day Groq AI shortage forecasting.
+                    Manage prioritized triage queues, hospital allocations, live inventory, and 7-day AI shortage forecasting.
                   </p>
                 </div>
               </div>
@@ -451,7 +451,7 @@ export default function LandingPage() {
                     Command & Integrations
                   </h3>
                   <p className="text-sm text-stone-600 leading-relaxed">
-                    Tune Min-Cost weights (α/β), trigger HMS live sync, monitor Google Maps & Groq AI, and run Slide 15 verification tests.
+                    Adjust matching priorities, sync hospital systems, monitor routes &amp; forecasts, and run system checks.
                   </p>
                 </div>
               </div>
@@ -472,14 +472,14 @@ export default function LandingPage() {
               <div className="space-y-2">
                 <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-700">
                   <Sparkles className="h-3 w-3" />
-                  <span>02 / Solution: MedAlloc</span>
+                  <span>02 / How MedAlloc Works</span>
                 </div>
                 <h2 className="font-serif text-3xl sm:text-4xl font-medium tracking-[-0.025em] text-stone-950">
-                  Algorithmic allocation pipeline.
+                  From emergency request to hospital handover.
                 </h2>
               </div>
               <span className="self-start md:self-auto px-4 py-1.5 rounded-full border border-stone-900/75 bg-[#fcf9f5]/70 text-[10px] font-semibold uppercase tracking-[0.16em] text-stone-800">
-                Design Thinking / Define
+                Four-Step Workflow
               </span>
             </div>
 

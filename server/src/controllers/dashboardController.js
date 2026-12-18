@@ -120,7 +120,7 @@ function getDashboardStats(req, res) {
         value: criticalRequests,
         change: 'Immediate triage required',
         changeType: 'negative',
-        subtitle: 'Priority 4 Max-Heap head',
+        subtitle: 'Critical urgency tier',
         category: 'critical'
       }
     ];

@@ -210,13 +210,13 @@ void populateSampleHospitalNetwork(void) {
     initGraph();
 
     // 1. Add the 7 Mangaluru facilities (Vertices matching client/lib/initialData.ts)
-    addHospitalVertex(1, "Indiana Hospital & Heart Institute",      12.8692f, 74.8555f); // Pumpwell
-    addHospitalVertex(2, "KMC Hospital (Hampankatta & Attavar)",    12.8707f, 74.8428f); // Hampankatta
-    addHospitalVertex(3, "A.J. Hospital & Research Centre",         12.8894f, 74.8560f); // Kuntikana
-    addHospitalVertex(4, "Father Muller Hospital",                  12.8656f, 74.8437f); // Kankanady
-    addHospitalVertex(5, "Yenepoya Speciality Hospital",            12.8537f, 74.8408f); // Kodailbail
-    addHospitalVertex(6, "Justice K.S. Hegde Charitable Hospital",  12.8157f, 74.8835f); // Deralakatte
-    addHospitalVertex(7, "Unity Hospital",                          12.8665f, 74.8442f); // Kankanady
+    addHospitalVertex(1, "Indiana Hospital & Heart Institute",      12.8676f, 74.8663f); // Pumpwell
+    addHospitalVertex(2, "KMC Hospital (Hampankatta & Attavar)",    12.8729f, 74.8492f); // Hampankatta
+    addHospitalVertex(3, "A.J. Hospital & Research Centre",         12.8994f, 74.8439f); // Kuntikana
+    addHospitalVertex(4, "Father Muller Hospital",                  12.8658f, 74.8577f); // Kankanady
+    addHospitalVertex(5, "Yenepoya Speciality Hospital",            12.8732f, 74.8415f); // Kodailbail
+    addHospitalVertex(6, "Justice K.S. Hegde Charitable Hospital",  12.8080f, 74.8860f); // Deralakatte
+    addHospitalVertex(7, "Unity Hospital",                          12.8677f, 74.8516f); // Kankanady
 
     // 2. Add Weighted Roadway Connections (distance in km, travelTime in minutes)
     addRoadWithTime(1, 4, 2, 6);   // Indiana (Pumpwell) <-> Father Muller (Kankanady)

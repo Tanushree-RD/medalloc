@@ -13,48 +13,48 @@ export function AboutView() {
     {
       num: '01',
       title: 'Clinical Triage Intake',
-      desc: 'Patient acuity, physiological telemetry, and vital resource requirements are ingested into a unified priority queue.',
+      desc: 'Patient urgency and vital resource requirements are logged into a shared regional queue.',
     },
     {
       num: '02',
       title: 'Acuity Ranking',
-      desc: 'A Max-Heap evaluates patient urgency in O(log N) time, ensuring life-threatening triage cases supersede routine cases.',
+      desc: 'Critical life-threatening cases are automatically prioritized ahead of routine replenishment requests.',
     },
     {
       num: '03',
       title: 'Inventory Verification',
-      desc: 'A separate-chaining hash index queries regional facilities to verify live stock, blood banks, and ICU bed availability.',
+      desc: 'Regional hospitals are checked in real time to verify live blood stock, ICU beds, and critical medicines.',
     },
     {
       num: '04',
       title: 'Guaranteed Reservation',
-      desc: 'Shortest transit path is locked via Dijkstra routing, inventory is decremented with zero race conditions, and ETA is broadcast.',
+      desc: 'The fastest available hospital is assigned, stock is reserved immediately, and an arrival estimate is shared.',
     },
   ];
 
   const algorithmicPillars = [
     {
-      title: 'Priority Queue (Max-Heap)',
-      complexity: 'O(log N)',
-      desc: 'Enforces strict medical triage ordering where critical emergencies are dispatched before routine replenishment.',
+      title: 'Urgency-First Queue',
+      complexity: 'Triage Order',
+      desc: 'Ensures critical trauma and emergency cases are served before standard requests.',
       icon: Activity,
     },
     {
-      title: 'Hash Map (Separate Chaining)',
-      complexity: 'O(1)',
-      desc: 'Provides constant-time lookup of hospital inventory lines — blood groups, critical medicines and ICU bed pools.',
+      title: 'Live Stock Directory',
+      complexity: 'Real-Time Sync',
+      desc: 'Tracks blood groups, ICU bed availability, and essential medicines across participating hospitals.',
       icon: Network,
     },
     {
-      title: 'Dijkstra Routing',
-      complexity: 'O((V + E) log V)',
-      desc: 'Computes optimal road-network transit paths accounting for variable distance, traffic latency, and ambulance capability.',
+      title: 'Fastest Transit Routing',
+      complexity: 'Road Network',
+      desc: 'Finds the shortest road travel time between the patient location and stocked facilities.',
       icon: GitBranch,
     },
     {
-      title: 'Bipartite Matching',
-      complexity: 'O(V · E)',
-      desc: 'Solves multi-facility supply constraints to guarantee that scarce resources are allocated to maximize aggregate survival.',
+      title: 'Balanced Hospital Matching',
+      complexity: 'Smart Dispatch',
+      desc: 'Balances travel time and remaining hospital reserves so nearby hubs are never needlessly drained.',
       icon: Cpu,
     },
   ];
@@ -114,10 +114,10 @@ export function AboutView() {
             The MedAlloc Model
           </span>
           <h2 className="text-lg font-semibold tracking-tight text-slate-950">
-            Algorithmic Resource Routing
+            Automated Resource Dispatch
           </h2>
           <p className="text-xs text-slate-500 leading-relaxed">
-            A unified network where blood supplies, ICU beds, and emergency pharmaceuticals are cataloged in real time. Patients are dispatched according to clinical acuity, shortest road transit, and inventory availability.
+            A unified network where blood supplies, ICU beds, and emergency pharmaceuticals are cataloged in real time. Patients are dispatched according to clinical urgency, road transit time, and stock availability.
           </p>
         </div>
       </section>
@@ -157,10 +157,10 @@ export function AboutView() {
       <section className="space-y-6">
         <div>
           <h2 className="text-xl font-semibold tracking-tight text-slate-950">
-            Algorithmic Architecture
+            How Allocation Decisions Are Made
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 font-normal mt-1">
-            Core computer science structures governing the MedAlloc allocation engine.
+            Key coordination principles behind every MedAlloc dispatch.
           </p>
         </div>
 
