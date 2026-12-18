@@ -76,10 +76,10 @@ const HOSPITAL_PAGES: AppPage[] = [
 
 function LoadingScreen({ label }: { label: string }) {
   return (
-    <div className="min-h-screen bg-[#fafafc] flex items-center justify-center">
+    <div className="min-h-screen ppt-mesh flex items-center justify-center">
       <div className="flex flex-col items-center gap-3">
-        <div className="h-6 w-6 rounded-full border-2 border-slate-900 border-t-transparent animate-spin" />
-        <span className="text-xs font-medium text-slate-400">{label}</span>
+        <div className="h-6 w-6 rounded-full border-2 border-stone-900 border-t-transparent animate-spin" />
+        <span className="text-xs font-medium text-stone-600">{label}</span>
       </div>
     </div>
   );
@@ -135,7 +135,7 @@ function MedAllocAppContent() {
   const page = allowedPages.includes(activePage) ? activePage : allowedPages[0];
 
   return (
-    <div className="app-canvas min-h-screen text-slate-950 flex font-sans antialiased selection:bg-emerald-200 selection:text-emerald-950">
+    <div className="app-canvas min-h-screen text-stone-900 flex font-sans antialiased">
       <AppSidebar
         mobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}

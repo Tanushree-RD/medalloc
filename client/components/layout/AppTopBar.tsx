@@ -122,7 +122,7 @@ export function AppTopBar({ onOpenMobileSidebar }: AppTopBarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-30 h-16 bg-white/85 backdrop-blur-xl border-b border-slate-200/70 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-30 h-16 bg-[#fcf8f3]/80 backdrop-blur-xl border-b border-stone-900/15 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
       {/* Left: menu & search */}
       <div className="flex items-center gap-3 flex-1 max-w-md min-w-0">
         <button

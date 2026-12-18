@@ -1,14 +1,20 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-serif: var(--font-serif), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 :root {
-  --background: #f6f7f9;
-  --foreground: #0f172a;
-  --card: #ffffff;
-  --card-foreground: #0f172a;
-  --muted: #64748b;
-  --muted-foreground: #94a3b8;
-  --border: rgba(15, 23, 42, 0.07);
-  --ring: #10b981;
+  --background: #f5efe9;
+  --foreground: #1c1917;
+  --card: rgba(252, 248, 243, 0.86);
+  --card-foreground: #1c1917;
+  --muted: #57534e;
+  --muted-foreground: #78716c;
+  --border: rgba(28, 25, 23, 0.14);
+  --ring: #1c1917;
 }
 
 * {
@@ -21,42 +27,63 @@ html {
 
 body {
   background-color: var(--background);
+  background-image:
+    radial-gradient(ellipse 68% 58% at 0% 0%, rgba(183, 203, 227, 0.56), transparent 65%),
+    radial-gradient(ellipse 62% 52% at 100% 8%, rgba(237, 185, 196, 0.52), transparent 65%),
+    radial-gradient(ellipse 58% 52% at 0% 100%, rgba(190, 212, 168, 0.48), transparent 65%),
+    radial-gradient(ellipse 68% 58% at 100% 100%, rgba(239, 193, 156, 0.52), transparent 65%);
+  background-attachment: fixed;
   color: var(--foreground);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  font-family: var(--font-sans);
   letter-spacing: -0.01em;
   text-rendering: optimizeLegibility;
 }
 
-::selection {
-  background: #a7f3d0;
-  color: #064e3b;
+/* Editorial serif headings matching presentation slides */
+h1, h2 {
+  font-family: var(--font-serif), Georgia, serif;
 }
 
-/* Soft app surfaces */
-.app-canvas {
-  background-color: var(--background);
+::selection {
+  background: #edb9c4;
+  color: #1c1917;
+}
+
+/* PPT pastel mesh canvas */
+.app-canvas,
+.ppt-mesh {
+  background-color: #f5efe9;
   background-image:
-    radial-gradient(ellipse 70% 45% at 50% -10%, rgba(16, 185, 129, 0.07), transparent 65%),
-    radial-gradient(ellipse 45% 35% at 100% 0%, rgba(59, 130, 246, 0.04), transparent 60%);
+    radial-gradient(ellipse 68% 58% at 0% 0%, rgba(183, 203, 227, 0.52), transparent 65%),
+    radial-gradient(ellipse 62% 52% at 100% 8%, rgba(237, 185, 196, 0.48), transparent 65%),
+    radial-gradient(ellipse 58% 52% at 0% 100%, rgba(190, 212, 168, 0.44), transparent 65%),
+    radial-gradient(ellipse 68% 58% at 100% 100%, rgba(239, 193, 156, 0.48), transparent 65%);
+  background-attachment: fixed;
+}
+
+/* Soft translucent ivory panels inside app workspace */
+.app-canvas .bg-white {
+  background-color: rgba(253, 250, 246, 0.84) !important;
+  backdrop-filter: blur(10px);
 }
 
 .shadow-editorial-sm {
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 2px 8px rgba(15, 23, 42, 0.03);
+  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.04), 0 4px 12px rgba(28, 25, 23, 0.04);
 }
 
 .shadow-editorial {
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03), 0 8px 24px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 1px 3px rgba(28, 25, 23, 0.04), 0 10px 26px rgba(28, 25, 23, 0.05);
 }
 
 .shadow-editorial-hover {
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04), 0 18px 40px -8px rgba(15, 23, 42, 0.09);
+  box-shadow: 0 4px 10px rgba(28, 25, 23, 0.06), 0 18px 40px -10px rgba(28, 25, 23, 0.12);
 }
 
 .shadow-editorial-float {
-  box-shadow: 0 24px 56px -16px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.03);
+  box-shadow: 0 20px 50px -14px rgba(28, 25, 23, 0.14), 0 2px 6px rgba(28, 25, 23, 0.04);
 }
 
 /* Minimalist scrollbar */
@@ -70,12 +97,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.22);
+  background: rgba(87, 83, 78, 0.24);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.38);
+  background: rgba(87, 83, 78, 0.42);
 }
 
 /* Smooth breathing pulse for live indicators */

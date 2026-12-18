@@ -57,17 +57,17 @@ export function getFlowStep(status: RequestStatus): number {
 export function getStatusBadgeClass(status: RequestStatus): string {
   switch (status) {
     case 'Pending':
-      return 'bg-neutral-100 text-neutral-700';
+      return 'bg-[#f1ece6] text-stone-800 border border-stone-900/20';
     case 'Processing':
-      return 'bg-amber-50 text-amber-700';
+      return 'bg-[#efc19c]/75 text-stone-950 border border-stone-900/25';
     case 'Allocated':
-      return 'bg-blue-50 text-blue-700';
+      return 'bg-[#b7cbe3]/75 text-stone-950 border border-stone-900/25';
     case 'Completed':
-      return 'bg-emerald-50 text-emerald-700';
+      return 'bg-[#bed4a8]/75 text-stone-950 border border-stone-900/25';
     case 'Cancelled':
-      return 'bg-rose-50 text-rose-700';
+      return 'bg-[#edb9c4]/75 text-stone-950 border border-stone-900/25';
     default:
-      return 'bg-neutral-100 text-neutral-700';
+      return 'bg-[#f1ece6] text-stone-800 border border-stone-900/20';
   }
 }
 
@@ -91,15 +91,15 @@ export function getStatusDotClass(status: RequestStatus): string {
 export function getPriorityBadgeClass(priority: PriorityLevel): string {
   switch (priority) {
     case 'Critical':
-      return 'bg-rose-50 text-rose-700';
+      return 'bg-[#edb9c4]/85 text-stone-950 border border-stone-900/25';
     case 'High':
-      return 'bg-amber-50 text-amber-700';
+      return 'bg-[#efc19c]/85 text-stone-950 border border-stone-900/25';
     case 'Medium':
-      return 'bg-blue-50 text-blue-700';
+      return 'bg-[#b7cbe3]/85 text-stone-950 border border-stone-900/25';
     case 'Low':
-      return 'bg-neutral-100 text-neutral-600';
+      return 'bg-[#bed4a8]/80 text-stone-900 border border-stone-900/20';
     default:
-      return 'bg-neutral-100 text-neutral-600';
+      return 'bg-[#f1ece6] text-stone-700 border border-stone-900/20';
   }
 }
 

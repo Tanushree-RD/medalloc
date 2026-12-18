@@ -141,13 +141,11 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fafafc] text-slate-950 font-sans antialiased selection:bg-slate-950 selection:text-white">
+    <div className="min-h-screen ppt-mesh text-stone-900 font-sans antialiased">
       <div className="min-h-screen grid lg:grid-cols-[1.02fr_1fr]">
         {/* Brand / context panel */}
-        <aside className="relative hidden lg:flex flex-col justify-between overflow-hidden bg-slate-950 text-white p-12 xl:p-16">
-          <div className="absolute -top-24 -right-24 h-96 w-96 rounded-full bg-emerald-500/15 blur-3xl" />
-          <div className="absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-blue-500/10 blur-3xl" />
-          <div className="absolute inset-0 opacity-[0.04] bg-[linear-gradient(to_right,white_1px,transparent_1px),linear-gradient(to_bottom,white_1px,transparent_1px)] bg-[size:56px_56px]" />
+        <aside className="relative hidden lg:flex flex-col justify-between overflow-hidden border-r border-stone-900/20 bg-[#fcf9f5]/45 backdrop-blur-md text-stone-900 p-12 xl:p-16">
+          <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full border border-stone-900/15" />
 
           <div className="relative">
             <Link href="/" className="inline-flex items-center gap-3">
@@ -156,13 +154,13 @@ export default function LoginPage() {
                 alt="MedAlloc logo"
                 width={48}
                 height={44}
-                className="h-11 w-auto rounded-xl bg-white p-1 shadow-sm object-contain"
+                className="h-11 w-auto rounded-xl bg-white p-1 border border-stone-900/25 shadow-xs object-contain"
               />
               <div>
-                <span className="font-semibold text-sm tracking-tight block leading-tight">
+                <span className="font-serif font-semibold text-base tracking-tight block leading-tight text-stone-950">
                   MedAlloc
                 </span>
-                <span className="text-[11px] text-slate-400 block mt-0.5">
+                <span className="text-[10px] uppercase tracking-[0.16em] text-stone-500 block mt-0.5">
                   Emergency Resource Network
                 </span>
               </div>
@@ -170,27 +168,28 @@ export default function LoginPage() {
           </div>
 
           <div className="relative space-y-8 max-w-lg">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/10 text-[11px] text-slate-300">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-breathing-dot" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#fcf9f5]/90 border border-stone-900/70 text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-800">
+              <span className="h-2 w-2 rounded-full bg-emerald-600 animate-breathing-dot" />
               Mangaluru emergency network
             </div>
 
             <div className="space-y-4">
-              <h1 className="text-4xl xl:text-[3.4rem] leading-[1.05] font-semibold tracking-[-0.04em]">
+              <h1 className="font-serif text-4xl xl:text-[3.25rem] leading-[1.08] font-medium tracking-[-0.025em] text-stone-950">
                 Every second counts. Allocate with clarity.
               </h1>
-              <p className="text-sm xl:text-base text-slate-400 leading-relaxed">
-                A shared, live record between citizens and hospital teams — from the first
-                emergency call to the final resource handover.
+              <p className="text-sm xl:text-base text-stone-600 leading-relaxed">
+                A shared, live record across citizens, hospital teams, blood banks, and command admins — from first intake to handover.
               </p>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 space-y-4">
+            <div className="rounded-3xl border border-stone-900/75 bg-[#fcf9f5]/90 p-5 space-y-4 shadow-editorial">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-400">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-600">
                   Live request
                 </span>
-                <span className="text-[10px] font-mono text-slate-400">REQ-102</span>
+                <span className="text-[10px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-[#b7cbe3]/75 border border-stone-900/30 text-stone-900">
+                  REQ-102
+                </span>
               </div>
 
               <div className="space-y-3">
@@ -200,31 +199,31 @@ export default function LoginPage() {
                       <div
                         className={`h-5 w-5 rounded-full flex items-center justify-center border ${
                           step.done
-                            ? 'bg-emerald-500 border-emerald-500 text-slate-950'
-                            : 'border-white/20 text-transparent'
+                            ? 'bg-[#bed4a8] border-stone-900 text-stone-950'
+                            : 'border-stone-900/25 bg-white text-transparent'
                         }`}
                       >
                         <Check className="h-3 w-3 stroke-[3]" />
                       </div>
                       {index < MINI_FLOW.length - 1 && (
                         <div
-                          className={`w-px h-5 ${step.done ? 'bg-emerald-500/50' : 'bg-white/10'}`}
+                          className={`w-px h-5 ${step.done ? 'bg-stone-900/40' : 'bg-stone-900/15'}`}
                         />
                       )}
                     </div>
                     <span
                       className={`text-xs ${
                         step.active
-                          ? 'text-white font-medium'
+                          ? 'text-stone-950 font-semibold'
                           : step.done
-                          ? 'text-slate-300'
-                          : 'text-slate-500'
+                          ? 'text-stone-700'
+                          : 'text-stone-400'
                       }`}
                     >
                       {step.label}
                     </span>
                     {step.active && (
-                      <span className="ml-auto text-[10px] font-medium text-emerald-400">
+                      <span className="ml-auto text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#efc19c]/80 border border-stone-900/25 text-stone-950">
                         In progress
                       </span>
                     )}
@@ -234,7 +233,7 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <div className="relative text-[11px] text-slate-500">
+          <div className="relative text-[11px] text-stone-600">
             Mangaluru, Karnataka · 7 hospitals · 24/7 dispatch
           </div>
         </aside>
@@ -314,9 +313,13 @@ export default function LoginPage() {
                             className={`h-9 w-9 rounded-xl flex items-center justify-center mb-3 ${
                               selected
                                 ? card.role === 'citizen'
-                                  ? 'bg-slate-950 text-white'
-                                  : 'bg-emerald-600 text-white'
-                                : 'bg-slate-100 text-slate-600'
+                                  ? 'bg-[#b7cbe3] border border-stone-900/40 text-stone-950'
+                                  : card.role === 'hospital'
+                                  ? 'bg-[#edb9c4] border border-stone-900/40 text-stone-950'
+                                  : card.role === 'blood_bank'
+                                  ? 'bg-[#efc19c] border border-stone-900/40 text-stone-950'
+                                  : 'bg-[#bed4a8] border border-stone-900/40 text-stone-950'
+                                : 'bg-stone-100 text-stone-600'
                             }`}
                           >
                             <Icon className="h-4 w-4 stroke-[1.75]" />
@@ -464,7 +467,7 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full h-12 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-semibold shadow-sm shadow-emerald-600/20 transition-all active:scale-[0.99] inline-flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full h-12 rounded-full bg-stone-900 hover:bg-stone-800 disabled:opacity-60 text-[#fcf9f5] text-sm font-semibold border border-stone-900 transition-all active:scale-[0.99] inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {isSubmitting ? (
                     <>
